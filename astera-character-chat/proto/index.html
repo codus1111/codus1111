@@ -188,7 +188,7 @@
 <script src="characters.js?v=9"></script>
 <script src="portraits.js?v=4"></script>
 <script src="story.js?v=8"></script>
-<script src="dialogue.js?v=6"></script>
+<script src="dialogue.js?v=7"></script>
 <script src="config.js"></script>
 <script>
 const CFG = window.ASTERA_CONFIG || {};
@@ -293,16 +293,19 @@ function renderFooter(id) {
       onkeydown="if(event.key==='Enter'&&!event.isComposing)sendInput()"><button class="send" onclick="sendInput()" ${S.mana > 0 ? '' : 'disabled'}>전송</button></div>
     <div class="mana"><span>빠른 답장은 마력을 쓰지 않아요</span><span>계약의 마력 ✦ ${S.mana}/${CFG.dailyMana||20}</span></div>`;
 }
+// 빠른 답장 추천: ✦ 질문 → 지금 주제의 다음 질문 → 다른 주제의 첫 질문 (대화가 갑자기 튀지 않게)
 function pickQuick(id) {
-  const c = S.chars[id], ch = CHARACTERS[id];
-  const hk = availableHook(id);
-  if (hk) return [hk.q, ...ch.quick[[0, 0, 1, 2, 2][c.stage]].filter(t => t !== hk.q).sort(() => Math.random() - .5).slice(0, 2)];
-  if (LLM_MODE && c.suggest && c.suggest.length) return c.suggest.slice(0, 3);
-  const used = c.usedQuick || [];
-  const pool = ch.quick[[0, 0, 1, 2, 2][c.stage]];
-  const unused = pool.filter(t => !used.includes(t));
-  const src = unused.length >= 3 ? unused : pool;
-  return src.slice().sort(() => Math.random() - .5).slice(0, 3);
+  const c = S.chars[id], ch = CHARACTERS[id], pi = [0, 0, 1, 2, 2][c.stage];
+  const out = [], add = t => { if (t && !out.includes(t) && out.length < 3) out.push(t); };
+  const hk = availableHook(id); if (hk) add(hk.q);
+  if (LLM_MODE && c.suggest && c.suggest.length) { c.suggest.forEach(add); return out; }
+  const used = c.usedQuick || [], fresh = t => !used.includes(t);
+  const threads = (THREADS[id] || [])[pi] || [ch.quick[pi]];
+  const cur = c.lastQuick && threads.find(t => t.includes(c.lastQuick));
+  if (cur) add(cur.slice(cur.indexOf(c.lastQuick) + 1).find(fresh));
+  threads.filter(t => t !== cur).forEach(t => add(t.find(fresh)));
+  const pool = ch.quick[pi]; pool.filter(fresh).forEach(add); pool.forEach(add);
+  return out;
 }
 function sendInput() { const v = inp.value.trim(); if (!v) return; inp.value = ''; send(v, false); }
 
@@ -313,7 +316,7 @@ async function send(text, quick) {
   busy = true; setInputs(false);
   const c = S.chars[id], ch = CHARACTERS[id];
   pushMsg(id, 'me', text); sfx('send');
-  if (quick) { c.usedQuick = [...(c.usedQuick || []), text].slice(-6); }
+  if (quick) { c.usedQuick = [...(c.usedQuick || []), text].slice(-12); } c.lastQuick = quick ? text : null;
   track('send', { id, quick, len:text.length, stage:c.stage });
   const t = addBubble('them', '입력 중…', true, 'normal', id); t.classList.add('typing');
   let res;
@@ -640,7 +643,7 @@ function sfx(kind) {
       o.connect(lp).connect(g).connect(out); o.start(t0 + at); o.stop(t0 + at + dur + .05);
     };
     if (kind === 'tap') bell(1568, 0, .18, .09);                                   // 작은 유리 방울
-    else if (kind === 'send') { harp(659, 0, .35, .22); harp(988, .07, .45, .2); }   // 위로 튕겨 보내는 하프 두 음
+    else if (kind === 'send') { bell(1319, 0, .16, .11); bell(1760, .06, .22, .1); }   // 유리 방울 두 개가 가볍게 올라감
     else if (kind === 'recv') { bell(988, 0, 1.1, .2); bell(1319, .12, 1.3, .17); }  // 맑은 오르골 알림
     else if (kind === 'page') harp(440, 0, .3, .12);                                // 책장 넘기듯 낮은 한 음
     else if (kind === 'level') [523, 659, 784, 1047, 1319].forEach((f, i) => harp(f, i * .085, .9, .2)); // 하프 아르페지오

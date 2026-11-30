@@ -110,6 +110,17 @@
   .teaser { margin:8px 14px; padding:14px; border:1px dashed var(--line); border-radius:14px; font-size:13px; color:var(--muted); line-height:1.6; }
   .teaser .pill { margin-bottom:6px; display:inline-block; }
   .storybar { display:flex; gap:8px; }
+  /* 앱 가이드: 실제 버튼을 짚어 주는 단계별 안내 */
+  #tour { position:absolute; inset:0; z-index:30; }
+  #tour .spot { position:absolute; border-radius:14px; box-shadow:0 0 0 9999px rgba(4,4,10,.74), 0 0 0 2px rgba(241,217,166,.9), 0 0 18px rgba(241,217,166,.55); transition:all .35s ease; pointer-events:none; }
+  #tour .tipbox { position:absolute; left:16px; right:16px; background:#191b27; border:1px solid rgba(241,217,166,.45); border-radius:16px; padding:14px 16px 12px; box-shadow:0 12px 30px rgba(0,0,0,.5); transition:top .35s ease; }
+  #tour .tipbox .n { font-size:11px; color:#c9a46a; letter-spacing:1px; }
+  #tour .tipbox b { display:block; font-family:'Gowun Batang', serif; font-size:16px; margin:2px 0 4px; }
+  #tour .tipbox p { margin:0; font-size:14px; line-height:1.55; color:#d6d3e4; }
+  #tour .tipbox .acts { display:flex; justify-content:space-between; align-items:center; margin-top:10px; }
+  #tour .tipbox .acts button { border:0; border-radius:999px; padding:8px 16px; font-size:13px; cursor:pointer; font-family:inherit; }
+  #tour .tipbox .skip { background:none; color:#9592a8; }
+  #tour .tipbox .next { background:linear-gradient(90deg,#c9a46a,#9d8cff); color:#120f1c; font-weight:700; }
   .hbtn { display:flex; flex-direction:column; align-items:center; gap:2px; border:0; background:none; color:#e6dcc4; cursor:pointer; padding:2px 3px; font-family:inherit; flex:none; }
   .hbtn span { font-size:10px; color:#bdb7d2; letter-spacing:-.2px; }
   .hbtn:hover { color:#fff3dc; } .hbtn:hover span { color:#fff; }
@@ -227,7 +238,7 @@ function applyAffinity(id, tags) {
 // ---------- 화면: 목록 ----------
 function renderList() {
   refreshMana(); S.current = null; save(); setChatMode(false);
-  hdr.innerHTML = `<h1><span style="white-space:nowrap;display:inline-block"><span class="logo-star">✦</span><span class="logo">아스테라</span><span class="logo-star s2">✧</span></span><small class="logo-en">ASTERA${S.profile && S.profile.name ? ` · 계약자 ${esc(S.profile.name)}` : ''}</small></h1><button class="hbtn" title="이용 방법" onclick="showGuide()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>가이드</span></button><button class="hbtn" title="프롤로그 다시 보기" onclick="showPrologue(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 9.6l2-.3z"/></svg><span>프롤로그</span></button><button class="hbtn" title="이름, 소개, 분위기 바꾸기" onclick="onboardProfile(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>내 정보</span></button><button class="hbtn dim" title="시연용 개발 도구" onclick="toggleDev()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>시연</span></button>`;
+  hdr.innerHTML = `<h1><span style="white-space:nowrap;display:inline-block"><span class="logo-star">✦</span><span class="logo">아스테라</span><span class="logo-star s2">✧</span></span><small class="logo-en">ASTERA${S.profile && S.profile.name ? ` · 계약자 ${esc(S.profile.name)}` : ''}</small></h1><button class="hbtn" title="이용 방법" onclick="showGuide()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>가이드</span></button><button class="hbtn" title="프롤로그 다시 보기" onclick="showPrologue(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 9.6l2-.3z"/></svg><span>프롤로그</span></button><button class="hbtn" data-k="me" title="이름, 소개, 분위기 바꾸기" onclick="onboardProfile(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>내 정보</span></button><button class="hbtn dim" data-k="demo" title="시연용 개발 도구" onclick="toggleDev()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>시연</span></button>`;
   ftr.classList.add('hidden');
   refreshDaily();
   const newEps = [...storyEpisodes(), ...dailyList()].filter(e => epUnlocked(e) && !(S.seenEp || {})[e.id]).length;
@@ -249,6 +260,8 @@ function renderList() {
     <button onclick="devReset()">처음부터</button>
     <div style="margin-top:6px">${LLM_MODE ? 'LLM 모드' : '체험 모드'} · 계약의 마력 ${S.mana}/${CFG.dailyMana||20} · 시연 날짜 +${S.dayOffset}일</div></div>`;
   main.innerHTML = html;
+  document.getElementById('tour')?.remove();
+  if (S.onboarded && !(S.tourDone || {}).list) setTimeout(() => { if (!S.current && ovl.classList.contains('hidden') && (S.tab || 'chat') === 'chat') startTour('list'); }, 700);
 }
 function rowChar(id) {
   const ch = CHARACTERS[id], c = S.chars[id];
@@ -276,12 +289,14 @@ function openChat(id) {
     <button class="txtbtn" onclick="showStories('${id}')">정보</button>`;
   main.innerHTML = '<div id="msgs"></div>';
   const gEmo = c.stage >= 2 ? 'happy' : 'normal';
-  if (!c.history.length && !S.guideHinted) { S.guideHinted = true; c.history.push({ role:'sys', text:'처음이라면 목록 화면 위쪽 "가이드"에서 사용법을 볼 수 있어요' }); }
+  if (!c.history.length && !S.guideHinted) { S.guideHinted = true; c.history.push({ role:'sys', text:'목록 화면의 "가이드"를 누르면 이 안내를 다시 볼 수 있어요' }); }
   if (!c.history.filter(m => m.role !== 'sys').length) { if (ch.opening) c.history.push({ role:'narr', text: ch.opening }); c.history.push(...ch.greet[c.stage].map(t => ({ role:'char', text:t, emo:gEmo }))); }
   else if (c.lastGreetDay !== today()) { c.history.push({ role:'sys', text:'— 새로운 날 —' }, ...ch.greet[c.stage].map(t => ({ role:'char', text:t, emo:gEmo }))); }
   c.lastGreetDay = today(); c.suggest = null;
   c.history.forEach(m => addBubble(m.role, m.text, false, m.emo, id));
   renderFooter(id); scrollDown(); save();
+  document.getElementById('tour')?.remove();
+  if (!(S.tourDone || {}).chat) setTimeout(() => { if (S.current === id && ovl.classList.contains('hidden')) startTour('chat'); }, 900);
 }
 function renderFooter(id) {
   const c = S.chars[id], ch = CHARACTERS[id];
@@ -646,7 +661,10 @@ function sfx(kind) {
       o.connect(lp).connect(g).connect(out); o.start(t0 + at); o.stop(t0 + at + dur + .05);
     };
     if (kind === 'tap') bell(1568, 0, .18, .1);                                   // 작은 유리 방울
-    else if (kind === 'send') { harp(659, 0, .35, .22); harp(988, .07, .45, .2); }   // 위로 튕겨 보내는 하프 두 음
+    else if (kind === 'send') {   // 맨 처음 버전의 보내기 소리: 짧게 올라가는 두 음
+      [[620, 0, .08, 760], [930, .06, .1]].forEach(([f, at, dur, f2]) => { const o = AC.createOscillator(), g = AC.createGain(); o.type = 'triangle'; o.frequency.setValueAtTime(f, t0 + at); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + at + dur);
+        g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(.24, t0 + at + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + dur); o.connect(g).connect(out); o.start(t0 + at); o.stop(t0 + at + dur + .02); });
+    }
     else if (kind === 'recv') { bell(988, 0, 1.1, .2); bell(1319, .12, 1.3, .17); }  // 맑은 오르골 알림
     else if (kind === 'page') harp(440, 0, .3, .14);                                // 책장 넘기듯 낮은 한 음
     else if (kind === 'level') [523, 659, 784, 1047, 1319].forEach((f, i) => harp(f, i * .085, .9, .16)); // 하프 아르페지오
@@ -659,17 +677,48 @@ function sfx(kind) {
 }
 // 버튼·카드를 누를 때 짧은 탭 소리 (보내기·빠른 답장은 따로)
 document.addEventListener('click', e => { const t = e.target.closest('button, .ccard, .row, .pcard, .ep, .tile, .pick'); if (!t || t.closest('.quick') || t.closest('.modal') || t.classList.contains('send') || t.dataset.nosfx) return; sfx('tap'); }, true);
-function showGuide() {
-  modal(`<div class="kicker">가이드</div><h2>이렇게 즐겨요</h2>
-    <p><b>1. 대화하기</b><br>아래 빠른 답장은 무료예요. 직접 입력은 하루 20번(계약의 마력)까지 할 수 있어요.</p>
-    <p><b>2. 호감도와 단계</b><br>대화할수록 호감도가 올라 5단계(낯섦 → 유대)로 친해져요. 단계마다 말투와 털어놓는 이야기가 달라져요.</p>
-    <p><b>3. ✦ 질문</b><br>채팅에 금색 ✦ 빠른 답장이 뜨면 눌러 보세요. 새 이야기가 열려요.</p>
-    <p><b>4. 스토리 · 앨범</b><br>스토리 탭에서 열린 에피소드를 보고, 매일 열리는 일상과 모은 기억은 앨범에 쌓여요.</p>
-    <p><b>5. 정보 버튼</b><br>채팅 화면 오른쪽 위 '정보'에서 나와의 관계, 다른 사람과의 관계, 해금한 이야기를 볼 수 있어요.</p>
-    <p style="font-size:13px;color:var(--muted)">빨리 보고 싶다면 오른쪽 위 '시연'에서 호감도 올리기, 다음 날로 넘기기를 쓸 수 있어요.</p>
-    <button class="btn ghost" onclick="S.sound = S.sound === false; save(); this.textContent = '효과음 ' + (S.sound === false ? '켜기' : '끄기')">효과음 ${S.sound === false ? '켜기' : '끄기'}</button>
-    <button class="btn" onclick="closeModal()">확인</button>`);
+// ---------- 앱 가이드 (코치마크) ----------
+const TOURS = {
+  list: [
+    ['.tabs', '세 개의 탭', '채팅, 스토리, 앨범을 여기서 오가요. 빨간 숫자는 새로 열린 이야기 수예요.'],
+    ['.pairrow', '공식 페어', '함께 지내는 두 사람이에요. 누르면 페어 소개와 둘의 이야기로 갈 수 있어요.'],
+    ['.row', '캐릭터와 대화', '누르면 대화가 시작돼요. 아래 막대는 다음 단계까지 남은 호감도예요.'],
+    ['.hbtn[data-k="me"]', '내 정보', '캐릭터가 불러 줄 이름, 설렘·우정 분위기, 효과음을 바꿀 수 있어요.'],
+    ['.hbtn[data-k="demo"]', '시연', '빨리 보고 싶을 때: 호감도 올리기, 다음 날로 넘기기로 스토리와 일상을 바로 열어요.'],
+  ],
+  chat: [
+    ['.quick', '빠른 답장', '눌러서 바로 대화해요. 무료예요. 금색 ✦가 붙은 답장은 새 이야기를 여는 질문이에요.'],
+    ['.inputrow', '직접 입력', '하고 싶은 말을 직접 써도 돼요. 하루 20번(계약의 마력)까지 쓸 수 있어요.'],
+    ['#stagePill', '호감도 단계', '대화할수록 올라가요. 낯섦 → 경계 → 익숙함 → 신뢰 → 유대. 단계마다 말투와 비밀이 달라져요.'],
+    ['#hdrAv', '표정', '대화 내용에 따라 표정이 바뀌어요.'],
+    ['.txtbtn', '정보', '나와의 관계, 다른 사람과의 관계, 해금한 이야기를 볼 수 있어요.'],
+  ],
+};
+function startTour(kind, force) {
+  S.tourDone = S.tourDone || {};
+  if (!force && S.tourDone[kind]) return;
+  const steps = TOURS[kind].filter(([sel]) => document.querySelector(sel));
+  if (!steps.length) return;
+  S.tourDone[kind] = true; save();
+  document.getElementById('tour')?.remove();
+  const phone = document.getElementById('phone'), t = document.createElement('div'); t.id = 'tour';
+  t.innerHTML = '<div class="spot"></div><div class="tipbox"><div class="n"></div><b></b><p></p><div class="acts"><button class="skip">건너뛰기</button><button class="next">다음</button></div></div>';
+  phone.appendChild(t); let i = 0;
+  const show = () => {
+    const [sel, title, text] = steps[i], el = document.querySelector(sel); el.scrollIntoView({ block: 'nearest' });
+    const pr = phone.getBoundingClientRect(), r = el.getBoundingClientRect(), pad = 6;
+    const spot = t.querySelector('.spot'); Object.assign(spot.style, { left: (r.left - pr.left - pad) + 'px', top: (r.top - pr.top - pad) + 'px', width: (r.width + pad * 2) + 'px', height: (r.height + pad * 2) + 'px' });
+    t.querySelector('.n').textContent = `안내 ${i + 1} / ${steps.length}`; t.querySelector('b').textContent = title; t.querySelector('p').textContent = text;
+    t.querySelector('.next').textContent = i === steps.length - 1 ? '시작하기' : '다음';
+    const box = t.querySelector('.tipbox'), below = r.bottom - pr.top + 14, bh = box.offsetHeight || 140;
+    box.style.top = (below + bh < pr.height ? below : Math.max(12, r.top - pr.top - bh - 14)) + 'px';
+  };
+  const end = () => { t.remove(); sfx('close'); };
+  t.querySelector('.next').onclick = e => { e.stopPropagation(); sfx('tap'); if (++i >= steps.length) end(); else show(); };
+  t.querySelector('.skip').onclick = e => { e.stopPropagation(); end(); };
+  sfx('open'); show();
 }
+function showGuide() { startTour(S.current ? 'chat' : 'list', true); }
 function setChatMode(on) { document.getElementById('phone').classList.toggle('chat', on); document.getElementById('bg').classList.toggle('on', on); }
 function setBgSrc(src) { const img = document.getElementById('bgimg'); img.onerror = null; img.src = src; }
 const SCENE = { serafin: 'img/scene/scene_window.jpg', kaien: 'img/scene/scene_station.jpg', noel: 'img/scene/scene_library.jpg', iris: 'img/scene/scene_store.jpg' };

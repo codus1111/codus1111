@@ -59,7 +59,26 @@
 
 ---
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-content-04.svg?v=3" width="360" height="28" alt="04 · CONTENT / AI AUTOMATION" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-astera-04.svg?v=3" width="360" height="28" alt="04 · GAME PLANNING / LLM CHARACTER CHAT" />
+
+### 아스테라 (LLM 캐릭터 채팅)
+현대 서울에 떨어진 판타지 영웅 넷과 메신저로 관계를 쌓는 **LLM 캐릭터 채팅** 기획과 웹 프로토타입. 채팅이 스토리를 열고 스토리가 다시 채팅으로 돌아오는 루프, 드림·관계성 유저를 모두 잡는 관계 설계, 스토리 이후 리텐션까지 설계하고 **시뮬레이션으로 캐붕과 반복을 잡았습니다.** [프로젝트 설명](astera-character-chat/README.md) · [개발 로그](astera-character-chat/DEVLOG.md)
+
+<a href="https://codus1111.github.io/codus1111/astera-character-chat/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-astera.png?v=3" width="654" alt="아스테라 소개 화면: 금빛 로고와 캐릭터 네 명의 초상" /></a>
+
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-astera.svg?v=3" width="654" height="172" alt="출시 캐릭터 4명 공식 페어 2쌍 · 직접 쓴 대사 805줄 · 스토리 에피소드 7편 일상 11편 · 시뮬레이션으로 점검한 메시지 1,800개 이상" />
+
+<a href="https://codus1111.github.io/codus1111/astera-character-chat/proto/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-astera-play.svg?v=3" width="164" height="38" alt="아스테라 프로토타입 체험하기" /></a>
+&nbsp;
+<a href="https://codus1111.github.io/codus1111/astera-character-chat/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-astera-page.svg?v=3" width="164" height="38" alt="아스테라 소개 페이지 보기" /></a>
+&nbsp;
+<a href="https://github.com/codus1111/codus1111/tree/main/astera-character-chat#readme"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-astera-docs.svg?v=3" width="164" height="38" alt="아스테라 기획 문서 보기" /></a>
+
+<img src="https://img.shields.io/badge/%EA%B2%8C%EC%9E%84%20%EA%B8%B0%ED%9A%8D-4B5563?style=flat-square&labelColor=1E2230" alt="게임 기획" /> <img src="https://img.shields.io/badge/LLM%20%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8-4B5563?style=flat-square&labelColor=1E2230" alt="LLM 프롬프트" /> <img src="https://img.shields.io/badge/JavaScript-4B5563?style=flat-square&labelColor=1E2230&logo=javascript&logoColor=white" alt="JavaScript" /> <img src="https://img.shields.io/badge/Supabase-4B5563?style=flat-square&labelColor=1E2230&logo=supabase&logoColor=white" alt="Supabase" /> <img src="https://img.shields.io/badge/NovelAI%20%C2%B7%20ChatGPT-4B5563?style=flat-square&labelColor=1E2230" alt="NovelAI · ChatGPT" /> <img src="https://img.shields.io/badge/Claude%20Code-4B5563?style=flat-square&labelColor=1E2230&logo=anthropic&logoColor=white" alt="Claude Code" />
+
+---
+
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-content-05.svg?v=3" width="360" height="28" alt="05 · CONTENT / AI AUTOMATION" />
 
 ### 솔트웨어 인사이트
 리서치·글쓰기·이미지 제작을 분담한 AI 에이전트 팀과 블로그 콘텐츠 **12편**. [프로젝트 설명](saltware-blog/README.md)
@@ -72,7 +91,7 @@
 
 ---
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-skills-05.svg?v=3" width="360" height="28" alt="05 · CLAUDE CODE SKILLS" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-skills-06.svg?v=3" width="360" height="28" alt="06 · CLAUDE CODE SKILLS" />
 
 ### 클로드 코드 스킬
 직접 만든 스킬을 종류별로 모았습니다. 종류를 눌러 펼쳐 보세요. 전체 안내는 [스킬 폴더](https://github.com/codus1111/codus1111/tree/main/claude-skills)에 있습니다.
@@ -110,7 +129,7 @@
 ---
 
 <sub>¹ 서비스에 쓰는 혼합 보정 모델의 5겹 교차검증 평균 절대 오차율입니다. ² 28문항을 한 번씩 실행한 결과입니다. ³ 질문 9·15·12개로 세 번 평가하며 2차에서 찾은 문제를 고쳤습니다. 각 1회 실행이고 3차는 고친 문제를 겨냥한 질문이라 일반화는 어렵습니다.<br>
-연봉 AI의 AI 기능은 비밀번호가 필요할 수 있습니다. 블로그는 학습용 비공식 시안입니다.<br>햄부기 러시는 개인 학습 프로젝트로 특정 패스트푸드 브랜드와 무관하며, 메뉴 가격은 대략적인 참고값입니다.<br>타슈 분석은 개인 학습 프로젝트이며 대전교통공사·대전광역시와 무관합니다. 출처: 대전교통공사 타슈 대여이력(공공데이터포털), Weather data by Open-Meteo.com (CC BY 4.0). 대여소 재고는 알 수 없어 순유출 압력으로 추정했습니다.</sub>
+연봉 AI의 AI 기능은 비밀번호가 필요할 수 있습니다. 블로그는 학습용 비공식 시안입니다.<br>햄부기 러시는 개인 학습 프로젝트로 특정 패스트푸드 브랜드와 무관하며, 메뉴 가격은 대략적인 참고값입니다.<br>아스테라는 개인 학습 프로젝트로 특정 게임사와 무관하며, 캐릭터·배경 이미지는 생성형 AI로 제작했습니다. 프로토타입은 저장 대사(체험 모드)로 동작합니다.<br>타슈 분석은 개인 학습 프로젝트이며 대전교통공사·대전광역시와 무관합니다. 출처: 대전교통공사 타슈 대여이력(공공데이터포털), Weather data by Open-Meteo.com (CC BY 4.0). 대여소 재고는 알 수 없어 순유출 압력으로 추정했습니다.</sub>
 
 ---
 

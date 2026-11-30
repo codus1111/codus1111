@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아스테라 (가칭) 페르소나 카드</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --text:#1f2430; --muted:#6b7280; --accent:#4f46e5; --line:#e5e7eb; --good:#16a34a; --mid:#d97706; --low:#9ca3af; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#12141a; --card:#1c1f28; --text:#e8eaf0; --muted:#9aa3b2; --accent:#818cf8; --line:#2c303c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; padding:24px 16px; background:var(--bg); color:var(--text); font-family:-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; line-height:1.55; }
+  h1 { font-size:22px; margin:0 auto 4px; max-width:1100px; }
+  .sub { color:var(--muted); margin:0 auto 20px; max-width:1100px; font-size:14px; }
+  .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); max-width:1100px; margin:0 auto; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .head { display:flex; gap:12px; align-items:center; margin-bottom:12px; }
+  .avatar { width:48px; height:48px; border-radius:50%; background:var(--accent); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:18px; flex:none; }
+  .name { font-weight:700; font-size:17px; }
+  .meta { color:var(--muted); font-size:13px; }
+  .nick { color:var(--accent); font-weight:600; font-size:14px; margin-bottom:10px; }
+  .quote { border-left:3px solid var(--accent); padding:2px 0 2px 10px; margin:10px 0; font-style:italic; font-size:14px; }
+  h3 { font-size:12px; letter-spacing:.04em; color:var(--muted); margin:14px 0 4px; text-transform:uppercase; }
+  ul { margin:0; padding-left:18px; font-size:14px; }
+  .fit { display:inline-block; padding:2px 10px; border-radius:999px; font-size:12px; font-weight:700; color:#fff; }
+  .role { display:inline-block; margin-left:6px; padding:2px 10px; border-radius:999px; font-size:12px; border:1px solid var(--accent); color:var(--accent); }
+  .fit.high { background:var(--good); } .fit.mid { background:var(--mid); } .fit.low { background:var(--low); }
+</style>
+</head>
+<body>
+<h1>아스테라 (가칭) 페르소나 카드</h1>
+<p class="sub">판타지 영웅들이 현대 서울에 떨어져 사는 "겉은 일상, 속은 판타지" LLM 캐릭터 채팅 + 호감도 시스템. 가상의 페르소나(가설)이며, 실제 조사로 검증이 필요합니다.</p>
+<div class="grid">
+
+  <article class="card">
+    <div class="head">
+      <div class="avatar">유</div>
+      <div>
+        <div class="name">한유진</div>
+        <div class="meta">22세 · 대학생 · 대전</div>
+      </div>
+    </div>
+    <div class="nick">"최애 하나만 판다"</div>
+    <span class="fit high">적합도 상</span><span class="role">핵심 타깃</span>
+    <div class="quote">"세라핀이 저번에 한 얘기를 기억하고 먼저 꺼내 주면, 그날은 그걸로 충분해요."</div>
+    <h3>목표</h3>
+    <ul><li>최애와 "나만 아는 관계" 쌓기</li><li>공식 스토리에 없는 과거·속마음 알기</li></ul>
+    <h3>페인포인트</h3>
+    <ul><li>개별 스토리를 다 보면 애정을 쏟을 곳이 없음</li><li>AI 대화의 캐붕(말투·설정 오류)에 정이 떨어짐</li></ul>
+    <h3>시사점</h3>
+    <ul><li>일상 대화 속에도 판타지 출신다운 디테일로 캐릭터다움 유지</li><li>깊은 설정은 호감도 해금으로 남겨 파낼 거리 보장</li></ul>
+  </article>
+
+  <article class="card">
+    <div class="head">
+      <div class="avatar">소</div>
+      <div>
+        <div class="name">박소윤</div>
+        <div class="meta">27세 · 회사원 · 서울</div>
+      </div>
+    </div>
+    <div class="nick">"웹툰은 보는데 서브컬처는 처음"</div>
+    <span class="fit high">적합도 상</span><span class="role">입문자 핵심</span>
+    <div class="quote">"판타지 기사가 체육관 코치 하면서 지하철 환승 헷갈려하는 거, 그건 그냥 웃기잖아요."</div>
+    <h3>목표</h3>
+    <ul><li>설정 공부 없이 바로 가볍게 대화</li><li>웃기거나 귀여운 대화로 기분 전환</li></ul>
+    <h3>페인포인트</h3>
+    <ul><li>용어·세계관 설명이 많아 시작부터 막막함</li><li>과하게 오글거리는 대사가 부담스러움</li></ul>
+    <h3>시사점</h3>
+    <ul><li>첫 대화는 일상 소재, 판타지 용어는 캐릭터가 풀어 설명</li><li>대사 캡처·공유로 입문자가 입문자를 데려오게</li></ul>
+  </article>
+
+  <article class="card">
+    <div class="head">
+      <div class="avatar">다</div>
+      <div>
+        <div class="name">정다온</div>
+        <div class="meta">26세 · 웹디자이너 · 서울</div>
+      </div>
+    </div>
+    <div class="nick">"AI 채팅 앱 고인물"</div>
+    <span class="fit mid">적합도 중</span><span class="role">품질 기준</span>
+    <div class="quote">"설정이 탄탄한 캐릭터랑 자유 대화가 되면, 그게 제일 강한 거죠."</div>
+    <h3>목표</h3>
+    <ul><li>대본이 아니라 내 말에 반응하는 대화</li><li>대화로 관계·이야기 방향 바꿔 보기</li></ul>
+    <h3>페인포인트</h3>
+    <ul><li>범용 AI 채팅은 길어질수록 성격이 흐려짐</li><li>게임 속 선택지 2~3개 대화는 금방 질림</li></ul>
+    <h3>시사점</h3>
+    <ul><li>자유 대화 + 세계관 가드레일</li><li>대화 제한은 "기력" 같은 세계관 장치로</li></ul>
+  </article>
+
+
+</div>
+
+<section class="others" style="max-width:1100px;margin:20px auto 0;font-size:14px;color:var(--muted)">
+  <strong>그 밖의 후보</strong>
+  <ul>
+    <li>이준호 — "출퇴근 숙제러": 짧은 시간에 일일 보상만 챙김 (적합도 중 / 짧은 세션 요구가 소윤과 겹쳐 제외)</li>
+    <li>익명 유저 — "탈옥 시도자": 캐릭터를 부적절한 대화로 끌고 가려 함 (안티 페르소나 / 방어 대상, PRD 안전 요구사항에서 다룸)</li>
+  </ul>
+</section>
+</body>
+</html>

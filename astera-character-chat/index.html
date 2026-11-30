@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아스테라 · LLM 캐릭터 채팅 기획 포트폴리오</title>
+<meta name="description" content="판타지 영웅들과 메신저로 이어지는 LLM 캐릭터 채팅 기획과 프로토타입. 세계관, 시스템 설계, 개발 로그, 검증 결과를 한눈에.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Diphylleia&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#07080c; --card:#12131b; --card2:#191b27; --line:#262838; --text:#ecebf3; --muted:#9a96ae; --gold:#f1d9a6; --gold2:#c9a46a; --lav:#c9b8ff; --violet:#9d8cff; --mine:#6c5ce7; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Pretendard",-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; line-height:1.65; overflow-x:hidden; }
+  a { color:inherit; }
+  #stars { position:fixed; inset:0; z-index:0; pointer-events:none; }
+  .wrap { position:relative; z-index:1; max-width:1080px; margin:0 auto; padding:0 22px; }
+  section { padding:96px 0; }
+  .eyebrow { font-family:'Cinzel', serif; letter-spacing:5px; font-size:12px; color:var(--gold2); }
+  h2 { font-family:'Gowun Batang', serif; font-size:clamp(26px,3.6vw,38px); margin:8px 0 14px; letter-spacing:-.5px; }
+  .lead { color:#cfcbe0; font-size:17px; max-width:720px; }
+  .muted { color:var(--muted); }
+
+  /* 등장 모션 */
+  .reveal { opacity:0; transform:translateY(28px); transition:opacity .8s ease, transform .8s ease; }
+  .reveal.on { opacity:1; transform:none; }
+  .d1 { transition-delay:.08s; } .d2 { transition-delay:.16s; } .d3 { transition-delay:.24s; } .d4 { transition-delay:.32s; }
+
+  /* 히어로 */
+  .hero { min-height:100vh; display:flex; align-items:center; padding:60px 0; }
+  .hero-grid { display:grid; grid-template-columns:1.15fr .85fr; gap:40px; align-items:center; }
+  .logo { font-family:'Diphylleia', serif; font-size:clamp(56px,9vw,104px); line-height:1; letter-spacing:8px; display:inline-block;
+    background:linear-gradient(170deg,#fff6e2 0%,#f1d9a6 28%,#c9a46a 46%,#f7e6c4 58%,#d8c2ff 78%,#fff8ee 100%); background-size:100% 220%;
+    -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:1px rgba(255,236,200,.5);
+    filter:drop-shadow(0 2px 0 rgba(120,84,40,.9)) drop-shadow(0 0 22px rgba(180,150,255,.45)); animation:shimmer 6s ease-in-out infinite alternate; }
+  @keyframes shimmer { from { background-position:0 0; } to { background-position:0 100%; } }
+  .star { color:#f7e6c4; display:inline-block; animation:twinkle 2.6s ease-in-out infinite; filter:drop-shadow(0 0 8px rgba(241,217,166,.9)); }
+  .star.s2 { color:#d8c2ff; animation-delay:1.3s; font-size:.5em; vertical-align:top; }
+  @keyframes twinkle { 0%,100% { opacity:.4; transform:scale(.8) rotate(0); } 50% { opacity:1; transform:scale(1.15) rotate(20deg); } }
+  .en { font-family:'Cinzel', serif; letter-spacing:12px; color:#cdb98f; font-size:14px; margin-top:10px; }
+  .tagline { font-family:'Gowun Batang', serif; font-size:clamp(19px,2.3vw,24px); margin:26px 0 10px; }
+  .btns { display:flex; gap:10px; flex-wrap:wrap; margin-top:26px; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:13px 20px; border-radius:999px; text-decoration:none; font-weight:700; font-size:15px; transition:transform .2s, box-shadow .2s; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn.main { background:linear-gradient(90deg,#c9a46a,#9d8cff); color:#120f1c; box-shadow:0 8px 30px rgba(157,140,255,.35); }
+  .btn.ghost { border:1px solid rgba(241,217,166,.4); color:var(--gold); }
+  .scroll-hint { margin-top:46px; font-size:12px; color:var(--muted); letter-spacing:3px; animation:bob 2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform:translateY(6px); } }
+
+  /* 폰 목업 */
+  .phone { width:300px; height:610px; border-radius:42px; padding:12px; margin:0 auto; background:linear-gradient(160deg,#2a2c3c,#0d0e14); box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #34374a, 0 0 60px rgba(157,140,255,.18); position:relative; animation:float 6s ease-in-out infinite; }
+  @keyframes float { 50% { transform:translateY(-10px); } }
+  .phone iframe { width:375px; height:730px; border:0; border-radius:32px; transform:scale(.736); transform-origin:0 0; background:#0e0f15; }
+  .phone .screen { width:276px; height:586px; overflow:hidden; border-radius:32px; }
+  .phone-in { animation:phoneIn 1.1s ease .3s both; }
+  @keyframes phoneIn { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:none; } }
+  .phone-cap { text-align:center; font-size:12px; color:var(--muted); margin-top:14px; }
+
+  /* 숫자 */
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:22px 18px; }
+  .stat b { display:block; font-family:'Cinzel', serif; font-size:38px; color:var(--gold); line-height:1.1; }
+  .stat span { color:var(--muted); font-size:14px; }
+
+  /* 카드 공통 */
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:24px; }
+  .card h3 { font-family:'Gowun Batang', serif; margin:0 0 8px; font-size:20px; }
+  .card p { margin:0; color:#cfcbe0; font-size:15px; }
+  .tag { display:inline-block; font-size:12px; padding:3px 10px; border-radius:999px; background:rgba(157,140,255,.14); color:var(--lav); margin-bottom:10px; }
+  .eq { font-family:'Gowun Batang', serif; font-size:18px; margin:6px 0; }
+  .eq em { font-style:normal; color:var(--gold); }
+
+  /* 캐릭터 */
+  .chars { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .char { position:relative; border-radius:20px; overflow:hidden; aspect-ratio:3/4; border:1px solid var(--line); background:var(--card2); cursor:pointer; perspective:900px; }
+  .char img { width:100%; height:100%; object-fit:cover; object-position:center 12%; transition:transform .6s; }
+  .char:hover img { transform:scale(1.06); }
+  .char .cap { position:absolute; inset:auto 0 0 0; padding:40px 14px 14px; background:linear-gradient(180deg,transparent,rgba(8,9,14,.95)); }
+  .char .cap b { font-family:'Gowun Batang', serif; font-size:20px; }
+  .char .cap small { display:block; color:#cfcbe0; font-size:12px; }
+  .char .back { position:absolute; inset:0; background:rgba(10,10,16,.94); padding:18px; font-size:13px; color:#d6d3e4; opacity:0; transform:translateY(12px); transition:.35s; display:flex; flex-direction:column; justify-content:center; gap:8px; }
+  .char:hover .back, .char.flip .back { opacity:1; transform:none; }
+  .char .back q { font-family:'Gowun Batang', serif; color:var(--gold); }
+  .pairs { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
+  .pair { position:relative; border-radius:20px; overflow:hidden; border:1px solid var(--line); }
+  .pair img { width:100%; display:block; aspect-ratio:16/10; object-fit:cover; object-position:center 20%; }
+  .pair .cap { position:absolute; inset:auto 0 0 0; padding:44px 18px 16px; background:linear-gradient(180deg,transparent,rgba(8,9,14,.95)); }
+  .pair .cap b { font-family:'Gowun Batang', serif; font-size:22px; }
+
+  /* 루프 다이어그램 */
+  .loop { width:100%; max-width:760px; display:block; margin:26px auto 0; }
+  .loop .flow { stroke-dasharray:8 10; animation:dash 1.6s linear infinite; }
+  @keyframes dash { to { stroke-dashoffset:-36; } }
+  .loop text { font-family:'Gowun Batang', serif; fill:#ecebf3; }
+  .loop .sub { font-family:inherit; fill:#9a96ae; font-size:13px; }
+
+  /* 타임라인 */
+  .tl { position:relative; margin-top:30px; }
+  .tl::before { content:""; position:absolute; left:19px; top:0; bottom:0; width:2px; background:linear-gradient(180deg,var(--gold2),var(--violet),transparent); }
+  .ti { position:relative; padding:0 0 30px 58px; }
+  .ti .dot { position:absolute; left:8px; top:4px; width:24px; height:24px; border-radius:50%; background:var(--bg); border:2px solid var(--gold); display:grid; place-items:center; font-size:11px; color:var(--gold); font-family:'Cinzel', serif; }
+  .ti h4 { margin:0 0 6px; font-family:'Gowun Batang', serif; font-size:19px; }
+  .ti .pd { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .ti .pd div { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; color:#cfcbe0; }
+  .ti .pd div b { display:block; font-size:12px; margin-bottom:3px; letter-spacing:1px; }
+  .ti .pd .p b { color:#ff9fb3; } .ti .pd .d b { color:#8ee0b0; }
+  .ti .thumbs { display:flex; gap:8px; margin-top:10px; }
+  .ti .thumbs img { width:84px; height:84px; object-fit:cover; border-radius:12px; border:1px solid var(--line); }
+
+  /* 차트 */
+  .bars { display:grid; gap:16px; margin-top:22px; }
+  .bar-row { display:grid; grid-template-columns:240px 1fr; gap:14px; align-items:center; }
+  .bar-row .lbl { font-size:14px; color:#cfcbe0; }
+  .bar-track { position:relative; height:34px; background:var(--card2); border-radius:10px; overflow:hidden; border:1px solid var(--line); }
+  .bar-fill { position:absolute; inset:0 auto 0 0; width:0; border-radius:10px; transition:width 1.4s cubic-bezier(.2,.8,.2,1); display:flex; align-items:center; padding-left:12px; font-size:13px; font-weight:700; white-space:nowrap; }
+  .bar-fill.before { background:linear-gradient(90deg,#5a2a3a,#a8465f); }
+  .bar-fill.after { background:linear-gradient(90deg,#1f5a44,#3fae7d); min-width:46px; }
+  .legend { display:flex; gap:16px; font-size:13px; color:var(--muted); margin-top:10px; }
+  .legend i { display:inline-block; width:12px; height:12px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+
+  /* 다음 */
+  .next li { margin:8px 0; }
+  footer { padding:50px 0 70px; color:var(--muted); font-size:14px; border-top:1px solid var(--line); }
+  .links { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; }
+  .links a { text-decoration:none; border-bottom:1px solid rgba(241,217,166,.4); color:var(--gold); }
+
+  @media (max-width: 860px) {
+    .hero-grid, .grid2, .grid3, .pairs { grid-template-columns:1fr; }
+    .stats { grid-template-columns:1fr 1fr; }
+    .chars { grid-template-columns:1fr 1fr; }
+    .ti .pd { grid-template-columns:1fr; }
+    .bar-row { grid-template-columns:1fr; gap:6px; }
+    section { padding:70px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } .reveal { opacity:1; transform:none; } }
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+
+<!-- 1. 히어로 -->
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow reveal">LLM CHARACTER CHAT · GAME PLANNING PORTFOLIO</div>
+      <div class="reveal d1" style="margin-top:18px"><span class="star">✦</span> <span class="logo">아스테라</span><span class="star s2">✧</span></div>
+      <div class="en reveal d2">ASTERA</div>
+      <p class="tagline reveal d2">무너져 가는 판타지 세계의 영웅 넷,<br>그리고 그들과 이어진 단 하나의 휴대폰.</p>
+      <p class="lead reveal d3">현대 서울에 떨어진 판타지 영웅들과 메신저로 대화하며 관계를 쌓는 <b>LLM 기반 캐릭터 채팅</b>입니다. 세계관, 시스템, 스토리, 리텐션을 하나의 이야기로 설계하고 <b>실제로 눌러 볼 수 있는 프로토타입</b>까지 만들었습니다.</p>
+      <div class="btns reveal d4">
+        <a class="btn main" href="proto/index.html" target="_blank" rel="noopener">▶ 프로토타입 체험하기</a>
+        <a class="btn ghost" href="#devlog">개발 로그 보기</a>
+        <a class="btn ghost" href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/PRD.md" target="_blank" rel="noopener">기획서(PRD)</a>
+      </div>
+      <div class="scroll-hint">SCROLL ↓</div>
+    </div>
+    <div class="phone-in">
+      <div class="phone"><div class="screen"><iframe src="proto/index.html" title="아스테라 프로토타입"></iframe></div></div>
+      <div class="phone-cap">실제로 조작할 수 있어요 · 체험 모드</div>
+    </div>
+  </div>
+</header>
+
+<!-- 2. 한눈에 -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow reveal">AT A GLANCE</div>
+    <h2 class="reveal">한눈에 보는 아스테라</h2>
+    <div class="stats">
+      <div class="stat reveal"><b data-count="4">0</b><span>출시 캐릭터 · 공식 페어 2쌍</span></div>
+      <div class="stat reveal d1"><b data-count="805">0</b><span>직접 쓴 대사 (채팅 635 · 스토리 170)</span></div>
+      <div class="stat reveal d2"><b data-count="18">0</b><span>스토리 에피소드 7 + 일상 11</span></div>
+      <div class="stat reveal d3"><b data-count="1800" data-plus="1">0</b><span>시뮬레이션으로 점검한 메시지</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. 문제 정의 -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow reveal">PROBLEM</div>
+    <h2 class="reveal">왜 이 기획인가</h2>
+    <div class="grid3">
+      <div class="card reveal"><span class="tag">문제 1</span><h3>대화가 금방 지루해진다</h3><p>자유 대화만 있는 캐릭터 채팅은 처음엔 신기하지만, 목표와 이야기가 없으면 며칠 안에 대화가 끊긴다.</p></div>
+      <div class="card reveal d1"><span class="tag">문제 2</span><h3>캐릭터가 무너진다</h3><p>LLM은 말투가 흔들리고, 아직 밝혀지면 안 되는 비밀을 먼저 말해 버린다. 팬에게 캐붕은 치명적이다.</p></div>
+      <div class="card reveal d2"><span class="tag">문제 3</span><h3>팬층이 갈린다</h3><p>나×캐릭터(드림)를 즐기는 유저와 캐릭터×캐릭터(관계성)를 즐기는 유저는 원하는 게 다르다. 한쪽만 챙기면 다른 쪽이 떠난다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. 핵심 설계 -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow reveal">CORE DESIGN</div>
+    <h2 class="reveal">세계관이 시스템의 이유가 되도록</h2>
+    <p class="lead reveal">모든 제약과 보상에 세계관 속 이유를 붙였습니다. 유저는 규칙을 "게임 시스템"이 아니라 "이 세계의 법칙"으로 받아들입니다.</p>
+    <div class="grid2" style="margin-top:24px">
+      <div class="card reveal"><div class="eq">호감도 = <em>계약의 깊이</em></div><p>5단계(낯섦 → 유대). 단계가 오를수록 말투, 호칭, 털어놓는 비밀이 달라지고, 세라핀은 고양이에서 사람으로, 마지막엔 빛의 검으로 모습이 바뀐다.</p></div>
+      <div class="card reveal d1"><div class="eq">자유 대화 제한 = <em>서울에 없는 마력</em></div><p>직접 입력은 하루 20번(계약의 마력). 빠른 답장은 무료라 진행은 멈추지 않는다. AI 비용 관리를 세계관으로 설명한다.</p></div>
+      <div class="card reveal d2"><div class="eq">점수는 <em>규칙</em>이, 말은 <em>AI</em>가</div><p>호감도 계산은 규칙 엔진이 하고 AI는 태그만 낸다. 대화 내용이 아무리 길어도 진행 속도가 흔들리지 않는다.</p></div>
+      <div class="card reveal d3"><div class="eq">공개 등급 = <em>지식 범위표</em></div><p>단계마다 말해도 되는 것과 모르는 것을 정해 AI에 넣는다. 이른 단계에서 비밀이 새지 않게 막는다.</p></div>
+    </div>
+
+    <h2 class="reveal" style="margin-top:70px;font-size:28px">채팅과 스토리가 서로를 여는 루프</h2>
+    <svg class="loop reveal" viewBox="0 0 760 330" role="img" aria-label="채팅이 호감도를 올리고, 질문이 에피소드를 열고, 에피소드의 후일담이 다시 채팅으로 돌아오는 순환 구조">
+      <defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#c9a46a"/><stop offset="1" stop-color="#9d8cff"/></linearGradient><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c9b8ff"/></marker></defs>
+      <path class="flow" d="M200 90 C 330 40, 430 40, 525 85" fill="none" stroke="url(#g1)" stroke-width="3" marker-end="url(#ar)"/>
+      <path class="flow" d="M590 160 C 600 220, 560 260, 470 270" fill="none" stroke="url(#g1)" stroke-width="3" marker-end="url(#ar)"/>
+      <path class="flow" d="M290 270 C 200 260, 160 220, 170 160" fill="none" stroke="url(#g1)" stroke-width="3" marker-end="url(#ar)"/>
+      <g><rect x="40" y="70" width="190" height="90" rx="18" fill="#12131b" stroke="#c9a46a"/><text x="135" y="108" text-anchor="middle" font-size="20">1:1 채팅</text><text class="sub" x="135" y="132" text-anchor="middle">대화 → 호감도</text></g>
+      <g><rect x="530" y="70" width="190" height="90" rx="18" fill="#12131b" stroke="#c9b8ff"/><text x="625" y="108" text-anchor="middle" font-size="20">✦ 질문</text><text class="sub" x="625" y="132" text-anchor="middle">조건 달성 시 채팅에 등장</text></g>
+      <g><rect x="285" y="225" width="190" height="90" rx="18" fill="#12131b" stroke="#8ee0b0"/><text x="380" y="263" text-anchor="middle" font-size="20">스토리 에피소드</text><text class="sub" x="380" y="287" text-anchor="middle">본 뒤 후일담 메시지</text></g>
+      <text class="sub" x="380" y="22" text-anchor="middle">"내가 물어봐서 이야기가 시작됐다"</text>
+      <text class="sub" x="650" y="235" text-anchor="middle">질문하면 열림</text>
+      <text class="sub" x="110" y="235" text-anchor="middle">후일담이 채팅으로</text>
+    </svg>
+
+    <div class="grid2" style="margin-top:40px">
+      <div class="card reveal"><span class="tag">드림 × 관계성</span><h3>여지는 주되, 확정하지 않는다</h3><p>유저가 '설렘 있게 / 우정 중심'을 고른다. 설렘은 단계에 따라 당황 → 설렘·질투의 기색으로 올라가지만 "사귄다"는 확정과 독점 선언은 하지 않는다. 캐릭터끼리의 케미는 항상 유지된다.</p></div>
+      <div class="card reveal d1"><span class="tag">공식 페어</span><h3>케미는 공식, 연애 해석은 팬에게</h3><p>잔월 조·균열 조는 공식 커플이 아니라 함께 지내는 페어. 진한 장면은 주되 연애는 확정하지 않고, 교차 에피소드로 다른 조합의 재료도 공급한다.</p></div>
+      <div class="card reveal d2"><span class="tag">리텐션</span><h3>스토리를 다 봐도 매일 올 이유</h3><p>매일 하나씩 열리는 일상 11편, 38칸 기억 앨범과 완성 보상 편지, 5단계 이후에도 오르는 유대 레벨, 시즌 예고.</p></div>
+      <div class="card reveal d3"><span class="tag">하이브리드 대사</span><h3>중요한 장면은 고정, 일상은 AI</h3><p>스토리·해금·첫 인사는 품질을 보장하는 고정 대사, 자유 대화는 AI. 캐붕 위험과 비용을 동시에 줄인다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. 캐릭터 -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow reveal">CHARACTERS</div>
+    <h2 class="reveal">네 사람, 네 가지 약속</h2>
+    <p class="lead reveal">메인 주제는 "약속". 깨진 약속, 못 지킨 약속, 숨긴 진실, 미룬 약속을 각자 계약자와의 관계로 회복한다. <span class="muted">(카드에 마우스를 올리면 말투가 보여요)</span></p>
+    <div class="chars" style="margin-top:24px">
+      <div class="char reveal" onclick="this.classList.toggle('flip')"><img src="proto/img/full/serafin_human_normal.jpg" alt="세라핀"><div class="cap"><b>세라핀</b><small>성검의 정령 · 지금은 은빛 고양이</small></div><div class="back"><b>깨진 약속</b><q>"계약자. 붕어뻥 사 와. …붕어빵."</q><span>앞발로 타이핑해 짧고 가끔 오타. 수백 살 정령인데 붕어빵에 못 이긴다.</span></div></div>
+      <div class="char reveal d1" onclick="this.classList.toggle('flip')"><img src="proto/img/full/kaien_normal.jpg" alt="카이엔"><div class="cap"><b>카이엔</b><small>전 기사단 부단장 · 체육관 코치</small></div><div class="back"><b>못 지킨 약속</b><q>"개찰구가 또 '카드를 한 장만 대 주십시오'래."</q><span>능글맞은 반말. 진지한 질문은 농담으로 한 번 피하고, 신뢰 단계부터 진심을 말한다.</span></div></div>
+      <div class="char reveal d2" onclick="this.classList.toggle('flip')"><img src="proto/img/full/noel_normal.jpg" alt="노엘"><div class="cap"><b>노엘</b><small>견습 마법사 · 대학 청강생</small></div><div class="back"><b>숨긴 진실</b><q>"이 마력판의 마력원은 어디 있나요? 아, 충전기…!"</q><span>수줍은 존댓말. 겁이 많은데 실험 얘기만 나오면 눈이 반짝인다. 균열을 연 장본인.</span></div></div>
+      <div class="char reveal d3" onclick="this.classList.toggle('flip')"><img src="proto/img/full/iris_normal.jpg" alt="이리스"><div class="cap"><b>이리스</b><small>마탑 감찰관 · 편의점 야간 근무</small></div><div class="back"><b>미룬 약속</b><q>"1. 규칙은 지킵니다. 2. 그 아이도 지킵니다."</q><span>다나까체에 번호 매긴 보고. 원칙주의자인데 편의점 신상 디저트 리뷰를 몰래 쓴다.</span></div></div>
+    </div>
+    <div class="pairs">
+      <div class="pair reveal"><img src="proto/img/cg/ep4.jpg" alt="잔월 조"><div class="cap"><b>잔월 조</b><div class="muted">빛의 정령과 검은 기사. 잿빛 밤 이후 처음 한집에 산다.</div></div></div>
+      <div class="pair reveal d1"><img src="proto/img/cg/ep2.jpg" alt="균열 조"><div class="cap"><b>균열 조</b><div class="muted">숨는 견습생과 쫓는 감찰관. 쫓는 쪽이 사실은 지키는 중.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. 개발 로그 -->
+<section id="devlog">
+  <div class="wrap">
+    <div class="eyebrow reveal">DEV LOG</div>
+    <h2 class="reveal">개발 로그: 부딪힌 문제와 내린 결정</h2>
+    <p class="lead reveal">만들면서 직접 써 보고, 어색한 지점을 찾아 고친 기록입니다.</p>
+    <div class="tl">
+      <div class="ti reveal"><div class="dot">1</div><h4>기획: 세계관 바이블 · 캐릭터 시트 · PRD</h4>
+        <div class="pd"><div class="p"><b>문제</b>캐릭터 채팅은 설정이 흔들리기 쉽고, 시스템이 세계관과 따로 논다.</div><div class="d"><b>결정</b>LLM 프롬프트에 그대로 들어가는 캐릭터 시트, 단계별 공개 등급과 지식 범위표를 먼저 설계.</div></div></div>
+      <div class="ti reveal"><div class="dot">2</div><h4>그림체 탐색 (NovelAI)</h4>
+        <div class="pd"><div class="p"><b>문제</b>네 명의 그림체·톤이 제각각, 실사화, 커플끼리 얼굴합이 안 맞음, 두 남캐가 헷갈림.</div><div class="d"><b>결정</b>공통 스타일 블록 + 캐릭터별 구분 포인트(머리 색·길이·소품) 표, 커플 그림을 Vibe Transfer로 맞춤.</div></div>
+        <div class="thumbs"><img src="proto/img/serafin_human_normal.png" alt=""><img src="proto/img/kaien_normal.png" alt=""><img src="proto/img/noel_normal.png" alt=""><img src="proto/img/iris_normal.png" alt=""></div></div>
+      <div class="ti reveal"><div class="dot">3</div><h4>UI 전환: 메신저풍 → 캐릭터 채팅 앱풍</h4>
+        <div class="pd"><div class="p"><b>문제</b>일반 메신저처럼 보여 세계관 몰입이 안 됨.</div><div class="d"><b>결정</b>다크 테마, 캐릭터의 장소를 배경으로, 행동은 이탤릭 지문, 말풍선 옆 얼굴이 표정에 따라 바뀜, 로판풍 금박 로고.</div></div>
+        <div class="thumbs"><img src="proto/img/scene/scene_window.jpg" alt=""><img src="proto/img/scene/scene_station.jpg" alt=""><img src="proto/img/scene/scene_library.jpg" alt=""><img src="proto/img/scene/scene_store.jpg" alt=""></div></div>
+      <div class="ti reveal"><div class="dot">4</div><h4>스토리 시스템</h4>
+        <div class="pd"><div class="p"><b>문제</b>"채팅만 있는" 느낌. 이야기가 이어진다는 감각이 없음.</div><div class="d"><b>결정</b>서장·1부 에피소드(비주얼노벨식 연출), 잠금 조건과 진행도 표시, 2부·3부·종장은 시즌 예고로.</div></div></div>
+      <div class="ti reveal"><div class="dot">5</div><h4>채팅 ↔ 스토리 연결</h4>
+        <div class="pd"><div class="p"><b>문제</b>호감도 숫자만으로 열려서, 왜 열렸는지 유저가 모름.</div><div class="d"><b>결정</b>조건 달성 시 채팅에 ✦ 질문 → 질문해야 에피소드 열림 → 본 뒤 등장인물이 후일담 메시지.</div></div></div>
+      <div class="ti reveal"><div class="dot">6</div><h4>관계 설계: 드림 × 관계성</h4>
+        <div class="pd"><div class="p"><b>문제</b>나와의 관계를 막으면 드림 유저가, 커플을 확정하면 관계성 유저가 떠난다.</div><div class="d"><b>결정</b>분위기 선택(설렘/우정), 단계별 설렘 강도, 공식 페어는 케미까지만. 교차 에피소드 추가로 조합의 여지 확보.</div></div></div>
+      <div class="ti reveal"><div class="dot">7</div><h4>리텐션: 스토리 이후</h4>
+        <div class="pd"><div class="p"><b>문제</b>메인 스토리는 시즌 단위라 그 사이에 이탈한다.</div><div class="d"><b>결정</b>매일 1편 일상, 38칸 기억 앨범(사진 대신 대사 카드 + CG 슬롯), 유대 레벨, 완성 보상 편지.</div></div></div>
+      <div class="ti reveal"><div class="dot">8</div><h4>QA: 시뮬레이션으로 캐붕·반복 잡기</h4>
+        <div class="pd"><div class="p"><b>문제</b>"무슨 음악 좋아해?"에 잿빛 밤 비극을 말함, "보고 싶었어"에 보고서 얘기, 같은 답 반복.</div><div class="d"><b>결정</b>느슨한 단어 매칭 제거, 일상 의도 15종 × 캐릭터별 답, 단계 밖 비밀 차단, 최근 답 회피와 변형 순환.</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. 검증 -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow reveal">VALIDATION</div>
+    <h2 class="reveal">검증: 고치기 전과 후</h2>
+    <p class="lead reveal">사용자가 칠 법한 말 16개를 네 캐릭터에게 보내고(1단계 기준 64개), 같은 말을 한 번 더 보내 반복을 확인했습니다. <span class="muted">체험 모드(저장 대사) 기준</span></p>
+    <div class="bars" id="bars">
+      <div class="bar-row reveal"><div class="lbl">엉뚱한 답 · 아무 맞장구<br><span class="muted">64개 중</span></div><div><div class="bar-track"><div class="bar-fill before" data-w="73">47개 (73%)</div></div><div class="bar-track" style="margin-top:6px"><div class="bar-fill after" data-w="0">0개</div></div></div></div>
+      <div class="bar-row reveal d1"><div class="lbl">최근 5개 안 같은 답<br><span class="muted">최악의 캐릭터·단계, 48개 중</span></div><div><div class="bar-track"><div class="bar-fill before" data-w="38">18개 (38%)</div></div><div class="bar-track" style="margin-top:6px"><div class="bar-fill after" data-w="0">0개</div></div></div></div>
+      <div class="bar-row reveal d2"><div class="lbl">이른 단계 비밀 유출<br><span class="muted">자유 입력으로 깊은 질문</span></div><div><div class="bar-track"><div class="bar-fill before" data-w="100">유출됨</div></div><div class="bar-track" style="margin-top:6px"><div class="bar-fill after" data-w="0">차단</div></div></div></div>
+    </div>
+    <div class="legend reveal"><span><i style="background:#a8465f"></i>수정 전</span><span><i style="background:#3fae7d"></i>수정 후</span></div>
+  </div>
+</section>
+
+<!-- 8. 다음 단계 -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow reveal">NEXT</div>
+    <h2 class="reveal">다음 단계</h2>
+    <div class="grid3">
+      <div class="card reveal"><span class="tag">1</span><h3>AI 모드 연결</h3><p>서버 함수(Supabase)와 프롬프트 조립은 준비됨. 실제 모델 연결 후 캐릭터당 20~30회 대화로 말투 유지율, 캐붕률, 메시지당 비용을 측정.</p></div>
+      <div class="card reveal d1"><span class="tag">2</span><h3>유저 테스트</h3><p>페르소나 가설(드림 유저, 관계성 유저, 입문자) 별로 3~5명 테스트, 첫 대화까지 걸린 시간과 재방문 의향 기록.</p></div>
+      <div class="card reveal d2"><span class="tag">3</span><h3>시즌 2</h3><p>새 페어(모모·발터)와 "잿빛 밤의 진상". 기존 캐릭터의 숨긴 이야기를 건드려 기존 팬에게도 이벤트가 되도록.</p></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div style="font-family:'Gowun Batang',serif;color:var(--text);font-size:18px">아스테라 (가칭) · LLM 캐릭터 채팅 기획</div>
+    <div class="links">
+      <a href="proto/index.html" target="_blank" rel="noopener">프로토타입</a>
+      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/PRD.md" target="_blank" rel="noopener">PRD</a>
+      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/세계관_바이블.md" target="_blank" rel="noopener">세계관 바이블</a>
+      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/캐릭터_시트.md" target="_blank" rel="noopener">캐릭터 시트</a>
+      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/persona-report.md" target="_blank" rel="noopener">페르소나 분석</a>
+      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/supabase/functions/chat/prompt.ts" target="_blank" rel="noopener">LLM 프롬프트 조립 코드</a>
+      <a href="https://github.com/codus1111/codus1111/tree/main/astera-character-chat" target="_blank" rel="noopener">GitHub 폴더</a>
+    </div>
+    <p style="margin-top:18px;font-size:12px">캐릭터·배경 이미지는 생성형 AI(NovelAI, ChatGPT)로 제작했으며, 이 프로젝트 안에서 만든 그림만 레퍼런스로 사용했습니다.</p>
+  </div>
+</footer>
+
+<script>
+// 별빛 배경
+(() => {
+  const c = document.getElementById('stars'), x = c.getContext('2d'); let W, H, S = [];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function size() { const dpr = Math.min(devicePixelRatio, 1.5); W = c.width = innerWidth * dpr; H = c.height = innerHeight * dpr; c.style.width = innerWidth + 'px'; c.style.height = innerHeight + 'px';
+    S = Array.from({ length: Math.round(innerWidth * innerHeight / 7000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.4 + .3, p: Math.random() * 6.28, v: Math.random() * .25 + .05, g: Math.random() < .25 })); }
+  let last = 0;
+  function draw(t) { if (t - last < 33) { requestAnimationFrame(draw); return; } last = t; x.clearRect(0, 0, W, H);
+    for (const s of S) { const a = .35 + .45 * Math.sin(t / 900 + s.p); x.beginPath(); x.arc(s.x, s.y, s.r * 1.3, 0, 6.28); x.fillStyle = s.g ? `rgba(241,217,166,${a})` : `rgba(201,184,255,${a})`; x.fill(); if (!reduce) { s.y -= s.v; if (s.y < 0) { s.y = H; s.x = Math.random() * W; } } }
+    if (!reduce) requestAnimationFrame(draw); }
+  addEventListener('resize', size); size(); requestAnimationFrame(draw);
+})();
+// 스크롤 등장 + 숫자 + 막대
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; const el = e.target; el.classList.add('on'); io.unobserve(el);
+  el.querySelectorAll('[data-count]').forEach(countUp); if (el.matches('[data-count]')) countUp(el);
+  el.querySelectorAll('.bar-fill').forEach(b => setTimeout(() => b.style.width = b.dataset.w + '%', 200));
+}), { threshold: .18 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+function countUp(el) { const to = +el.dataset.count, plus = el.dataset.plus, t0 = performance.now();
+  (function step(t) { const k = Math.min(1, (t - t0) / 1400), v = Math.round(to * (1 - Math.pow(1 - k, 3))); el.textContent = v.toLocaleString() + (plus && k === 1 ? '+' : ''); if (k < 1) requestAnimationFrame(step); })(t0); }
+</script>
+</body>
+</html>

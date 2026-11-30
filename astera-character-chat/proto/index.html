@@ -288,6 +288,7 @@ function renderFooter(id) {
   const q = pickQuick(id);
   ftr.classList.remove('hidden');
   const hq = (availableHook(id) || {}).q;
+  if (hq && !(window.HINT_SOUNDED || (window.HINT_SOUNDED = new Set())).has(hq)) { HINT_SOUNDED.add(hq); setTimeout(() => sfx('hint'), 250); }
   ftr.innerHTML = `<div class="quick">${q.map(t => `<button ${t === hq ? 'class="hook"' : ''} onclick="send(${JSON.stringify(t).replace(/"/g,'&quot;')}, true)">${esc(t)}</button>`).join('')}</div>
     <div class="inputrow"><input id="inp" placeholder="${S.mana > 0 ? '자유롭게 말 걸기' : '오늘 계약의 마력을 다 썼어요'}" maxlength="200" ${S.mana > 0 ? '' : 'disabled'}
       onkeydown="if(event.key==='Enter'&&!event.isComposing)sendInput()"><button class="send" onclick="sendInput()" ${S.mana > 0 ? '' : 'disabled'}>전송</button></div>
@@ -535,7 +536,7 @@ function openEpisode(epId) {
   if (e.prologue) { S.seenEp = { ...(S.seenEp || {}), [e.id]: true }; save(); showPrologue(true); renderList(); return; }
   const lines = e.finale ? [['narr', '밤의 셰어하우스 거실. 네 사람이 처음으로 한자리에 모였다.'], ['narr', '노엘은 휴대폰을 꼭 쥐었다. 입으로는 꺼낼 수 없어서, 단체 채팅방에 먼저 적기로 했다.'], ['narr', '세라핀의 털끝에서 빛이 번졌다. 마력이 흔들려, 잠깐 사람의 모습이 되어 있었다.'], ...MAIN_EVENTS.part1End.messages.map(([w, t]) => [w, t, /빛났|바보|혼자 하지/.test(t) ? 'flustered' : 'normal'])] : e.lines;
   EP = { e, lines, i: 0 }; S.current = null; track('episodeOpen', { id: e.id });
-  setChatMode(true); setBgSrc(e.bg || 'img/group.jpg');
+  setChatMode(true); setBgSrc(e.bg || 'img/group.jpg'); sfx('story');
   hdr.innerHTML = `<button class="iconbtn" onclick="S.tab='story';renderList()">‹</button><h1>${e.title}<small>${e.act.title} · ${e.act.sub}</small></h1>`;
   main.innerHTML = `<div id="msgs">${(typeof CG !== 'undefined' && CG.includes(e.id)) ? `<img class="grpban" src="img/cg/${e.id}.jpg" alt="" onerror="this.remove()">` : ''}</div>`;
   ftr.classList.remove('hidden');
@@ -615,7 +616,7 @@ let AC = null, OUT = null;
 function audioOut() {
   AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
   if (!OUT) {
-    const master = AC.createGain(); master.gain.value = .9;
+    const master = AC.createGain(); master.gain.value = .45;
     const comp = AC.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4;
     // 짧은 메아리로 공간감 (마탑 홀 느낌)
     const dly = AC.createDelay(); dly.delayTime.value = .19; const fb = AC.createGain(); fb.gain.value = .28; const wet = AC.createGain(); wet.gain.value = .3;
@@ -625,8 +626,10 @@ function audioOut() {
   }
   return OUT;
 }
+let SFX_LAST = { kind: '', t: 0 };
 function sfx(kind) {
   if (S.sound === false) return;
+  SFX_LAST = { kind, t: performance.now() };
   try {
     const out = audioOut(), t0 = AC.currentTime + .005;
     // 셀레스타·오르골: 기음 + 맑은 배음, 빠르게 사라짐
@@ -642,16 +645,20 @@ function sfx(kind) {
       g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(vol, t0 + at + .006); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + dur);
       o.connect(lp).connect(g).connect(out); o.start(t0 + at); o.stop(t0 + at + dur + .05);
     };
-    if (kind === 'tap') bell(1568, 0, .18, .09);                                   // 작은 유리 방울
-    else if (kind === 'send') { bell(1319, 0, .16, .11); bell(1760, .06, .22, .1); }   // 유리 방울 두 개가 가볍게 올라감
+    if (kind === 'tap') bell(1568, 0, .18, .1);                                   // 작은 유리 방울
+    else if (kind === 'send') { harp(659, 0, .35, .22); harp(988, .07, .45, .2); }   // 위로 튕겨 보내는 하프 두 음
     else if (kind === 'recv') { bell(988, 0, 1.1, .2); bell(1319, .12, 1.3, .17); }  // 맑은 오르골 알림
-    else if (kind === 'page') harp(440, 0, .3, .12);                                // 책장 넘기듯 낮은 한 음
-    else if (kind === 'level') [523, 659, 784, 1047, 1319].forEach((f, i) => harp(f, i * .085, .9, .2)); // 하프 아르페지오
-    else if (kind === 'unlock') { [1047, 1175, 1319, 1568, 1760, 2093].forEach((f, i) => bell(f, i * .055, .9, .12)); bell(523, 0, 1.6, .16); bell(784, .02, 1.6, .1); } // 별가루 반짝임
+    else if (kind === 'page') harp(440, 0, .3, .14);                                // 책장 넘기듯 낮은 한 음
+    else if (kind === 'level') [523, 659, 784, 1047, 1319].forEach((f, i) => harp(f, i * .085, .9, .16)); // 하프 아르페지오
+    else if (kind === 'unlock') { [1047, 1175, 1319, 1568, 1760, 2093].forEach((f, i) => bell(f, i * .055, .9, .075)); bell(523, 0, 1.6, .11); bell(784, .02, 1.6, .07); } // 별가루 반짝임
+    else if (kind === 'open') { bell(784, 0, .7, .1); bell(1175, .05, .8, .08); }       // 창이 열릴 때 은은한 종소리
+    else if (kind === 'close') harp(523, 0, .25, .1);                                   // 창이 닫힐 때 낮은 한 음
+    else if (kind === 'hint') { bell(1568, 0, .5, .07); bell(2093, .08, .6, .06); }    // ✦ 질문이 나타날 때 작은 반짝임
+    else if (kind === 'story') { harp(392, 0, .8, .14); harp(587, .1, .9, .12); harp(784, .2, 1.1, .1); } // 에피소드 시작: 이야기가 펼쳐지는 하프
   } catch (e) {}
 }
 // 버튼·카드를 누를 때 짧은 탭 소리 (보내기·빠른 답장은 따로)
-document.addEventListener('click', e => { const t = e.target.closest('button, .ccard, .row, .pcard, .ep, .tile, .pick'); if (!t || t.closest('.quick') || t.classList.contains('send') || t.dataset.nosfx) return; sfx('tap'); }, true);
+document.addEventListener('click', e => { const t = e.target.closest('button, .ccard, .row, .pcard, .ep, .tile, .pick'); if (!t || t.closest('.quick') || t.closest('.modal') || t.classList.contains('send') || t.dataset.nosfx) return; sfx('tap'); }, true);
 function showGuide() {
   modal(`<div class="kicker">가이드</div><h2>이렇게 즐겨요</h2>
     <p><b>1. 대화하기</b><br>아래 빠른 답장은 무료예요. 직접 입력은 하루 20번(계약의 마력)까지 할 수 있어요.</p>
@@ -676,8 +683,8 @@ function setBg(id, emo, stage) {
 function scrollDown() { main.scrollTop = main.scrollHeight; }
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
-function modal(html) { mdl.innerHTML = html; ovl.classList.remove('hidden'); }
-function closeModal() { ovl.classList.add('hidden'); }
+function modal(html) { const special = ['level', 'unlock'].includes(SFX_LAST.kind) && performance.now() - SFX_LAST.t < 400; if (!special && ovl.classList.contains('hidden')) sfx('open'); mdl.innerHTML = html; ovl.classList.remove('hidden'); }
+function closeModal() { if (!ovl.classList.contains('hidden')) sfx('close'); ovl.classList.add('hidden'); }
 function toggleDev() { S.dev = !S.dev; save(); renderList(); }
 function devDay() { S.dayOffset++; save(); renderList(); }
 function devAff(n) { for (const id in S.chars) { const c = S.chars[id]; const b = c.stage; c.aff += n; c.stage = stageOf(c.aff); if (c.stage > b) { c.history.push({ role:'sys', text:`✦ ${c.stage+1}단계 "${STAGES[c.stage].name}" 달성 · 이야기 "${CHARACTERS[id].stories[c.stage].title}" 해금` }); c.unread = true; } } save(); renderList(); checkMain(); }

@@ -64,7 +64,7 @@
 ### 아스테라 (LLM 캐릭터 채팅)
 현대 서울에 떨어진 판타지 영웅 넷과 메신저로 관계를 쌓는 **LLM 캐릭터 채팅** 기획과 웹 프로토타입. 채팅이 스토리를 열고 스토리가 다시 채팅으로 돌아오는 루프, 드림·관계성 유저를 모두 잡는 관계 설계, 스토리 이후 리텐션까지 설계하고 **시뮬레이션으로 캐붕과 반복을 잡았습니다.** [프로젝트 설명](astera-character-chat/README.md) · [개발 로그](astera-character-chat/DEVLOG.md)
 
-<a href="https://codus1111.github.io/codus1111/astera-character-chat/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-astera.png?v=3" width="654" alt="아스테라 소개 화면: 금빛 로고와 캐릭터 네 명의 초상" /></a>
+<a href="https://codus1111.github.io/codus1111/astera-character-chat/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-astera.png?v=4" width="654" alt="아스테라 소개 화면: 금빛 로고와 캐릭터 네 명의 초상" /></a>
 
 <img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-astera.svg?v=3" width="654" height="172" alt="출시 캐릭터 4명 공식 페어 2쌍 · 직접 쓴 대사 805줄 · 스토리 에피소드 7편 일상 11편 · 시뮬레이션으로 점검한 메시지 1,800개 이상" />
 

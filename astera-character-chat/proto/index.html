@@ -110,7 +110,7 @@
   .teaser { margin:8px 14px; padding:14px; border:1px dashed var(--line); border-radius:14px; font-size:13px; color:var(--muted); line-height:1.6; }
   .teaser .pill { margin-bottom:6px; display:inline-block; }
   .storybar { display:flex; gap:8px; }
-  .hbtn { display:flex; flex-direction:column; align-items:center; gap:2px; border:0; background:none; color:#e6dcc4; cursor:pointer; padding:2px 5px; font-family:inherit; flex:none; }
+  .hbtn { display:flex; flex-direction:column; align-items:center; gap:2px; border:0; background:none; color:#e6dcc4; cursor:pointer; padding:2px 3px; font-family:inherit; flex:none; }
   .hbtn span { font-size:10px; color:#bdb7d2; letter-spacing:-.2px; }
   .hbtn:hover { color:#fff3dc; } .hbtn:hover span { color:#fff; }
   .hbtn.dim { color:#7f7b94; } .hbtn.dim span { color:#7f7b94; }
@@ -227,7 +227,7 @@ function applyAffinity(id, tags) {
 // ---------- 화면: 목록 ----------
 function renderList() {
   refreshMana(); S.current = null; save(); setChatMode(false);
-  hdr.innerHTML = `<h1><span style="white-space:nowrap;display:inline-block"><span class="logo-star">✦</span><span class="logo">아스테라</span><span class="logo-star s2">✧</span></span><small class="logo-en">ASTERA${S.profile && S.profile.name ? ` · 계약자 ${esc(S.profile.name)}` : ''}</small></h1><button class="hbtn" title="프롤로그 다시 보기" onclick="showPrologue(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 9.6l2-.3z"/></svg><span>프롤로그</span></button><button class="hbtn" title="이름, 소개, 분위기 바꾸기" onclick="onboardProfile(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>내 정보</span></button><button class="hbtn dim" title="시연용 개발 도구" onclick="toggleDev()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>시연</span></button>`;
+  hdr.innerHTML = `<h1><span style="white-space:nowrap;display:inline-block"><span class="logo-star">✦</span><span class="logo">아스테라</span><span class="logo-star s2">✧</span></span><small class="logo-en">ASTERA${S.profile && S.profile.name ? ` · 계약자 ${esc(S.profile.name)}` : ''}</small></h1><button class="hbtn" title="이용 방법" onclick="showGuide()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>가이드</span></button><button class="hbtn" title="프롤로그 다시 보기" onclick="showPrologue(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/><path d="M12 7.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 9.6l2-.3z"/></svg><span>프롤로그</span></button><button class="hbtn" title="이름, 소개, 분위기 바꾸기" onclick="onboardProfile(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>내 정보</span></button><button class="hbtn dim" title="시연용 개발 도구" onclick="toggleDev()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>시연</span></button>`;
   ftr.classList.add('hidden');
   refreshDaily();
   const newEps = [...storyEpisodes(), ...dailyList()].filter(e => epUnlocked(e) && !(S.seenEp || {})[e.id]).length;
@@ -276,7 +276,8 @@ function openChat(id) {
     <button class="txtbtn" onclick="showStories('${id}')">정보</button>`;
   main.innerHTML = '<div id="msgs"></div>';
   const gEmo = c.stage >= 2 ? 'happy' : 'normal';
-  if (!c.history.length) { if (ch.opening) c.history.push({ role:'narr', text: ch.opening }); c.history.push(...ch.greet[c.stage].map(t => ({ role:'char', text:t, emo:gEmo }))); }
+  if (!c.history.length && !S.guideHinted) { S.guideHinted = true; c.history.push({ role:'sys', text:'처음이라면 목록 화면 위쪽 "가이드"에서 사용법을 볼 수 있어요' }); }
+  if (!c.history.filter(m => m.role !== 'sys').length) { if (ch.opening) c.history.push({ role:'narr', text: ch.opening }); c.history.push(...ch.greet[c.stage].map(t => ({ role:'char', text:t, emo:gEmo }))); }
   else if (c.lastGreetDay !== today()) { c.history.push({ role:'sys', text:'— 새로운 날 —' }, ...ch.greet[c.stage].map(t => ({ role:'char', text:t, emo:gEmo }))); }
   c.lastGreetDay = today(); c.suggest = null;
   c.history.forEach(m => addBubble(m.role, m.text, false, m.emo, id));
@@ -311,7 +312,7 @@ async function send(text, quick) {
   if (!quick) { refreshMana(); if (S.mana <= 0) return; S.mana--; }
   busy = true; setInputs(false);
   const c = S.chars[id], ch = CHARACTERS[id];
-  pushMsg(id, 'me', text);
+  pushMsg(id, 'me', text); sfx('send');
   if (quick) { c.usedQuick = [...(c.usedQuick || []), text].slice(-6); }
   track('send', { id, quick, len:text.length, stage:c.stage });
   const t = addBubble('them', '입력 중…', true, 'normal', id); t.classList.add('typing');
@@ -331,7 +332,7 @@ async function send(text, quick) {
   await wait(500 + Math.random()*500); (t.closest('.crow') || t).remove(); { const lc = msgs.lastElementChild; if (lc && lc.classList.contains('cname')) lc.remove(); }
   const emo = res.emotion || 'normal';
   c.suggest = Array.isArray(res.suggestions) ? res.suggestions.filter(x => typeof x === 'string' && x.trim()).slice(0, 3) : null;
-  for (const b of res.bubbles) { pushMsg(id, 'char', b, emo); await wait(350); }
+  let firstB = true; for (const b of res.bubbles) { pushMsg(id, 'char', b, emo); if (firstB) { sfx('recv'); firstB = false; } await wait(350); }
   setBg(id, emo, c.stage);
   if (res.memory && res.memory.length) { c.memory.push(...res.memory); c.memory = c.memory.slice(-10); }
   if (res.flagged) { c.warnings++; track('flagged', { id }); pushMsg(id, 'sys', '이 대화에서는 호감도가 오르지 않았어요.'); }
@@ -395,6 +396,7 @@ async function callLLM(id, text) {
 
 // ---------- 해금 ----------
 function stageUp(id, stage) {
+  sfx('level');
   const ch = CHARACTERS[id], st = ch.stories[stage];
   pushMsg(id, 'sys', `✦ ${stage+1}단계 "${STAGES[stage].name}" 달성 · 이야기 "${st.title}" 해금`);
   track('stageUp', { id, stage });
@@ -538,6 +540,7 @@ function openEpisode(epId) {
 }
 function epNext() {
   if (!EP) return;
+  if (EP.i > 0) sfx('page');
   const [who, text, emo] = EP.lines[EP.i++];
   if (who === 'narr') addBubble('narr', text, true);
   else if (who === 'sys') addBubble('sys', text, true);
@@ -568,6 +571,7 @@ function checkMain() {
   if (!fresh.length) return;
   fresh.forEach(e => S.notifiedEp[e.id] = true); save(); track('episodeUnlock', { ids: fresh.map(e => e.id) });
   const e = fresh[0];
+  sfx('unlock');
   modal(`<img class="bigimg" src="${e.bg || 'img/group.jpg'}" alt="" onerror="this.remove()"><div class="kicker">새 이야기가 열렸어요 · ${e.act.title} ${e.act.sub}</div><h2>${e.title}</h2>${fresh.length > 1 ? `<p style="font-size:13px;color:var(--muted)">외 ${fresh.length - 1}개의 이야기가 함께 열렸어요.</p>` : ''}
     <button class="btn" onclick="closeModal();openEpisode('${e.id}')">지금 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>`);
 }
@@ -601,6 +605,40 @@ function addBubble(role, text, scroll, emo, id, name, forceAv) {
     row.querySelector('.col').appendChild(d); msgs.appendChild(row);
   } else msgs.appendChild(d);
   if (scroll) scrollDown(); return d;
+}
+// ---------- 효과음 ----------
+let AC = null;
+function sfx(kind) {
+  if (S.sound === false) return;
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
+    const t0 = AC.currentTime;
+    const tone = (f, at, dur, type = 'sine', vol = .06, f2) => {
+      const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f, t0 + at);
+      if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + at + dur);
+      g.gain.setValueAtTime(0, t0 + at); g.gain.linearRampToValueAtTime(vol, t0 + at + .01); g.gain.exponentialRampToValueAtTime(.0001, t0 + at + dur);
+      o.connect(g).connect(AC.destination); o.start(t0 + at); o.stop(t0 + at + dur + .02);
+    };
+    if (kind === 'tap') tone(1250, 0, .05, 'sine', .035);
+    else if (kind === 'send') { tone(620, 0, .08, 'triangle', .05, 760); tone(930, .06, .1, 'triangle', .045); }
+    else if (kind === 'recv') { tone(880, 0, .22, 'sine', .05); tone(1320, .09, .3, 'sine', .04); }
+    else if (kind === 'page') tone(540, 0, .07, 'sine', .03, 600);
+    else if (kind === 'level') [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .35, 'triangle', .05));
+    else if (kind === 'unlock') { [784, 988, 1175, 1568].forEach((f, i) => tone(f, i * .07, .5, 'sine', .045)); tone(2093, .32, .6, 'sine', .02); }
+  } catch (e) {}
+}
+// 버튼·카드를 누를 때 짧은 탭 소리 (보내기·빠른 답장은 따로)
+document.addEventListener('click', e => { const t = e.target.closest('button, .ccard, .row, .pcard, .ep, .tile, .pick'); if (!t || t.closest('.quick') || t.classList.contains('send') || t.dataset.nosfx) return; sfx('tap'); }, true);
+function showGuide() {
+  modal(`<div class="kicker">가이드</div><h2>이렇게 즐겨요</h2>
+    <p><b>1. 대화하기</b><br>아래 빠른 답장은 무료예요. 직접 입력은 하루 20번(계약의 마력)까지 할 수 있어요.</p>
+    <p><b>2. 호감도와 단계</b><br>대화할수록 호감도가 올라 5단계(낯섦 → 유대)로 친해져요. 단계마다 말투와 털어놓는 이야기가 달라져요.</p>
+    <p><b>3. ✦ 질문</b><br>채팅에 금색 ✦ 빠른 답장이 뜨면 눌러 보세요. 새 이야기가 열려요.</p>
+    <p><b>4. 스토리 · 앨범</b><br>스토리 탭에서 열린 에피소드를 보고, 매일 열리는 일상과 모은 기억은 앨범에 쌓여요.</p>
+    <p><b>5. 정보 버튼</b><br>채팅 화면 오른쪽 위 '정보'에서 나와의 관계, 다른 사람과의 관계, 해금한 이야기를 볼 수 있어요.</p>
+    <p style="font-size:13px;color:var(--muted)">빨리 보고 싶다면 오른쪽 위 '시연'에서 호감도 올리기, 다음 날로 넘기기를 쓸 수 있어요.</p>
+    <button class="btn ghost" onclick="S.sound = S.sound === false; save(); this.textContent = '효과음 ' + (S.sound === false ? '켜기' : '끄기')">효과음 ${S.sound === false ? '켜기' : '끄기'}</button>
+    <button class="btn" onclick="closeModal()">확인</button>`);
 }
 function setChatMode(on) { document.getElementById('phone').classList.toggle('chat', on); document.getElementById('bg').classList.toggle('on', on); }
 function setBgSrc(src) { const img = document.getElementById('bgimg'); img.onerror = null; img.src = src; }
@@ -642,6 +680,7 @@ function onboardProfile(edit) {
     <label class="field">이름 (호칭) <b style="color:#ff8fa8">*</b></label><input id="pfName" class="tinput" maxlength="12" placeholder="예: 하린" value="${esc(p.name || '')}" oninput="pfWarn.style.visibility='hidden'">
     <div id="pfWarn" style="visibility:hidden;color:#ff8fa8;font-size:12px;margin-top:5px">이름을 입력해야 다음으로 넘어갈 수 있어요.</div>
     <label class="field">나는 이런 사람 (선택)</label><input id="pfAbout" class="tinput" maxlength="40" placeholder="예: 야근이 잦은 디자이너, 고양이를 좋아함" value="${esc(p.about || '')}">
+    <label class="field">효과음</label><button type="button" class="btn ghost" style="margin-top:0" onclick="S.sound = S.sound === false; save(); this.textContent = S.sound === false ? '꺼짐 · 눌러서 켜기' : '켜짐 · 눌러서 끄기'">${S.sound === false ? '꺼짐 · 눌러서 켜기' : '켜짐 · 눌러서 끄기'}</button>
     <label class="field">나와 캐릭터의 분위기</label>
     <div class="storybar"><button type="button" class="btn ${(p.tone || 'flutter') === 'flutter' ? '' : 'ghost'}" id="tnF" onclick="pickTone('flutter')">설렘 있게</button><button type="button" class="btn ${p.tone === 'friend' ? '' : 'ghost'}" id="tnR" onclick="pickTone('friend')">우정 중심</button></div>
     <p id="tnHint" style="font-size:12px;color:var(--muted);margin-top:6px">${p.tone === 'friend' ? '캐릭터들이 믿음직한 친구로 대해요. 고백에는 다정하게 선을 그어요.' : '친해질수록 설레는 반응이 늘어요. 다만 사귄다고 못 박지는 않아요.'}</p>

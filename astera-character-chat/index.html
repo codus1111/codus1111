@@ -48,7 +48,7 @@
   @keyframes bob { 50% { transform:translateY(6px); } }
 
   /* 폰 목업 */
-  .phone { width:300px; height:610px; border-radius:42px; padding:12px; margin:0 auto; background:linear-gradient(160deg,#2a2c3c,#0d0e14); box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #34374a, 0 0 60px rgba(157,140,255,.18); position:relative; animation:float 6s ease-in-out infinite; }
+  .phone { width:300px; height:610px; border-radius:42px; padding:12px; margin:0 auto; background:linear-gradient(160deg,#2a2c3c,#0d0e14); box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px #34374a, 0 0 60px rgba(157,140,255,.18); position:relative; }
   @keyframes float { 50% { transform:translateY(-10px); } }
   .phone iframe { width:375px; height:730px; border:0; border-radius:32px; transform:scale(.736); transform-origin:0 0; background:#0e0f15; }
   .phone .screen { width:276px; height:586px; overflow:hidden; border-radius:32px; }
@@ -126,6 +126,32 @@
   .links { display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; }
   .links a { text-decoration:none; border-bottom:1px solid rgba(241,217,166,.4); color:var(--gold); }
 
+
+  /* 이용 방법 */
+  .steps6 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:24px; counter-reset:st; }
+  .st { position:relative; background:var(--card); border:1px solid var(--line); border-radius:18px; padding:20px 18px 18px 60px; }
+  .st::before { counter-increment:st; content:counter(st); position:absolute; left:16px; top:18px; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; font-family:'Cinzel', serif; font-weight:700; color:#120f1c; background:linear-gradient(135deg,#f1d9a6,#c9b8ff); }
+  .st b { display:block; font-family:'Gowun Batang', serif; font-size:17px; margin-bottom:4px; }
+  .st span { color:#cfcbe0; font-size:14px; }
+  .tip { margin-top:16px; padding:14px 18px; border-radius:14px; border:1px dashed rgba(241,217,166,.35); color:#cfcbe0; font-size:14px; }
+  /* 도구 */
+  .tools { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:24px; }
+  .tool h3 { font-size:17px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 8px; }
+  .chip { font-size:12px; padding:4px 10px; border-radius:999px; background:#191b27; border:1px solid var(--line); color:var(--gold); }
+  /* 로드맵 */
+  .road { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:26px; position:relative; }
+  .road::before { content:""; position:absolute; left:4%; right:4%; top:17px; height:2px; background:linear-gradient(90deg,var(--gold2),var(--violet),#3a3d52); }
+  .ph { position:relative; padding-top:44px; }
+  .ph .pin { position:absolute; top:6px; left:0; width:24px; height:24px; border-radius:50%; background:var(--bg); border:2px solid #3a3d52; }
+  .ph.done .pin { border-color:var(--gold); background:var(--gold); box-shadow:0 0 12px rgba(241,217,166,.7); }
+  .ph.now .pin { border-color:var(--lav); animation:pulse 1.8s ease-in-out infinite; }
+  @keyframes pulse { 50% { box-shadow:0 0 0 8px rgba(201,184,255,.15); } }
+  .ph small { color:var(--gold2); font-family:'Cinzel', serif; letter-spacing:2px; font-size:11px; }
+  .ph b { display:block; font-family:'Gowun Batang', serif; font-size:17px; margin:2px 0 6px; }
+  .ph ul { margin:0; padding-left:16px; color:#cfcbe0; font-size:13px; }
+  .ph ul li { margin:3px 0; }
+  @media (max-width: 860px) { .steps6, .tools { grid-template-columns:1fr; } .road { grid-template-columns:1fr; } .road::before { display:none; } }
   @media (max-width: 860px) {
     .hero-grid, .grid2, .grid3, .pairs { grid-template-columns:1fr; }
     .stats { grid-template-columns:1fr 1fr; }
@@ -151,8 +177,9 @@
       <p class="lead reveal d3">현대 서울에 떨어진 판타지 영웅들과 메신저로 대화하며 관계를 쌓는 <b>LLM 기반 캐릭터 채팅</b>입니다. 세계관, 시스템, 스토리, 리텐션을 하나의 이야기로 설계하고 <b>실제로 눌러 볼 수 있는 프로토타입</b>까지 만들었습니다.</p>
       <div class="btns reveal d4">
         <a class="btn main" href="proto/index.html" target="_blank" rel="noopener">▶ 프로토타입 체험하기</a>
+        <a class="btn ghost" href="#howto">이용 방법</a>
         <a class="btn ghost" href="#devlog">개발 로그 보기</a>
-        <a class="btn ghost" href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/PRD.md" target="_blank" rel="noopener">기획서(PRD)</a>
+        <a class="btn ghost" href="doc.html?f=PRD.md">기획서(PRD)</a>
       </div>
       <div class="scroll-hint">SCROLL ↓</div>
     </div>
@@ -174,6 +201,24 @@
       <div class="stat reveal d2"><b data-count="18">0</b><span>스토리 에피소드 7 + 일상 11</span></div>
       <div class="stat reveal d3"><b data-count="1800" data-plus="1">0</b><span>시뮬레이션으로 점검한 메시지</span></div>
     </div>
+  </div>
+</section>
+
+<!-- 이용 방법 -->
+<section id="howto">
+  <div class="wrap">
+    <div class="eyebrow reveal">HOW TO PLAY</div>
+    <h2 class="reveal">프로토타입 이용 방법</h2>
+    <p class="lead reveal">위 휴대폰 화면이나 <a href="proto/index.html" target="_blank" rel="noopener">체험 링크</a>에서 바로 해 볼 수 있어요. 효과음이 있으니 소리를 켜 두면 더 좋아요.</p>
+    <div class="steps6">
+      <div class="st reveal"><b>프롤로그와 내 정보</b><span>세계관 소개를 보고, 캐릭터가 불러 줄 이름과 분위기(설렘 있게 / 우정 중심)를 정해요.</span></div>
+      <div class="st reveal d1"><b>첫 상대 고르기</b><span>네 명 중 한 명을 골라 첫 장면부터 대화를 시작해요. 나머지와도 언제든 대화할 수 있어요.</span></div>
+      <div class="st reveal d2"><b>대화하기</b><span>아래 <b style="display:inline;font-family:inherit;font-size:inherit">빠른 답장</b>은 무료, 직접 입력은 하루 20번(계약의 마력). 대화할수록 호감도가 올라요.</span></div>
+      <div class="st reveal"><b>단계와 ✦ 질문</b><span>단계가 오르면 말투와 비밀이 달라져요. 채팅에 금색 ✦ 질문이 뜨면 눌러 보세요. 이야기가 열려요.</span></div>
+      <div class="st reveal d1"><b>스토리 탭</b><span>열린 에피소드를 한 줄씩 넘겨 봐요. 본 뒤에는 등장인물이 채팅으로 후일담을 보내요.</span></div>
+      <div class="st reveal d2"><b>앨범과 일상</b><span>일상은 매일 하나씩 열리고, 모은 기억은 앨범에 쌓여요. 38칸을 다 채우면 편지가 와요.</span></div>
+    </div>
+    <div class="tip reveal">⚙ <b>빨리 보고 싶다면</b>: 오른쪽 위 <b>시연</b> 버튼을 누르면 "모든 캐릭터 호감도 +50", "다음 날로 넘기기"로 스토리와 일상을 바로 열어 볼 수 있어요. 정보 버튼(채팅 오른쪽 위)에서는 관계도와 해금한 이야기를 볼 수 있어요.</div>
   </div>
 </section>
 
@@ -289,15 +334,33 @@
   </div>
 </section>
 
-<!-- 8. 다음 단계 -->
+<!-- 사용한 도구 -->
 <section>
   <div class="wrap">
-    <div class="eyebrow reveal">NEXT</div>
-    <h2 class="reveal">다음 단계</h2>
-    <div class="grid3">
-      <div class="card reveal"><span class="tag">1</span><h3>AI 모드 연결</h3><p>서버 함수(Supabase)와 프롬프트 조립은 준비됨. 실제 모델 연결 후 캐릭터당 20~30회 대화로 말투 유지율, 캐붕률, 메시지당 비용을 측정.</p></div>
-      <div class="card reveal d1"><span class="tag">2</span><h3>유저 테스트</h3><p>페르소나 가설(드림 유저, 관계성 유저, 입문자) 별로 3~5명 테스트, 첫 대화까지 걸린 시간과 재방문 의향 기록.</p></div>
-      <div class="card reveal d2"><span class="tag">3</span><h3>시즌 2</h3><p>새 페어(모모·발터)와 "잿빛 밤의 진상". 기존 캐릭터의 숨긴 이야기를 건드려 기존 팬에게도 이벤트가 되도록.</p></div>
+    <div class="eyebrow reveal">TOOLS</div>
+    <h2 class="reveal">사용한 도구</h2>
+    <div class="tools">
+      <div class="card tool reveal"><h3>기획 · 문서</h3><div class="chips"><span class="chip">Markdown</span><span class="chip">페르소나 분석 스킬</span></div><p>PRD, 세계관 바이블, 캐릭터 시트를 마크다운으로 쓰고, 캐릭터 시트는 그대로 LLM 프롬프트로 씀.</p></div>
+      <div class="card tool reveal d1"><h3>프로토타입</h3><div class="chips"><span class="chip">HTML</span><span class="chip">CSS</span><span class="chip">JavaScript</span><span class="chip">Web Audio</span></div><p>프레임워크 없이 웹 표준만으로 제작. 효과음은 파일 없이 Web Audio로 직접 합성.</p></div>
+      <div class="card tool reveal d2"><h3>LLM 서버</h3><div class="chips"><span class="chip">Supabase Edge Functions</span><span class="chip">TypeScript</span><span class="chip">LLM API</span></div><p>입력 검사 → 안전 검사 → 프롬프트 조립 → 모델 호출. 호감도는 규칙 엔진이 계산.</p></div>
+      <div class="card tool reveal"><h3>이미지</h3><div class="chips"><span class="chip">NovelAI</span><span class="chip">ChatGPT 이미지</span><span class="chip">Python Pillow</span></div><p>캐릭터는 NovelAI, 장면 배경과 CG는 ChatGPT. 자르기·합성·용량 조절은 Pillow로 자동 처리.</p></div>
+      <div class="card tool reveal d1"><h3>AI 협업</h3><div class="chips"><span class="chip">Claude Code</span></div><p>기획 정리, 코드 작성, 수백 개 메시지 시뮬레이션 QA. 설계 결정(페어 구성, 관계 원칙 등)은 직접 내리고 AI로 빠르게 구현·검증.</p></div>
+      <div class="card tool reveal d2"><h3>배포 · 디자인</h3><div class="chips"><span class="chip">GitHub Pages</span><span class="chip">Google Fonts</span></div><p>Diphylleia(로고), Gowun Batang(제목), Cinzel(영문)로 로맨스 판타지 분위기를 맞춤.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. 로드맵 -->
+<section>
+  <div class="wrap">
+    <div class="eyebrow reveal">ROADMAP</div>
+    <h2 class="reveal">앞으로의 계획</h2>
+    <div class="road">
+      <div class="ph done reveal"><span class="pin"></span><small>PHASE 1 · 완료</small><b>기획과 프로토타입</b><ul><li>세계관·캐릭터·PRD</li><li>채팅↔스토리 루프</li><li>시뮬레이션 QA</li></ul></div>
+      <div class="ph now reveal d1"><span class="pin"></span><small>PHASE 2 · 다음</small><b>AI 모드 연결</b><ul><li>실제 모델 연결</li><li>캐릭터당 20~30회 대화</li><li>말투 유지율·캐붕률·메시지당 비용 측정</li></ul></div>
+      <div class="ph reveal d2"><span class="pin"></span><small>PHASE 3</small><b>유저 테스트</b><ul><li>드림·관계성·입문자 유저 3~5명씩</li><li>첫 대화까지 시간, 재방문 의향</li><li>고정 대사와 AI 대사 비율 조정</li></ul></div>
+      <div class="ph reveal d3"><span class="pin"></span><small>PHASE 4</small><b>시즌 2 콘텐츠</b><ul><li>새 페어 모모·발터</li><li>2부 "잿빛 밤의 진상"</li><li>일상·앨범 칸 확장</li></ul></div>
+      <div class="ph reveal d4"><span class="pin"></span><small>PHASE 5</small><b>라이브 운영</b><ul><li>캐릭터 생일·기념일 이벤트</li><li>지표 대시보드(리텐션, 해금 속도)</li><li>3부·종장으로 메인 서사 완결</li></ul></div>
     </div>
   </div>
 </section>
@@ -307,10 +370,11 @@
     <div style="font-family:'Gowun Batang',serif;color:var(--text);font-size:18px">아스테라 (가칭) · LLM 캐릭터 채팅 기획</div>
     <div class="links">
       <a href="proto/index.html" target="_blank" rel="noopener">프로토타입</a>
-      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/PRD.md" target="_blank" rel="noopener">PRD</a>
-      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/세계관_바이블.md" target="_blank" rel="noopener">세계관 바이블</a>
-      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/캐릭터_시트.md" target="_blank" rel="noopener">캐릭터 시트</a>
-      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/persona-report.md" target="_blank" rel="noopener">페르소나 분석</a>
+      <a href="doc.html?f=PRD.md">PRD</a>
+      <a href="doc.html?f=%EC%84%B8%EA%B3%84%EA%B4%80_%EB%B0%94%EC%9D%B4%EB%B8%94.md">세계관 바이블</a>
+      <a href="doc.html?f=%EC%BA%90%EB%A6%AD%ED%84%B0_%EC%8B%9C%ED%8A%B8.md">캐릭터 시트</a>
+      <a href="doc.html?f=persona-report.md">페르소나 분석</a>
+      <a href="doc.html?f=DEVLOG.md">개발 로그(문서)</a>
       <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/supabase/functions/chat/prompt.ts" target="_blank" rel="noopener">LLM 프롬프트 조립 코드</a>
       <a href="https://github.com/codus1111/codus1111/tree/main/astera-character-chat" target="_blank" rel="noopener">GitHub 폴더</a>
     </div>

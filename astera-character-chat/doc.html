@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>아스테라 · 기획 문서</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Diphylleia&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<style>
+  :root { --bg:#07080c; --card:#12131b; --line:#262838; --text:#ecebf3; --muted:#9a96ae; --gold:#f1d9a6; --lav:#c9b8ff; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font-family:"Pretendard",-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; line-height:1.75; }
+  .top { position:sticky; top:0; z-index:5; background:rgba(7,8,12,.92); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); }
+  .top .in { max-width:980px; margin:0 auto; padding:12px 22px; display:flex; align-items:center; gap:16px; flex-wrap:wrap; }
+  .logo { font-family:'Diphylleia', serif; font-size:24px; letter-spacing:4px; text-decoration:none; background:linear-gradient(170deg,#fff6e2,#f1d9a6 40%,#c9a46a 60%,#d8c2ff); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  nav { display:flex; gap:6px; flex-wrap:wrap; }
+  nav a { font-size:13px; text-decoration:none; color:var(--muted); padding:6px 12px; border-radius:999px; border:1px solid var(--line); }
+  nav a.on, nav a:hover { color:#120f1c; background:var(--gold); border-color:var(--gold); }
+  main { max-width:980px; margin:0 auto; padding:30px 22px 80px; }
+  article h1 { font-family:'Gowun Batang', serif; font-size:32px; line-height:1.35; margin:10px 0 18px; }
+  article h2 { font-family:'Gowun Batang', serif; font-size:24px; margin:44px 0 12px; padding-top:14px; border-top:1px solid var(--line); }
+  article h3 { font-family:'Gowun Batang', serif; font-size:19px; margin:28px 0 8px; color:var(--gold); }
+  article p, article li { color:#d6d3e4; }
+  article a { color:var(--lav); }
+  article strong { color:#fff; }
+  article blockquote { margin:16px 0; padding:12px 18px; border-left:3px solid var(--gold); background:var(--card); border-radius:0 12px 12px 0; color:#cfcbe0; }
+  article blockquote p { margin:4px 0; }
+  article table { width:100%; border-collapse:collapse; margin:14px 0 22px; font-size:14px; display:block; overflow-x:auto; }
+  article th, article td { border:1px solid var(--line); padding:9px 12px; text-align:left; vertical-align:top; }
+  article th { background:#191b27; color:var(--gold); font-weight:700; white-space:nowrap; }
+  article tr:nth-child(even) td { background:rgba(255,255,255,.02); }
+  article code { background:#191b27; padding:2px 6px; border-radius:6px; font-size:.9em; }
+  article pre { background:#12131b; border:1px solid var(--line); padding:14px; border-radius:12px; overflow-x:auto; }
+  article pre code { background:none; padding:0; }
+  article img { max-width:100%; }
+  .err { color:#ff9fb3; }
+</style>
+</head>
+<body>
+<div class="top"><div class="in">
+  <a class="logo" href="index.html">아스테라</a>
+  <nav id="nav"></nav>
+</div></div>
+<main><article id="doc">불러오는 중…</article></main>
+<script>
+const DOCS = [
+  ['PRD.md', '기획서(PRD)'], ['세계관_바이블.md', '세계관 바이블'], ['캐릭터_시트.md', '캐릭터 시트'],
+  ['DEVLOG.md', '개발 로그'], ['persona-report.md', '페르소나'], ['이미지_생성_가이드.md', '이미지 가이드'], ['README.md', '프로젝트 설명'],
+];
+const f = new URLSearchParams(location.search).get('f') || 'PRD.md';
+const ok = DOCS.some(d => d[0] === f);
+document.getElementById('nav').innerHTML = DOCS.map(([p, n]) => `<a href="doc.html?f=${encodeURIComponent(p)}" class="${p === f ? 'on' : ''}">${n}</a>`).join('');
+const el = document.getElementById('doc');
+if (!ok) el.innerHTML = '<p class="err">없는 문서입니다.</p>';
+else fetch(encodeURI(f)).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+  .then(b => {
+    const md = new TextDecoder('utf-8').decode(b);
+    document.title = (DOCS.find(d => d[0] === f)[1]) + ' · 아스테라';
+    el.innerHTML = window.marked ? marked.parse(md) : '<pre>' + md.replace(/[&<]/g, c => ({ '&': '&amp;', '<': '&lt;' }[c])) + '</pre>';
+    // 문서 안의 다른 문서 링크도 이 화면에서 열리게
+    el.querySelectorAll('a[href]').forEach(a => { const h = decodeURIComponent(a.getAttribute('href')); const m = DOCS.find(d => h === d[0] || h.endsWith('/' + d[0])); if (m) a.href = 'doc.html?f=' + encodeURIComponent(m[0]); });
+  })
+  .catch(e => { el.innerHTML = `<p class="err">문서를 불러오지 못했어요 (${e.message}). <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/${encodeURIComponent(f)}">GitHub에서 보기</a></p>`; });
+</script>
+</body>
+</html>

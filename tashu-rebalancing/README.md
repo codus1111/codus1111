@@ -90,3 +90,4 @@ data/       원본·가공 데이터 (gitignore)
 - [대전교통공사 타슈 대여이력 정보](https://www.data.go.kr/data/15137219/fileData.do)
 - [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) (CC BY 4.0, 비상업적 이용)
 - [Gemini API 약관](https://aistudio.google.com/docs/terms)
+- 결과 대시보드(`reports/dashboard.html`) 디자인은 [JIHOSW/Hackathon](https://github.com/JIHOSW/Hackathon) 디자인 시안 v4 "라이트 블루"를 참고했습니다 (MIT License).

@@ -101,10 +101,93 @@ footer{margin:26px 4px 0;color:#58667a;font-size:12px}
 @keyframes drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,10px)}}
 .cover .blob{animation:drift 9s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.rv,.draw,.grow,.pop{transition:none!important;opacity:1!important;transform:none!important;stroke-dashoffset:0!important}html{scroll-behavior:auto}.cover .blob{animation:none}}
+
+/* ── 테마: 라이트·블루 ──
+   디자인 참고: JIHOSW/Hackathon 디자인 시안 v4 "라이트 블루" (MIT License, Copyright (c) 2026 JIHOSW 저장소 저작자).
+   색 토큰·카드·떠 있는 메뉴·그라데이션 숫자 스타일을 이 페이지에 맞게 옮겼다. 외부 폰트는 새로 추가하지 않았다. */
+:root{--head:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --page:#f6f7fb;--slide:#ffffff;--card:#f7f8fb;--ink:#0b0d12;--title:#0b0d12;--mute:#585e6c;--line:rgba(15,23,42,.09);
+  --a:#0a5cff;--a2:#7a5cff;--soft:#d6e3ff;--bad:#f0384a;--good:#00a46c;--warn:#c27400;--glow:rgba(10,92,255,.15);
+  --grad:linear-gradient(100deg,#0a5cff 0%,#7a5cff 60%,#b05cff 100%);
+  --shadow:0 1px 1px rgba(15,23,42,.03),0 2px 4px rgba(15,23,42,.03),0 12px 32px -8px rgba(15,23,42,.08)}
+body{background:var(--page);letter-spacing:-.01em;word-break:keep-all}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(40vmax 30vmax at 12% 0%,rgba(10,92,255,.10),transparent 60%),radial-gradient(36vmax 28vmax at 92% 6%,rgba(122,92,255,.09),transparent 60%)}
+::selection{background:rgba(10,92,255,.18)}
+/* 떠 있는 유리 메뉴 */
+nav{top:12px;margin:12px 14px 0;background:transparent;border:0;backdrop-filter:none}
+nav div{max-width:1000px;padding:6px;background:rgba(255,255,255,.72);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border:1px solid rgba(255,255,255,.9);border-radius:999px;box-shadow:0 0 0 1px var(--line),0 8px 28px -12px rgba(15,23,42,.2)}
+nav div{scrollbar-width:none}nav div::-webkit-scrollbar{display:none}
+nav a{color:var(--mute);font-size:13.5px;padding:6px 14px}nav a:hover{background:rgba(15,23,42,.05);color:var(--ink)}
+nav a.on{background:var(--a);color:#fff;box-shadow:0 4px 12px -4px rgba(10,92,255,.6)}
+/* 메뉴: 넓은 화면은 한 줄, 좁은 화면은 메뉴 버튼 + 펼침 목록 */
+nav a{padding:6px 11px;font-size:13px}
+.navbtn{display:none}
+@media (max-width:960px){
+  .navbtn{display:flex;align-items:center;gap:10px;width:100%;max-width:1000px;height:50px;margin:0 auto;padding:0 10px 0 8px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.9);border-radius:999px;background:rgba(255,255,255,.8);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);
+    box-shadow:0 0 0 1px var(--line),0 8px 28px -12px rgba(15,23,42,.2);font:inherit;font-family:var(--head);font-size:15px;font-weight:700;color:var(--ink)}
+  .nb-ic{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--grad);color:#fff;font-size:15px;box-shadow:0 4px 12px -4px rgba(10,92,255,.6)}
+  .nb-n{margin-left:auto;font-size:13px;font-weight:600;color:var(--mute);font-variant-numeric:tabular-nums}
+  .nb-car{color:var(--mute);font-size:13px;transition:transform .25s}
+  nav.open .nb-car{transform:rotate(180deg)}
+  nav div{display:none;position:absolute;left:0;right:auto;top:56px;width:min(320px,100%);margin:0;padding:6px;border-radius:16px;white-space:normal;overflow:visible;
+    grid-template-columns:1fr 1fr;gap:2px;counter-reset:nv;background:rgba(255,255,255,.96)}
+  nav.open div{display:grid}
+  nav a{counter-increment:nv;display:flex;align-items:center;gap:7px;padding:6px 9px;border-radius:9px;font-size:13.5px;color:var(--ink)}
+  nav a:before{content:counter(nv,decimal-leading-zero);font-size:11.5px;font-weight:700;color:var(--mute);font-variant-numeric:tabular-nums}
+  nav a.on:before{color:rgba(255,255,255,.8)}
+}
+/* 표지: 그라데이션 테두리 카드 + 밝은 숫자 띠 */
+.cover{background:linear-gradient(160deg,#fff 0%,#f7f9ff 100%) padding-box,linear-gradient(135deg,rgba(10,92,255,.45),rgba(122,92,255,.3) 45%,rgba(44,195,238,.35)) border-box;border:1px solid transparent;border-radius:28px;box-shadow:0 2px 4px rgba(15,23,42,.04),0 24px 64px -16px rgba(15,23,42,.18)}
+.cover .blob{background:radial-gradient(circle at 40% 45%,rgba(10,92,255,.20),rgba(122,92,255,.10) 45%,transparent 70%)}
+.cover .ring{border-color:rgba(10,92,255,.14)}.cover .ring.r2{border-color:rgba(122,92,255,.12)}
+.cover h1:before,h2:before{background:var(--grad);border-radius:2px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--a);letter-spacing:0}
+.tagline{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.desc{color:#33394a}
+/* 요약 숫자 띠: 파란 그라데이션 결과 카드 */
+.cover .band{position:relative;overflow:hidden;color:#fff;margin:0 16px 16px;border-radius:22px;
+  background:linear-gradient(120deg,#0a5cff 0%,#4b5cff 55%,#7a5cff 100%);box-shadow:0 14px 36px -14px rgba(10,92,255,.7)}
+.cover .band:before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(60% 120% at 100% 0%,rgba(255,255,255,.22),transparent 60%),radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px) 0 0/18px 18px;
+  -webkit-mask-image:linear-gradient(110deg,transparent 30%,#000 90%);mask-image:linear-gradient(110deg,transparent 30%,#000 90%)}
+.band .kpi{position:relative;border-left:1px solid rgba(255,255,255,.22)}
+.band .kpi small{color:rgba(255,255,255,.78);font-size:13px}
+.band .kpi b{font-weight:800;letter-spacing:-.03em;color:#fff}
+.band .kpi span{color:rgba(255,255,255,.82);font-size:13px}
+/* 섹션: 흰 카드, 장식 원 제거 */
+section{background:var(--slide);border:0;border-radius:28px;box-shadow:var(--shadow),inset 0 0 0 1px var(--line);padding:6px 32px 30px}
+section:before,section:after{display:none}
+.slidebar{background:#eaf1ff;color:var(--a);margin:0 -32px 22px;padding:8px 32px;font-size:12.5px;border-radius:28px 28px 0 0}
+.slidebar b{color:var(--a2)}
+h2{font-size:26px;letter-spacing:-.035em}h2 small{color:var(--a)}
+h3{font-size:16px;letter-spacing:-.02em}
+.lead{color:var(--mute);font-size:15.5px}
+.card{background:var(--card);border:0;border-radius:20px;padding:20px 22px;box-shadow:inset 0 0 0 1px var(--line)}
+.grid{gap:14px}
+.step:before{background:var(--a)}
+.tag{font-size:12.5px;border:0;background:#eef0f4;color:var(--mute);padding:1px 10px}
+.tag.s3{background:#e4f7ef;color:var(--good)}.tag.s2{background:#eaf1ff;color:var(--a)}.tag.s1{background:#fff0f1;color:var(--bad)}
+th{background:#eef1f7;color:var(--mute)}td,th{border-bottom:1px solid var(--line);padding:8px 10px}
+table{font-size:13.5px}
+svg text{font-size:12.5px}
+.legend{font-size:13px}
+.tabs button,.ctl button{border:0;box-shadow:inset 0 0 0 1px var(--line);padding:5px 15px}
+.tabs button.on,.ctl button.on{background:var(--a);color:#fff;box-shadow:0 4px 12px -4px rgba(10,92,255,.55)}
+.rec .no{background:var(--grad);border-radius:12px;box-shadow:0 4px 12px -2px rgba(10,92,255,.45)}
+.dont{background:#fff0f1;box-shadow:inset 0 0 0 1px rgba(240,56,74,.25)}
+.bub.m{background:#fff;border:0;box-shadow:inset 0 0 0 1px var(--line)}
+.chip{font-size:12.5px;color:var(--a);border:0;background:#eaf1ff;border-radius:999px;padding:2px 9px}
+.allgl summary:before{background:var(--a);border-radius:999px}
+.ps summary:before{color:var(--a)}
+.hourbadge{color:var(--a)}
+footer{color:var(--mute);font-size:13px;margin:30px 8px 0}
+@media (max-width:600px){section{padding:6px 18px 22px;border-radius:22px}.slidebar{margin:0 -18px 18px;padding:8px 18px}}
 </style>
 </head>
 <body>
-<nav><div>
+<nav><button class="navbtn" type="button" aria-expanded="false" aria-controls="navlist"><span class="nb-ic" aria-hidden="true">☰</span><span id="navcur">데이터</span><span class="nb-n" id="navno">1 / 11</span><span class="nb-car" aria-hidden="true">▾</span></button><div id="navlist">
   <a href="#s0">데이터</a><a href="#sw">용어</a><a href="#s1">과정</a><a href="#sp">문제 해결</a><a href="#s2">움직임</a><a href="#s3">원인</a><a href="#s4">대여소</a><a href="#s5">제안</a><a href="#sf">이용자 목소리</a><a href="#s6">에이전트</a><a href="#s7">한계</a>
 </div></nav>
 <div class="wrap"><div class="cover">
@@ -352,7 +435,7 @@ function svg(w,h,inner){return `<svg viewBox="0 0 ${w} ${h}" role="img">${inner}
 /* KPI 카운트업 */
 function countUp(id,to,suffix){const el=$(id);if(RM){el.textContent=to.toLocaleString()+suffix;return}
   const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString()+suffix;if(p<1)requestAnimationFrame(f)})(t0)}
-countUp("k1",D.scale.used,"건");$("k1s").textContent="분석에 쓴 이용 건수 (원본 "+D.scale.raw.toLocaleString()+"건 중, 관리자 이동 처리와 이용시간 이상 기록 제외)";$("k4").textContent=D.scale.start.slice(0,7).replace("-",".")+" ~ "+D.scale.end.slice(0,7).replace("-",".");countUp("k2",D.scale.stations,"곳");countUp("k3",10,"개");
+countUp("k1",D.scale.used,"건");$("k1s").textContent="분석에 쓴 이용 건수 (원본 "+D.scale.raw.toLocaleString()+"건 중, 관리자 이동 처리와 이용시간 이상 기록 제외)";$("k4").textContent=D.scale.start.slice(0,7).replace("-",".")+" ~ "+D.scale.end.slice(0,7).replace("-",".");countUp("k2",D.scale.stations,"곳");countUp("k3",16,"개");
 
 const STEPS=[
 ["데이터 확정","YouTube 댓글, 카카오 바이크, 청주는 약관이나 데이터가 없어 빼고, 대전 타슈 공식 데이터로 정했다","",""],
@@ -516,6 +599,17 @@ const links=[...document.querySelectorAll("nav a")],secs=links.map(a=>document.q
 links.forEach((a,i)=>a.addEventListener('click',e=>{e.preventDefault();secs[i].scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})}));
 const io2=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle("on",a.getAttribute("href")=="#"+e.target.id))}),{rootMargin:"-40% 0px -55% 0px"});
 secs.forEach(s=>io2.observe(s));
+
+/* 좁은 화면 메뉴 버튼: 지금 섹션 이름 표시, 눌러서 펼치고 고르면 닫힘 */
+const navEl=document.querySelector("nav"),navBtn=document.querySelector(".navbtn");
+const navClose=()=>{navEl.classList.remove("open");navBtn.setAttribute("aria-expanded","false")};
+navBtn.addEventListener("click",()=>{const o=navEl.classList.toggle("open");navBtn.setAttribute("aria-expanded",String(o))});
+links.forEach(a=>a.addEventListener("click",navClose));
+document.addEventListener("click",e=>{if(!navEl.contains(e.target))navClose()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")navClose()});
+const setCur=id=>{const i=links.findIndex(a=>a.getAttribute("href")=="#"+id);if(i<0)return;$("navcur").textContent=links[i].textContent;$("navno").textContent=(i+1)+" / "+links.length};
+const io3=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setCur(e.target.id)}),{rootMargin:"-40% 0px -55% 0px"});
+secs.forEach(s=>io3.observe(s));
 </script>
 </body>
 </html>

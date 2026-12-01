@@ -45,7 +45,7 @@
 ### 타슈 수급 불균형 분석
 대전 공영자전거 대여 기록으로 대여소가 언제 비고 넘치는지 찾고, 점검 우선순위와 질의응답 에이전트까지 만든 분석.
 
-<a href="https://codus1111.github.io/codus1111/tashu-rebalancing/reports/dashboard.html"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-tashu.png?v=3" width="654" alt="타슈 분석 대시보드 첫 화면: 분석 대여 기록 754만 건, 대여소 1,384곳" /></a>
+<a href="https://codus1111.github.io/codus1111/tashu-rebalancing/reports/dashboard.html"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-tashu.png?v=4" width="654" alt="타슈 분석 대시보드 첫 화면: 분석 대여 기록 765만 건, 대여소 1,406곳, 실험 16개" /></a>
 
 <img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-tashu.svg?v=3" width="654" height="172" alt="분석한 대여 기록 801만 건 · 대여소 1,406곳 · 비 1mm 이상일 때 수요 0.36배 · 에이전트 평가 3차 반복 총 36문항" />
 

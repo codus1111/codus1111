@@ -83,9 +83,21 @@ Deno.serve(async (req) => {
     }
     if (fresh.length) reply.bubbles = fresh;
     if (!reply.bubbles.length) throw new Error("빈 응답");
+    // 노엘이 규칙을 어기고 쓰는 동화책 말투(~답니다)를 해요체(~거든요)로 바꾼다
+    if (id === "noel") reply.bubbles = reply.bubbles.map(fairyTale);
+
     return json(reply);
   } catch (e) {
     console.error(e);
     return json({ error: "모델 호출 실패" }, 502);
   }
 });
+
+// "좋아한답니다" → "좋아하거든요", "바쁘답니다" → "바쁘거든요", "앉는답니다" → "앉거든요"
+function fairyTale(t: string): string {
+  return t.replace(/는답니다/g, "거든요").replace(/([가-힣])[답랍]니다/g, (_m, ch: string) => {
+    const c = ch.charCodeAt(0) - 0xac00;
+    const noN = c % 28 === 4 ? String.fromCharCode(ch.charCodeAt(0) - 4) : ch; // 받침 ㄴ(한→하) 제거
+    return noN + "거든요";
+  });
+}

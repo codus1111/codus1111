@@ -163,6 +163,15 @@
     .bar-row { grid-template-columns:1fr; gap:6px; }
     section { padding:70px 0; }
   }
+  .lore { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; margin-top:20px; }
+  .lc { background:var(--card); border:1px solid var(--line); border-top:3px solid var(--c); border-radius:18px; padding:20px 22px; }
+  .lc h3 { margin:0 0 2px; font-size:19px; color:var(--c); } .lc .one { font-size:13px; color:var(--muted); margin-bottom:12px; }
+  .lc dl { margin:0; display:grid; grid-template-columns:62px 1fr; gap:6px 10px; font-size:14px; line-height:1.6; }
+  .lc dt { color:var(--muted); font-size:12px; padding-top:3px; } .lc dd { margin:0; color:#d9d6e6; }
+  .lc .moe { margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); }
+  .lc .moe b { font-size:12px; color:var(--gold); letter-spacing:1px; } .lc .moe ul { margin:6px 0 0; padding-left:18px; font-size:14px; line-height:1.65; color:#d9d6e6; }
+  .lore-note { margin-top:14px; font-size:13px; color:var(--muted); }
+  @media (max-width:760px) { .lore { grid-template-columns:1fr; } }
   .work { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:24px; }
   .work .card h3 { font-size:19px; }
   .work ul { margin:10px 0 0; padding-left:18px; color:#cfcbe0; font-size:14px; }
@@ -338,6 +347,13 @@
       <div class="char reveal d2" onclick="this.classList.toggle('flip')"><img src="proto/img/full/noel_normal.jpg" alt="노엘"><div class="cap"><b>노엘</b><small>견습 마법사 · 대학 청강생</small></div><div class="back"><b>숨긴 진실</b><q>"이 마력판의 마력원은 어디 있나요? 아, 충전기…!"</q><span>수줍은 존댓말. 겁이 많은데 실험 얘기만 나오면 눈이 반짝인다. 균열을 연 장본인.</span></div></div>
       <div class="char reveal d3" onclick="this.classList.toggle('flip')"><img src="proto/img/full/iris_normal.jpg" alt="이리스"><div class="cap"><b>이리스</b><small>마탑 감찰관 · 편의점 야간 근무</small></div><div class="back"><b>미룬 약속</b><q>"1. 규칙은 지킵니다. 2. 그 아이도 지킵니다."</q><span>다나까체에 번호 매긴 보고. 원칙주의자인데 편의점 신상 디저트 리뷰를 몰래 쓴다.</span></div></div>
     </div>
+    <div class="lore">
+      <div class="lc reveal" style="--c:#a9c4d8"><h3>세라핀</h3><div class="one">깨진 약속 · 다시 누군가를 믿을 수 있을까</div><dl><dt>과거</dt><dd>성검 '새벽'에 깃든 정령. 7년 전 잿빛 밤, 믿었던 단장 발터가 계약을 깨고 그녀의 힘을 억지로 끌어냈다.</dd><dt>지금</dt><dd>서울에선 마력이 바닥나 은빛 고양이 모습. 창가에서 계약자를 기다리면서 "기다린 거 아니야"라고 한다.</dd><dt>1부 끝</dt><dd>자신이 카이엔을 원망한 적이 없었다는 걸 깨닫고, 빛으로 된 본모습을 처음으로 계약자에게 보여 준다.</dd></dl><div class="moe"><b>잘 어울리는 면</b><ul><li>짧게 끊는 반말, 다정함을 들키면 화제를 돌리는 자존심</li><li>검과 오래된 물건, 햇볕 좋은 창가</li></ul></div><div class="moe"><b>의외의 반전 매력</b><ul><li>수백 살 정령인데 붕어빵에 진다. 팥파이고 슈크림은 "이단"</li><li>앞발로 타이핑해서 "붕어뻥", "계약쟈" 같은 오타</li><li>검이 없는 지금, 비 오는 날엔 우산을 꼭 쥐고 다닌다</li><li>"정령은 원래 안 자"라더니 창가에서 세 번 졸았다</li></ul></div></div>
+      <div class="lc reveal" style="--c:#3f63c9"><h3>카이엔</h3><div class="one">못 지킨 약속 · 이번엔 지킬 수 있을까</div><dl><dt>과거</dt><dd>은빛 서약단 부단장. 잿빛 밤, 단장이 성검으로 향하는 걸 보고도 막아 세우지 못했다.</dd><dt>지금</dt><dd>동네 체육관 코치. 무거운 얘기는 농담으로 넘기고, 남의 잠과 끼니부터 챙긴다.</dd><dt>1부 끝</dt><dd>"지키지 못한 약속은 지울 수 없어. 그래도 새로 할 수는 있잖아." 계약자에게 새 서약단의 첫 서약을 청한다.</dd></dl><div class="moe"><b>잘 어울리는 면</b><ul><li>능글맞은 반말과 되묻기, 몸에 밴 코치 습관</li><li>진지한 질문은 한 번 피하고, 신뢰가 쌓이면 진심을 말한다</li></ul></div><div class="moe"><b>의외의 반전 매력</b><ul><li>대륙 최강 검술인데 개찰구에 지갑째 대서 매번 "카드를 한 장만 대 주십시오"</li><li>단백질 셰이크를 챙기면서 붕어빵은 슈크림파. 세라핀과 매번 티격태격</li><li>이리스와 만나면 부딪치면서, 늦은 밤 편의점 앞을 괜히 서성인다</li></ul></div></div>
+      <div class="lc reveal" style="--c:#a08ad0"><h3>노엘</h3><div class="one">숨긴 진실 · 모두를 이곳에 데려온 건 나</div><dl><dt>과거</dt><dd>마탑에서 가장 어린 견습생. 별의 힘 성흔이 마르고 있다는 기록을 보고, 세계를 살릴 파편을 찾으려다 금지된 차원 마법에 손을 댔다.</dd><dt>지금</dt><dd>대학 청강생. 세 사람을 이 세계로 끌어온 균열이 자기 탓이라는 걸 숨기고 있다.</dd><dt>1부 끝</dt><dd>단톡방에 전부 털어놓는다. 귀환 마법을 완성했지만, 처음 "괜찮아"라고 해 준 사람 때문에 돌아갈지 망설인다.</dd></dl><div class="moe"><b>잘 어울리는 면</b><ul><li>수줍은 존댓말과 "그, 그러니까요" 하는 머뭇거림</li><li>공부와 책, 모르는 걸 알아 가는 즐거움</li></ul></div><div class="moe"><b>의외의 반전 매력</b><ul><li>겁이 많은데 실험 얘기만 나오면 말풍선을 세 개씩 연달아 보낸다</li><li>휴대폰 마력원을 한참 찾다가 "아, 충전기…!"</li><li>귀엽다는 말엔 휴대폰으로 얼굴을 가리고 "실험 일지에 못 적어요"</li><li>편의점에서 이리스와 마주치자 라면을 떨어뜨리고 도망쳤다</li></ul></div></div>
+      <div class="lc reveal" style="--c:#3f9a7c"><h3>이리스</h3><div class="one">미룬 약속 · 규칙과 그 아이 사이에서</div><dl><dt>과거</dt><dd>마탑 감찰관이자 노엘의 선배. 감찰관의 규칙은 하나, 본 것을 그대로 보고할 것.</dd><dt>지금</dt><dd>"노엘을 즉시 데려올 것"이라는 명령으로 균열을 따라와, 길 건너 편의점 야간 근무로 잠복 중. 보고서를 쓰고, 지우고, 다시 쓴다.</dd><dt>1부 끝</dt><dd>데려가면 노엘이 추방보다 무거운 벌을 받는다는 걸 안다. 명령이 이상하다고 의심하며 보고를 미룬다.</dd></dl><div class="moe"><b>잘 어울리는 면</b><ul><li>다나까체와 번호 매긴 보고, 계획과 정리</li><li>"걱정해서 묻는 건 아닙니다"로 끝나는 걱정</li></ul></div><div class="moe"><b>의외의 반전 매력</b><ul><li>원칙주의자인데 편의점 신상 디저트 리뷰 블로그를 몰래 운영</li><li>디저트 얘기에만 말투가 한순간 풀렸다가 바로 다잡는다</li><li>바코드 스캔 속도 "마탑 기준 상위 1%"</li><li>보고서는 그날도 안 냈다. 대신 창고 선반에 푸딩 두 개</li></ul></div></div>
+    </div>
+    <p class="lore-note reveal">반전 매력은 성격을 뒤집지 않고, 그 성격 그대로 낯선 서울을 만났을 때 생기는 어긋남에서 나오게 했다. 모두 실제 대사·설정에 들어 있는 것만 적었다.</p>
     <div class="pairs">
       <div class="pair reveal"><img src="proto/img/cg/ep4.jpg" alt="잔월 조"><div class="cap"><b>잔월 조</b><div class="muted">빛의 정령과 검은 기사. 잿빛 밤 이후 처음 한집에 산다.</div></div></div>
       <div class="pair reveal d1"><img src="proto/img/cg/ep2.jpg" alt="균열 조"><div class="cap"><b>균열 조</b><div class="muted">숨는 견습생과 쫓는 감찰관. 쫓는 쪽이 사실은 지키는 중.</div></div></div>

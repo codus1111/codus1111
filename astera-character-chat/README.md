@@ -36,7 +36,7 @@
 | [캐릭터_시트.md](캐릭터_시트.md) | LLM 프롬프트에 들어가는 캐릭터 설정 |
 | [이미지_생성_가이드.md](이미지_생성_가이드.md) | 캐릭터 이미지 생성 규칙 |
 | [persona-report.md](persona-report.md) · [persona-cards.html](persona-cards.html) | 가설 페르소나 |
-| [supabase/functions/chat/](supabase/functions/chat/) | LLM 서버 함수: 입력 검사 → 안전 검사 → 프롬프트 조립 → 모델 호출 |
+| [supabase/functions/astera-chat/](supabase/functions/astera-chat/) | LLM 서버 함수: 입력 검사 → 안전 검사 → 프롬프트 조립 → 모델 호출 |
 
 ## 로컬에서 보기
 
@@ -48,7 +48,7 @@ http://localhost:8000 (소개 페이지), http://localhost:8000/proto/ (프로�
 
 ## 상태와 다음 단계
 
-- 현재 프로토타입은 **체험 모드(저장 대사)** 로 동작합니다. 서버 함수와 프롬프트 조립 코드는 준비돼 있고, 실제 모델 연결 후 말투 유지율·캐붕률·메시지당 비용을 측정할 예정입니다.
+- 프로토타입은 **AI 모드(Gemini, Supabase 서버 함수)** 로 동작합니다. 실제 대화 테스트로 반복·캐붕을 찾아 고쳤고, 네 캐릭터 12턴 대화에서 반복 말풍선 0개를 확인했습니다. 서버 주소를 비우면 저장 대사로 동작하는 체험 모드가 됩니다.
 - 페르소나는 가설이며 실제 조사 데이터가 아닙니다.
 
 <sub>캐릭터·배경 이미지는 생성형 AI(NovelAI, ChatGPT)로 제작했고, 이 프로젝트 안에서 만든 그림만 레퍼런스로 썼습니다. 특정 게임사와 무관한 개인 학습 프로젝트입니다.</sub>

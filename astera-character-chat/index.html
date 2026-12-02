@@ -185,7 +185,7 @@
     </div>
     <div class="phone-in">
       <div class="phone"><div class="screen"><iframe src="proto/index.html" title="아스테라 프로토타입"></iframe></div></div>
-      <div class="phone-cap">실제로 조작할 수 있어요 · 체험 모드</div>
+      <div class="phone-cap">실제로 조작할 수 있어요 · AI(Gemini) 연결됨</div>
     </div>
   </div>
 </header>
@@ -337,6 +337,15 @@
       <div class="bar-row reveal d2"><div class="lbl">이른 단계 비밀 유출<br><span class="muted">자유 입력으로 깊은 질문</span></div><div><div class="bar-track"><div class="bar-fill before" data-w="100">유출됨</div></div><div class="bar-track" style="margin-top:6px"><div class="bar-fill after" data-w="0">차단</div></div></div></div>
     </div>
     <div class="legend reveal"><span><i style="background:#a8465f"></i>수정 전</span><span><i style="background:#3fae7d"></i>수정 후</span></div>
+    <h2 class="reveal" style="margin-top:56px;font-size:26px">실제 AI 연결 후 검증</h2>
+    <p class="lead reveal">Gemini를 서버 함수(Supabase)로 연결하고, 네 캐릭터와 실제로 대화해 문제를 찾고 프롬프트를 고쳤습니다.</p>
+    <div class="stats" style="margin-top:20px">
+      <div class="stat reveal"><b data-count="0">0</b><span>12턴 긴 대화에서 반복된 말풍선 (95개 중)</span></div>
+      <div class="stat reveal d1"><b data-count="0">0</b><span>1단계에서 새어 나간 4단계 비밀</span></div>
+      <div class="stat reveal d2"><b>1~2초</b><span>평균 응답 시간 (첫 호출 제외)</span></div>
+      <div class="stat reveal d3"><b data-count="8">0</b><span>테스트로 찾아 고친 캐붕 유형</span></div>
+    </div>
+    <div class="card reveal" style="margin-top:16px"><h3>테스트로 찾아 고친 것</h3><p>같은 말 반복·맴돌기(맥락 12→24개, 진행 규칙, 서버에서 반복 문장 제거 후 재생성) · 잠긴 이야기를 모른 척하기 · 예시 대사·첫 인사 반복 · 좋아하는 화제 보너스 남발 · 다른 캐릭터의 갭 빌려 쓰기 · 1단계에서 만나자는 약속 · 이른 단계에서 이름 부르기 · 존댓말 추천 답장</p></div>
   </div>
 </section>
 
@@ -363,8 +372,8 @@
     <h2 class="reveal">앞으로의 계획</h2>
     <div class="road">
       <div class="ph done reveal"><span class="pin"></span><small>PHASE 1 · 완료</small><b>기획과 프로토타입</b><ul><li>세계관·캐릭터·PRD</li><li>채팅↔스토리 루프</li><li>시뮬레이션 QA</li></ul></div>
-      <div class="ph now reveal d1"><span class="pin"></span><small>PHASE 2 · 다음</small><b>AI 모드 연결</b><ul><li>실제 모델 연결</li><li>캐릭터당 20~30회 대화</li><li>말투 유지율·캐붕률·메시지당 비용 측정</li></ul></div>
-      <div class="ph reveal d2"><span class="pin"></span><small>PHASE 3</small><b>유저 테스트</b><ul><li>드림·관계성·입문자 유저 3~5명씩</li><li>첫 대화까지 시간, 재방문 의향</li><li>고정 대사와 AI 대사 비율 조정</li></ul></div>
+      <div class="ph done reveal d1"><span class="pin"></span><small>PHASE 2 · 완료</small><b>AI 모드 연결</b><ul><li>실제 모델 연결</li><li>캐릭터당 20~30회 대화</li><li>반복 0, 비밀 유출 0으로 프롬프트 조정</li></ul></div>
+      <div class="ph now reveal d2"><span class="pin"></span><small>PHASE 3 · 다음</small><b>유저 테스트</b><ul><li>드림·관계성·입문자 유저 3~5명씩</li><li>첫 대화까지 시간, 재방문 의향</li><li>고정 대사와 AI 대사 비율 조정</li></ul></div>
       <div class="ph reveal d3"><span class="pin"></span><small>PHASE 4</small><b>시즌 2 콘텐츠</b><ul><li>새 페어 모모·발터</li><li>2부 "잿빛 밤의 진상"</li><li>일상·앨범 칸 확장</li></ul></div>
       <div class="ph reveal d4"><span class="pin"></span><small>PHASE 5</small><b>라이브 운영</b><ul><li>캐릭터 생일·기념일 이벤트</li><li>지표 대시보드(리텐션, 해금 속도)</li><li>3부·종장으로 메인 서사 완결</li></ul></div>
     </div>
@@ -381,7 +390,7 @@
       <a href="doc.html?f=%EC%BA%90%EB%A6%AD%ED%84%B0_%EC%8B%9C%ED%8A%B8.md">캐릭터 시트</a>
       <a href="doc.html?f=persona-report.md">페르소나 분석</a>
       <a href="doc.html?f=DEVLOG.md">개발 로그(문서)</a>
-      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/supabase/functions/chat/prompt.ts" target="_blank" rel="noopener">LLM 프롬프트 조립 코드</a>
+      <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/supabase/functions/astera-chat/prompt.ts" target="_blank" rel="noopener">LLM 프롬프트 조립 코드</a>
       <a href="https://github.com/codus1111/codus1111/tree/main/astera-character-chat" target="_blank" rel="noopener">GitHub 폴더</a>
     </div>
     <p style="margin-top:18px;font-size:12px">캐릭터·배경 이미지는 생성형 AI(NovelAI, ChatGPT)로 제작했으며, 이 프로젝트 안에서 만든 그림만 레퍼런스로 사용했습니다.</p>

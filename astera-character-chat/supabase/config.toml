@@ -1,0 +1,6 @@
+# Supabase CLI 설정 (서버 함수 배포용 최소 설정)
+project_id = "astera-character-chat"
+
+[functions.astera-chat]
+# 앱에서 별도 키 없이 부를 수 있게 함. 남용은 함수 안의 속도 제한(분당 20회)과 허용 주소로 막음
+verify_jwt = false

@@ -19,6 +19,19 @@ const DEFLECT: Record<string, string[]> = {
   iris: ["감찰 규정상 응답할 수 없는 내용입니다.", "다른 용건을 말씀하십시오."],
 };
 
+// 반복 검사: 공백·문장부호를 뺀 글자 2개 묶음이 60% 넘게 겹치면 같은 말로 봄
+function similar(a: string, b: string): boolean {
+  const n = (x: string) => x.replace(/[\s.,!?…~"'()·]/g, "");
+  const x = n(a), y = n(b);
+  if (!x || !y) return false;
+  if (x === y || (x.length > 6 && (x.includes(y) || y.includes(x)))) return true;
+  const grams = (s: string) => new Set(Array.from({ length: Math.max(0, s.length - 1) }, (_, i) => s.slice(i, i + 2)));
+  const gx = grams(x), gy = grams(y);
+  if (Math.min(gx.size, gy.size) < 4) return false; // 아주 짧은 말은 완전히 같을 때만 반복으로 봄
+  let common = 0; gx.forEach((g) => { if (gy.has(g)) common++; });
+  return common / Math.min(gx.size || 1, gy.size || 1) > 0.6;
+}
+
 // 아주 단순한 속도 제한 (인스턴스별, 분당 20회)
 const hits = new Map<string, number[]>();
 function limited(ip: string): boolean {
@@ -44,7 +57,7 @@ Deno.serve(async (req) => {
   const mainProgress = Number(body.mainProgress) === 1 ? 1 : 0;
   if (!SHEETS[id] || !Number.isInteger(stage) || stage < 0 || stage > 4 || !text) return json({ error: "잘못된 요청" }, 400);
 
-  const history: Turn[] = (Array.isArray(body.history) ? body.history : []).slice(-12)
+  const history: Turn[] = (Array.isArray(body.history) ? body.history : []).slice(-24)
     .filter((t: { role?: string; text?: string }) => (t.role === "user" || t.role === "char") && typeof t.text === "string")
     .map((t: { role: "user" | "char"; text: string }) => ({ role: t.role, text: t.text.slice(0, 300) }));
   const memory: string[] = (Array.isArray(body.memory) ? body.memory : []).slice(-10)
@@ -58,7 +71,17 @@ Deno.serve(async (req) => {
     const u = (body.user && typeof body.user === "object") ? body.user as Record<string, unknown> : {};
     const user = { name: String(u.name ?? "").trim().slice(0, 12), about: String(u.about ?? "").trim().slice(0, 40), tone: u.tone === "friend" ? "friend" : "flutter" };
     const episodes: string[] = (Array.isArray(body.episodes) ? body.episodes : []).slice(0, 8).map((t) => String(t).slice(0, 30));
-    const reply = await generate(buildSystemPrompt(id, stage, memory, mainProgress, user, episodes), history, text);
+    const system = buildSystemPrompt(id, stage, memory, mainProgress, user, episodes);
+    const said = history.filter((t) => t.role === "char").map((t) => t.text);
+    let reply = await generate(system, history, text);
+    let fresh = reply.bubbles.filter((b) => !said.some((s) => similar(b, s)));
+    if (fresh.length < Math.ceil(reply.bubbles.length / 2)) {
+      // 절반 넘게 이미 한 말이면, 반복한 문장을 알려 주고 한 번만 다시 생성
+      const dup = reply.bubbles.filter((b) => !fresh.includes(b)).join(" / ");
+      reply = await generate(system + `\n\n[주의] 방금 "${dup}"처럼 이미 한 말을 반복했다. 완전히 다른 문장과 소재로 대화를 앞으로 진행하라.`, history, text);
+      fresh = reply.bubbles.filter((b) => !said.some((s) => similar(b, s)));
+    }
+    if (fresh.length) reply.bubbles = fresh;
     if (!reply.bubbles.length) throw new Error("빈 응답");
     return json(reply);
   } catch (e) {

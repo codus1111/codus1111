@@ -30,7 +30,9 @@ def main():
     # enum이 없는 선택 인자 조합(이름 검색, 날씨 극단값)
     extra = [("station_profile", {"query": "한남대 정문"}), ("stock_now", {"query": "한남대 정문"}),
              ("weather_factor", {}), ("weather_factor", {"precip_mm": 5, "temp_c": 0}),
-             ("top_stations", {"band": "낮", "kind": "shortage", "n": 999})]
+             ("top_stations", {"band": "낮", "kind": "shortage", "n": 999}),
+             ("plan_tomorrow", {"band": "퇴근", "trucks": 3}), ("plan_tomorrow", {"date_str": "2027-06-01"}),
+             ("plan_tomorrow", {"date_str": "2026-12-05"})]
     for name, c in extra:
         n += 1
         try:

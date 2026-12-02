@@ -135,8 +135,15 @@ def stock_now(band: str = "", kind: str = "", n: int = 5, query: str = ""):
     return sn.stock_now(band, kind, n, query)
 
 
+def plan_tomorrow(band: str = "출근", trucks: int = 1, per_truck: int = 40, date_str: str = ""):
+    """다음 평일(또는 지정일) 구간 시작 전 배치 목록과 기대 덮는 부족량(실험 17·18). 늦게 불러온다."""
+    import plan_tomorrow as pt
+    return pt.plan_tomorrow(band, trucks, per_truck, date_str)
+
+
 TOOLS = {"top_stations": top_stations, "station_profile": station_profile,
-         "suggest_moves": suggest_moves, "weather_factor": weather_factor, "stock_now": stock_now}
+         "suggest_moves": suggest_moves, "weather_factor": weather_factor, "stock_now": stock_now,
+         "plan_tomorrow": plan_tomorrow}
 
 SCHEMAS = [
     {"name": "top_stations", "description": "평일 시간대 구간(출근 7~9시, 낮 10~14시, 퇴근 15~18시)별로 부족 또는 과잉 압력이 반복되는 대여소 상위 목록.",
@@ -145,7 +152,7 @@ SCHEMAS = [
          "n": {"type": "integer", "minimum": 1, "maximum": MAX_N}}, "required": ["band", "kind"]}},
     {"name": "station_profile", "description": "대여소 이름 일부로 구간별 부족·과잉 압력을 조회.",
      "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}, "required": ["query"]}},
-    {"name": "suggest_moves", "description": "구간별 재배치 후보 짝(과잉 대여소 -> 부족 대여소)을 거리 기준으로 제안.",
+    {"name": "suggest_moves", "description": "구간별 재배치 후보 짝(과잉 대여소 -> 부족 대여소)을 거리 기준으로 제안. 대수는 주지 않는다. 날짜별 배치 대수·트럭 계획은 plan_tomorrow.",
      "input_schema": {"type": "object", "properties": {
          "band": {"type": "string", "enum": list(BANDS)}, "n": {"type": "integer", "minimum": 1, "maximum": MAX_N},
          "max_km": {"type": "number"}}, "required": ["band"]}},

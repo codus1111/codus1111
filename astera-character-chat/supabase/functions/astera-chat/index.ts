@@ -73,7 +73,7 @@ Deno.serve(async (req) => {
     const episodes: string[] = (Array.isArray(body.episodes) ? body.episodes : []).slice(0, 8).map((t) => String(t).slice(0, 30));
     const system = buildSystemPrompt(id, stage, memory, mainProgress, user, episodes);
     const said = history.filter((t) => t.role === "char").map((t) => t.text);
-    let reply = await generate(system, history, text);
+    let reply = await generate(system, history, text).catch(() => generate(system, history, text)); // 일시 오류면 한 번 더
     let fresh = reply.bubbles.filter((b) => !said.some((s) => similar(b, s)));
     if (fresh.length < Math.ceil(reply.bubbles.length / 2)) {
       // 절반 넘게 이미 한 말이면, 반복한 문장을 알려 주고 한 번만 다시 생성

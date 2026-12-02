@@ -198,7 +198,7 @@
 
 <script src="characters.js?v=9"></script>
 <script src="portraits.js?v=4"></script>
-<script src="story.js?v=8"></script>
+<script src="story.js?v=10"></script>
 <script src="dialogue.js?v=7"></script>
 <script src="config.js"></script>
 <script>
@@ -406,7 +406,7 @@ async function callLLM(id, text) {
   const history = c.history.filter(m => m.role !== 'sys' && m.role !== 'narr').slice(-24).map(m => ({ role: m.role === 'me' ? 'user' : 'char', text: m.text }));
   const headers = { 'Content-Type':'application/json' };
   if (CFG.anonKey) { headers.Authorization = 'Bearer ' + CFG.anonKey; headers.apikey = CFG.anonKey; }
-  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, episodes: storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => e.title), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {} }) });
+  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, episodes: storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; }), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {} }) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   if (!Array.isArray(j.bubbles) || !j.bubbles.length) throw new Error('빈 응답');
@@ -471,7 +471,7 @@ function storyHtml() {
       const ok = epUnlocked(e), needs = epNeeds(e);
       const cond = e.prologue ? '세계관 소개' : needs.length ? needs.map(n => `<b class="${n.ok ? 'ok' : ''}">${n.text ? (n.ok ? '✓ ' : '✦ ') + n.text : `${n.label} ${Math.min(n.cur, n.need)}/${n.need}단계`}</b>`).join(' · ') : '처음부터 열림';
       const st = !ok ? '🔒' : seen[e.id] ? '<span style="color:var(--muted)">다시 보기</span>' : '<span class="pill">NEW</span>';
-      const tag = e.pair ? PAIRS[e.pair].name : e.cross ? '교차' : e.finale ? '단체' : '';
+      const tag = e.pair ? PAIRS[e.pair].name : e.solo ? CHARACTERS[e.solo].name + ' 개인' : e.cross ? '교차' : e.finale ? '단체' : '';
       return `<div class="ep ${ok ? '' : 'locked'}" ${ok ? `onclick="openEpisode('${e.id}')"` : ''}><div class="thumb" style="background-image:url('${e.bg || 'img/group.jpg'}')"></div>
         <div style="min-width:0"><div class="t">${e.title}</div><div class="c">${tag ? tag + ' · ' : ''}${cond}</div></div><div class="st">${st}</div></div>`;
     }).join('');
@@ -513,7 +513,7 @@ function memMeta(e) {
 const TINT = { ash: 'linear-gradient(150deg,#3a4256,#1a1c26 70%)', rift: 'linear-gradient(150deg,#463a5e,#1a1825 70%)', cross: 'linear-gradient(150deg,#2f4a4a,#1a1c22 70%)', all: 'linear-gradient(150deg,#4a3f5e,#23303f 55%,#16171f)' };
 function memTile(x) {
   if (!x.ok) return `<div class="im mem lock" style="background:${TINT[x.tint] || TINT.all}"><span>🔒</span></div>`;
-  const cg = (typeof CG !== 'undefined' && CG.includes(x.id)) ? `<img class="cg" src="img/cg/${x.id}.jpg" alt="" onerror="this.remove()">` : '';
+  const cg = (typeof CG !== 'undefined' && CG.includes(x.id)) ? `<img class="cg" src="img/cg/${x.id}.jpg?v=2" alt="" onerror="this.remove()">` : '';
   const avs = x.who.slice(0, 4).map(w => `<i>${portrait(w, 'normal', S.chars[w].stage)}</i>`).join('');
   return `<div class="im mem" style="background:${TINT[x.tint] || TINT.all}"><div class="q">“${esc(x.quote).slice(0, 34)}${x.quote.length > 34 ? '…' : ''}”</div><div class="avs">${avs}</div>${cg}</div>`;
 }
@@ -550,15 +550,17 @@ function openEpisode(epId) {
   if (!e || (e.id !== 'letter' && !epUnlocked(e))) return;
   if (e.prologue) { S.seenEp = { ...(S.seenEp || {}), [e.id]: true }; save(); showPrologue(true); renderList(); return; }
   const lines = e.finale ? [['narr', '밤의 셰어하우스 거실. 네 사람이 처음으로 한자리에 모였다.'], ['narr', '노엘은 휴대폰을 꼭 쥐었다. 입으로는 꺼낼 수 없어서, 단체 채팅방에 먼저 적기로 했다.'], ['narr', '세라핀의 털끝에서 빛이 번졌다. 마력이 흔들려, 잠깐 사람의 모습이 되어 있었다.'], ...MAIN_EVENTS.part1End.messages.map(([w, t]) => [w, t, /빛났|바보|혼자 하지/.test(t) ? 'flustered' : 'normal'])] : e.lines;
-  EP = { e, lines, i: 0 }; S.current = null; track('episodeOpen', { id: e.id });
+  EP = { e, lines: lines.slice(), i: 0 }; S.current = null; track('episodeOpen', { id: e.id });
   setChatMode(true); setBgSrc(e.bg || 'img/group.jpg'); sfx('story');
   hdr.innerHTML = `<button class="iconbtn" onclick="S.tab='story';renderList()">‹</button><h1>${e.title}<small>${e.act.title} · ${e.act.sub}</small></h1>`;
-  main.innerHTML = `<div id="msgs">${(typeof CG !== 'undefined' && CG.includes(e.id)) ? `<img class="grpban" src="img/cg/${e.id}.jpg" alt="" onerror="this.remove()">` : ''}</div>`;
+  main.innerHTML = `<div id="msgs">${(typeof CG !== 'undefined' && CG.includes(e.id)) ? `<img class="grpban" src="img/cg/${e.id}.jpg?v=2" alt="" onerror="this.remove()">` : ''}</div>`;
   ftr.classList.remove('hidden');
   epNext();
 }
 function epNext() {
   if (!EP) return;
+  const nx = EP.lines[EP.i];
+  if (nx && nx[0] === 'choice') { epChoice(nx[1]); return; }
   if (EP.i > 0) sfx('page');
   const [who, text, emo] = EP.lines[EP.i++];
   if (who === 'narr') addBubble('narr', text, true);
@@ -570,10 +572,23 @@ function epNext() {
     : `<div class="storybar"><button class="btn" onclick="epNext()">계속 ▸</button><button class="btn ghost" style="width:auto;padding:12px 16px;white-space:nowrap" onclick="epSkip()">모두 보기</button></div>`;
   scrollDown();
 }
-function epSkip() { while (EP && EP.i < EP.lines.length) epNext(); }
+function epSkip() { while (EP && EP.i < EP.lines.length && EP.lines[EP.i][0] !== 'choice') epNext(); if (EP && EP.lines[EP.i]) epNext(); }
+// 선택지: 버튼을 띄우고, 고른 갈래의 대사를 이야기 안에 끼워 넣는다
+function epChoice(opts) {
+  ftr.innerHTML = `<div class="storybar" style="flex-direction:column">${opts.map((o, k) => `<button class="btn${k ? ' ghost' : ''}" onclick="epPick(${k})">${o.label}</button>`).join('')}</div>`;
+  scrollDown();
+}
+function epPick(k) {
+  if (!EP) return;
+  const o = EP.lines[EP.i][1][k];
+  S.choices = { ...(S.choices || {}), [EP.e.id]: k }; track('choice', { id: EP.e.id, k });
+  sfx('send'); addBubble('me', o.label, true);
+  EP.lines.splice(EP.i, 1, ...o.lines);
+  save(); epNext();
+}
 function epFinish() {
   const e = EP.e; const first = !(S.seenEp || {})[e.id]; S.seenEp = { ...(S.seenEp || {}), [e.id]: true }; track('episodeDone', { id: e.id });
-  const after = first && (typeof LINKS !== 'undefined' && LINKS[e.id] || {}).after;
+  const lk = typeof LINKS !== 'undefined' && LINKS[e.id] || {}; const after = first && (lk.after || (lk.afterByChoice && lk.afterByChoice[(S.choices || {})[e.id] || 0]));
   if (after) for (const cid in after) { const c = S.chars[cid]; c.history.push({ role:'sys', text:`— 「${e.title}」 그 후 —` }, ...after[cid].map(t => ({ role:'char', text:t, emo:'happy' }))); c.unread = true; }
   if (e.finale && !S.part1Done) { S.part1Done = true; S.group = GROUP_AFTER.slice(); S.groupUnread = false; track('main', { chapter: 'part1End' }); }
   const back = e.daily || e.id === 'letter' ? (S.tab === 'album' ? 'album' : 'story') : 'story';

@@ -66,7 +66,7 @@
 
 <a href="https://codus1111.github.io/codus1111/astera-character-chat/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-astera.png?v=5" width="654" alt="아스테라 소개 화면: 금빛 로고와 캐릭터 네 명의 초상" /></a>
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-astera.svg?v=3" width="654" height="172" alt="출시 캐릭터 4명 공식 페어 2쌍 · 직접 쓴 대사 805줄 · 스토리 에피소드 7편 일상 11편 · 시뮬레이션으로 점검한 메시지 1,800개 이상" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-astera.svg?v=4" width="654" height="172" alt="출시 캐릭터 4명 공식 페어 2쌍 · 직접 쓴 대사 884줄 · 스토리 에피소드 11편 일상 11편 · 시뮬레이션으로 점검한 메시지 1,800개 이상" />
 
 <a href="https://codus1111.github.io/codus1111/astera-character-chat/proto/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-astera-play.svg?v=3" width="164" height="38" alt="아스테라 프로토타입 체험하기" /></a>
 &nbsp;

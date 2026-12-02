@@ -160,6 +160,13 @@
     .bar-row { grid-template-columns:1fr; gap:6px; }
     section { padding:70px 0; }
   }
+  .work { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:24px; }
+  .work .card h3 { font-size:19px; }
+  .work ul { margin:10px 0 0; padding-left:18px; color:#cfcbe0; font-size:14px; }
+  .work li { margin:5px 0; }
+  .work .lk { margin-top:14px; font-size:13px; }
+  .work .lk a { color:var(--gold); }
+  @media (max-width: 860px) { .work { grid-template-columns:1fr; } }
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } .reveal { opacity:1; transform:none; } }
 </style>
 </head>
@@ -200,6 +207,50 @@
       <div class="stat reveal d1"><b data-count="884">0</b><span>직접 쓴 대사 (채팅 635 · 스토리 249)</span></div>
       <div class="stat reveal d2"><b data-count="22">0</b><span>스토리 에피소드 11 + 일상 11</span></div>
       <div class="stat reveal d3"><b data-count="1800" data-plus="1">0</b><span>시뮬레이션으로 점검한 메시지</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 내가 한 일 -->
+<section id="work">
+  <div class="wrap">
+    <div class="eyebrow reveal">MY WORK</div>
+    <h2 class="reveal">이 프로젝트에서 한 일</h2>
+    <p class="lead reveal">기획부터 프롬프트, 이미지 리소스, 동작하는 프로토타입과 검증까지 혼자 만들었습니다.</p>
+    <div class="work">
+      <div class="card reveal"><span class="tag">채팅 컨텐츠</span><h3>캐릭터와 대화 설계</h3><ul>
+        <li>캐릭터 4명 · 공식 페어 2쌍과 세계관 설계</li>
+        <li>호감도 5단계마다 말투 · 호칭 · 털어놓는 비밀이 달라지게 설계</li>
+        <li>채팅 대사 635줄 직접 작성, 빠른 답장이 주제를 따라 이어지게 구성</li>
+        <li>설렘의 여지는 주되 연애는 확정하지 않는 관계 원칙</li></ul>
+        <div class="lk"><a href="doc.html?f=%EC%BA%90%EB%A6%AD%ED%84%B0_%EC%8B%9C%ED%8A%B8.md">캐릭터 시트</a> · <a href="doc.html?f=%EC%84%B8%EA%B3%84%EA%B4%80_%EB%B0%94%EC%9D%B4%EB%B8%94.md">세계관 바이블</a></div></div>
+      <div class="card reveal d1"><span class="tag">채팅 밖 컨텐츠</span><h3>스토리 · 일상 · 앨범</h3><ul>
+        <li>채팅에서 ✦ 질문 → 에피소드 → 후일담으로 이어지는 루프</li>
+        <li>스토리 11편: 페어 · 교차 · 메인, 선택지가 있는 개인 에피소드 4편</li>
+        <li>매일 열리는 일상 11편, 기억 앨범 42칸, 완성 보상 편지, 관계도</li>
+        <li>스토리 대사 249줄 직접 작성</li></ul>
+        <div class="lk"><a href="doc.html?f=PRD.md">기획서(PRD)</a></div></div>
+      <div class="card reveal d2"><span class="tag">프롬프트</span><h3>캐릭터 · 시나리오 · 시스템 프롬프트</h3><ul>
+        <li>캐릭터 시트를 그대로 옮긴 캐릭터 프롬프트</li>
+        <li>호감도 단계별 공개 설정, 캐릭터마다 아는 것과 모르는 것, 본 스토리와 선택을 반영하는 시나리오 프롬프트</li>
+        <li>반복 · 맴돌기 · 캐붕을 막는 공통 규칙과 JSON 출력 (표정, 호감도, 추천 답장)</li></ul>
+        <div class="lk"><a href="doc.html?f=%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%84%9C.md">프롬프트 설계서</a></div></div>
+      <div class="card reveal"><span class="tag">생성형 AI 이미지</span><h3>이미지 리소스 제작과 발주</h3><ul>
+        <li>NovelAI로 캐릭터 그림 (캐릭터별 표정 3종, 고양이 · 본모습, 페어 그림)</li>
+        <li>ChatGPT로 장면 배경 5장, 스토리 CG 7장</li>
+        <li>그림체 · 캐릭터 고정값 · 우선순위를 정리한 이미지 발주 문서 작성</li>
+        <li>자르기 · 크기 · 용량 조절은 Python으로 자동화</li></ul>
+        <div class="lk"><a href="doc.html?f=%EC%9D%B4%EB%AF%B8%EC%A7%80_%EC%83%9D%EC%84%B1_%EA%B0%80%EC%9D%B4%EB%93%9C.md">이미지 가이드</a></div></div>
+      <div class="card reveal d1"><span class="tag">프로토타입</span><h3>실제로 동작하는 앱</h3><ul>
+        <li>채팅 · 스토리 · 앨범 · 관계도 · 단톡방까지 웹으로 구현</li>
+        <li>Gemini를 서버 함수로 연결 (키는 서버에만, 사용량 제한)</li>
+        <li>효과음 10종 직접 합성, 버튼을 짚어 주는 단계별 가이드</li></ul>
+        <div class="lk"><a href="proto/index.html" target="_blank" rel="noopener">프로토타입 체험</a></div></div>
+      <div class="card reveal d2"><span class="tag">검증</span><h3>테스트로 찾고 고치기</h3><ul>
+        <li>시뮬레이션으로 메시지 1,800개 이상 점검</li>
+        <li>실제 AI와 30턴 대화 4번 · 자유 입력으로 캐붕 15유형을 찾아 수정</li>
+        <li>반복 말풍선 3/240, 이른 단계 비밀 유출 0</li></ul>
+        <div class="lk"><a href="doc.html?f=DEVLOG.md">개발 로그</a></div></div>
     </div>
   </div>
 </section>
@@ -322,7 +373,7 @@
       <div class="ti reveal"><div class="dot">11</div><h4>사용성: 가이드와 문서 보기</h4>
         <div class="pd"><div class="p"><b>문제</b>처음 쓰는 사람이 뭘 해야 할지 모름. 이모지 버튼 뜻이 불분명. 기획서(.md)를 누르면 한글이 깨져 보임.</div><div class="d"><b>결정</b>앱 안에 실제 버튼을 밝게 짚어 주는 단계별 가이드(처음 한 번 자동, 가이드 버튼으로 다시 보기). 헤더는 아이콘+글자 라벨, 소개 페이지에 이용 방법 6단계, 기획 문서를 사이트 디자인으로 읽는 문서 보기 화면.</div></div></div>
       <div class="ti reveal"><div class="dot">12</div><h4>AI 연결과 긴 대화 검증</h4>
-        <div class="pd"><div class="p"><b>문제</b>실제 모델은 몇 번 주고받으면 같은 말을 반복하거나 맴돌고, 다른 캐릭터를 엉뚱하게 묘사하거나 관계없는 말에 비밀을 털어놓음.</div><div class="d"><b>결정</b>맥락 24개, "매번 새 것 하나" 진행 규칙, 서버에서 반복 말풍선을 걸러 다시 생성. 함께 사는 사람들 한 줄 프로필, 세계관 고정 사실, 비밀은 직접 물을 때 한 조각씩. 30턴 대화 4번과 자유 입력으로 확인.</div></div></div>
+        <div class="pd"><div class="p"><b>문제</b>실제 모델은 몇 번 주고받으면 같은 말을 반복하거나 맴돌고, 다른 캐릭터를 엉뚱하게 묘사하거나 관계없는 말에 비밀을 털어놓음.</div><div class="d"><b>결정</b>맥락 60개(약 20번 주고받기), "매번 새 것 하나" 진행 규칙, 서버에서 반복 말풍선을 걸러 다시 생성. 함께 사는 사람들 한 줄 프로필, 세계관 고정 사실, 비밀은 직접 물을 때 한 조각씩. 30턴 대화 4번과 자유 입력으로 확인.</div></div></div>
       <div class="ti reveal"><div class="dot">13</div><h4>스토리 보강: 개인 에피소드와 선택</h4>
         <div class="pd"><div class="p"><b>문제</b>에피소드가 페어·교차 위주라 "나와 이 캐릭터" 사이의 이야기가 약하고, 유저는 보기만 할 뿐 이야기에 참여하지 못함.</div><div class="d"><b>결정</b>캐릭터마다 4단계에 열리는 개인 에피소드 4편(깨진 계약 · 막지 못한 밤 · 금지된 실험 · 미뤄 둔 보고서). 중간에 두 갈래 선택이 있고, 고른 답에 따라 후일담 메시지가 달라지며, 그 선택은 AI에게도 전달돼 캐릭터가 대화에서 기억함. 새 CG 5장(일상·에피소드 장면)을 앨범과 에피소드에 추가.</div></div>
         <div class="thumbs"><img src="proto/img/cg/ep1.jpg" alt=""><img src="proto/img/cg/ep3.jpg" alt=""><img src="proto/img/cg/d1.jpg" alt=""><img src="proto/img/cg/d6.jpg" alt=""></div></div>
@@ -350,7 +401,7 @@
       <div class="stat reveal d2"><b>1~2초</b><span>평균 응답 시간 (첫 호출 제외)</span></div>
       <div class="stat reveal d3"><b data-count="15">0</b><span>테스트로 찾아 고친 캐붕 유형</span></div>
     </div>
-    <div class="card reveal" style="margin-top:16px"><h3>테스트로 찾아 고친 것</h3><p>같은 말 반복·맴돌기(맥락 12→24개, 진행 규칙, 서버에서 반복 문장 제거 후 재생성) · 잠긴 이야기를 모른 척하기 · 예시 대사·첫 인사 반복 · 좋아하는 화제 보너스 남발 · 다른 캐릭터의 갭 빌려 쓰기 · 1단계에서 만나자는 약속 · 이른 단계에서 이름 부르기 · 존댓말 추천 답장 · 다른 캐릭터 성격을 다르게 묘사 · 아스테라를 매번 다르게 설명 · 앞서 한 말과 모순 · 자기 성격을 반대로 말하기 · 관계없는 말에 비밀 털어놓기 · 정치 질문을 부적절로 표시 · 말버릇 과다(이리스의 "보고."·번호) · 세라핀이 "진짜 고양이"라고 말함</p></div>
+    <div class="card reveal" style="margin-top:16px"><h3>테스트로 찾아 고친 것</h3><p>같은 말 반복·맴돌기(맥락 12→60개, 진행 규칙, 서버에서 반복 문장 제거 후 재생성) · 잠긴 이야기를 모른 척하기 · 예시 대사·첫 인사 반복 · 좋아하는 화제 보너스 남발 · 다른 캐릭터의 갭 빌려 쓰기 · 1단계에서 만나자는 약속 · 이른 단계에서 이름 부르기 · 존댓말 추천 답장 · 다른 캐릭터 성격을 다르게 묘사 · 아스테라를 매번 다르게 설명 · 앞서 한 말과 모순 · 자기 성격을 반대로 말하기 · 관계없는 말에 비밀 털어놓기 · 정치 질문을 부적절로 표시 · 말버릇 과다(이리스의 "보고."·번호) · 세라핀이 "진짜 고양이"라고 말함</p></div>
   </div>
 </section>
 
@@ -393,6 +444,7 @@
       <a href="doc.html?f=PRD.md">PRD</a>
       <a href="doc.html?f=%EC%84%B8%EA%B3%84%EA%B4%80_%EB%B0%94%EC%9D%B4%EB%B8%94.md">세계관 바이블</a>
       <a href="doc.html?f=%EC%BA%90%EB%A6%AD%ED%84%B0_%EC%8B%9C%ED%8A%B8.md">캐릭터 시트</a>
+      <a href="doc.html?f=%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8_%EC%84%A4%EA%B3%84%EC%84%9C.md">프롬프트 설계서</a>
       <a href="doc.html?f=persona-report.md">페르소나 분석</a>
       <a href="doc.html?f=DEVLOG.md">개발 로그(문서)</a>
       <a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/supabase/functions/astera-chat/prompt.ts" target="_blank" rel="noopener">LLM 프롬프트 조립 코드</a>

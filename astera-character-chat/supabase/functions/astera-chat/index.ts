@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
   const mainProgress = Number(body.mainProgress) === 1 ? 1 : 0;
   if (!SHEETS[id] || !Number.isInteger(stage) || stage < 0 || stage > 4 || !text) return json({ error: "잘못된 요청" }, 400);
 
-  const history: Turn[] = (Array.isArray(body.history) ? body.history : []).slice(-24)
+  const history: Turn[] = (Array.isArray(body.history) ? body.history : []).slice(-60)
     .filter((t: { role?: string; text?: string }) => (t.role === "user" || t.role === "char") && typeof t.text === "string")
     .map((t: { role: "user" | "char"; text: string }) => ({ role: t.role, text: t.text.slice(0, 300) }));
   const memory: string[] = (Array.isArray(body.memory) ? body.memory : []).slice(-10)

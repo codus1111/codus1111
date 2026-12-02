@@ -403,7 +403,7 @@ function mockReply(id, text) {
 }
 async function callLLM(id, text) {
   const c = S.chars[id];
-  const history = c.history.filter(m => m.role !== 'sys' && m.role !== 'narr').slice(-24).map(m => ({ role: m.role === 'me' ? 'user' : 'char', text: m.text }));
+  const history = c.history.filter(m => m.role !== 'sys' && m.role !== 'narr').slice(-60).map(m => ({ role: m.role === 'me' ? 'user' : 'char', text: m.text }));
   const headers = { 'Content-Type':'application/json' };
   if (CFG.anonKey) { headers.Authorization = 'Bearer ' + CFG.anonKey; headers.apikey = CFG.anonKey; }
   const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, episodes: storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; }), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {} }) });

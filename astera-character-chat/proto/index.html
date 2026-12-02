@@ -197,7 +197,7 @@
 </div>
 
 <script src="characters.js?v=10"></script>
-<script src="portraits.js?v=4"></script>
+<script src="portraits.js?v=5"></script>
 <script src="story.js?v=11"></script>
 <script src="dialogue.js?v=8"></script>
 <script src="config.js"></script>
@@ -472,7 +472,7 @@ function storyHtml() {
       const cond = e.prologue ? '세계관 소개' : needs.length ? needs.map(n => `<b class="${n.ok ? 'ok' : ''}">${n.text ? (n.ok ? '✓ ' : '✦ ') + n.text : `${n.label} ${Math.min(n.cur, n.need)}/${n.need}단계`}</b>`).join(' · ') : '처음부터 열림';
       const st = !ok ? '🔒' : seen[e.id] ? '<span style="color:var(--muted)">다시 보기</span>' : '<span class="pill">NEW</span>';
       const tag = e.pair ? PAIRS[e.pair].name : e.solo ? CHARACTERS[e.solo].name + ' 개인' : e.cross ? '교차' : e.finale ? '단체' : '';
-      return `<div class="ep ${ok ? '' : 'locked'}" ${ok ? `onclick="openEpisode('${e.id}')"` : ''}><div class="thumb" style="background-image:url('${e.bg || 'img/group.jpg'}')"></div>
+      return `<div class="ep ${ok ? '' : 'locked'}" ${ok ? `onclick="openEpisode('${e.id}')"` : ''}><div class="thumb" style="background-image:url('${e.bg || 'img/group.jpg?v=2'}')"></div>
         <div style="min-width:0"><div class="t">${e.title}</div><div class="c">${tag ? tag + ' · ' : ''}${cond}</div></div><div class="st">${st}</div></div>`;
     }).join('');
   }).join('').replace('<div class="actsec"><h3>2부', dailyHtml() + '<div class="actsec"><h3>2부') + '<div style="height:24px"></div>';
@@ -546,12 +546,12 @@ function showPair(pk) {
 }
 let EP = null;
 function openEpisode(epId) {
-  const e = storyEpisodes().find(x => x.id === epId) || dailyList().find(x => x.id === epId) || (epId === 'letter' && albumDone() ? { id: 'letter', title: '네 통의 편지', bg: 'img/group.jpg', lines: LETTER, act: { title: '앨범', sub: '모든 기억' } } : null);
+  const e = storyEpisodes().find(x => x.id === epId) || dailyList().find(x => x.id === epId) || (epId === 'letter' && albumDone() ? { id: 'letter', title: '네 통의 편지', bg: 'img/group.jpg?v=2', lines: LETTER, act: { title: '앨범', sub: '모든 기억' } } : null);
   if (!e || (e.id !== 'letter' && !epUnlocked(e))) return;
   if (e.prologue) { S.seenEp = { ...(S.seenEp || {}), [e.id]: true }; save(); showPrologue(true); renderList(); return; }
   const lines = e.finale ? [['narr', '밤의 셰어하우스 거실. 네 사람이 처음으로 한자리에 모였다.'], ['narr', '노엘은 휴대폰을 꼭 쥐었다. 입으로는 꺼낼 수 없어서, 단체 채팅방에 먼저 적기로 했다.'], ['narr', '세라핀의 털끝에서 빛이 번졌다. 마력이 흔들려, 잠깐 사람의 모습이 되어 있었다.'], ...MAIN_EVENTS.part1End.messages.map(([w, t]) => [w, t, /빛났|바보|혼자 하지/.test(t) ? 'flustered' : 'normal'])] : e.lines;
   EP = { e, lines: lines.slice(), i: 0 }; S.current = null; track('episodeOpen', { id: e.id });
-  setChatMode(true); setBgSrc(e.bg || 'img/group.jpg'); sfx('story');
+  setChatMode(true); setBgSrc(e.bg || 'img/group.jpg?v=2'); sfx('story');
   hdr.innerHTML = `<button class="iconbtn" onclick="S.tab='story';renderList()">‹</button><h1>${e.title}<small>${e.act.title} · ${e.act.sub}</small></h1>`;
   main.innerHTML = `<div id="msgs">${(typeof CG !== 'undefined' && CG.includes(e.id)) ? `<img class="grpban" src="img/cg/${e.id}.jpg?v=2" alt="" onerror="this.remove()">` : ''}</div>`;
   ftr.classList.remove('hidden');
@@ -606,14 +606,14 @@ function checkMain() {
   fresh.forEach(e => S.notifiedEp[e.id] = true); save(); track('episodeUnlock', { ids: fresh.map(e => e.id) });
   const e = fresh[0];
   sfx('unlock');
-  modal(`<img class="bigimg" src="${e.bg || 'img/group.jpg'}" alt="" onerror="this.remove()"><div class="kicker">새 이야기가 열렸어요 · ${e.act.title} ${e.act.sub}</div><h2>${e.title}</h2>${fresh.length > 1 ? `<p style="font-size:13px;color:var(--muted)">외 ${fresh.length - 1}개의 이야기가 함께 열렸어요.</p>` : ''}
+  modal(`<img class="bigimg" src="${e.bg || 'img/group.jpg?v=2'}" alt="" onerror="this.remove()"><div class="kicker">새 이야기가 열렸어요 · ${e.act.title} ${e.act.sub}</div><h2>${e.title}</h2>${fresh.length > 1 ? `<p style="font-size:13px;color:var(--muted)">외 ${fresh.length - 1}개의 이야기가 함께 열렸어요.</p>` : ''}
     <button class="btn" onclick="closeModal();openEpisode('${e.id}')">지금 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>`);
 }
 function openGroup() {
   S.current = null; S.groupUnread = false; save(); setChatMode(true); setBgSrc('img/scene/scene_livingroom.jpg');
   hdr.innerHTML = `<button class="iconbtn" onclick="renderList()">‹</button><h1>셰어하우스 단톡</h1><span class="pill">메인 1부</span>`;
   ftr.classList.add('hidden');
-  main.innerHTML = '<div id="msgs"><img class="grpban" src="img/group.jpg" alt="셰어하우스 네 사람" onerror="this.remove()"></div>';
+  main.innerHTML = '<div id="msgs"><img class="grpban" src="img/group.jpg?v=2" alt="셰어하우스 네 사람" onerror="this.remove()"></div>';
   addBubble('sys', MAIN_EVENTS.part1End.title, false);
   let prev = null;
   addBubble('sys', '— 「숨긴 것들」 그 후 —', false); prev = null;
@@ -760,7 +760,7 @@ const stepBar = n => `<div class="steps">${[0,1,2].map(i => `<i class="${i <= n 
 function onboarding() { renderList(); showPrologue(false); }
 function showPrologue(replay) {
   if (replay) track('prologueReplay', {});
-  modal(`${replay ? '' : stepBar(0)}<img class="bigimg" src="img/group.jpg" alt="" onerror="this.remove()"><div class="kicker">프롤로그</div><h2>부서진 별, 끊어진 약속</h2>
+  modal(`${replay ? '' : stepBar(0)}<img class="bigimg" src="img/group.jpg?v=2" alt="" onerror="this.remove()"><div class="kicker">프롤로그</div><h2>부서진 별, 끊어진 약속</h2>
     <p class="prolog">판타지 대륙 아스테라에서 별의 힘이 마르기 시작한 밤, 하늘이 갈라졌다.<br>
     균열에 휘말린 세 사람이 떨어진 곳은 서울 망원동. 그들을 쫓아 감찰관 한 명이 뒤따라 균열을 건넜다.<br>
     마력이 없는 이 세계에서 그들과 이어진 건 단 하나, <b>당신의 휴대폰</b>이다.</p>

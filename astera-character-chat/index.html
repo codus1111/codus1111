@@ -82,6 +82,9 @@
   .char .cap small { display:block; color:#cfcbe0; font-size:12px; }
   .char .back { position:absolute; inset:0; background:rgba(10,10,16,.94); padding:18px; font-size:13px; color:#d6d3e4; opacity:0; transform:translateY(12px); transition:.35s; display:flex; flex-direction:column; justify-content:center; gap:8px; }
   .char:hover .back, .char.flip .back { opacity:1; transform:none; }
+  .keyvis { margin:24px 0 0; border-radius:20px; overflow:hidden; border:1px solid var(--line); position:relative; }
+  .keyvis img { display:block; width:100%; }
+  .keyvis figcaption { padding:12px 18px 14px; background:var(--card); font-size:13px; color:#cfcbe0; }
   .char .back q { font-family:'Gowun Batang', serif; color:var(--gold); }
   .pairs { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:16px; }
   .pair { position:relative; border-radius:20px; overflow:hidden; border:1px solid var(--line); }
@@ -328,6 +331,7 @@
     <div class="eyebrow reveal">CHARACTERS</div>
     <h2 class="reveal">네 사람, 네 가지 약속</h2>
     <p class="lead reveal">메인 주제는 "약속". 깨진 약속, 못 지킨 약속, 숨긴 진실, 미룬 약속을 각자 계약자와의 관계로 회복한다. <span class="muted">(카드에 마우스를 올리면 말투가 보여요)</span></p>
+    <figure class="keyvis reveal"><img src="proto/img/group.jpg?v=2" alt="셰어하우스 옥상의 네 사람"><figcaption>키 비주얼 · 네 사람의 휴대폰 빛이 하나의 별로 이어진다. 캐릭터마다 대표 색(은빛 하늘색 · 코발트 블루 · 라일락 보라 · 에메랄드 초록)으로 구분</figcaption></figure>
     <div class="chars" style="margin-top:24px">
       <div class="char reveal" onclick="this.classList.toggle('flip')"><img src="proto/img/full/serafin_human_normal.jpg" alt="세라핀"><div class="cap"><b>세라핀</b><small>성검의 정령 · 지금은 은빛 고양이</small></div><div class="back"><b>깨진 약속</b><q>"계약자. 붕어뻥 사 와. …붕어빵."</q><span>앞발로 타이핑해 짧고 가끔 오타. 수백 살 정령인데 붕어빵에 못 이긴다.</span></div></div>
       <div class="char reveal d1" onclick="this.classList.toggle('flip')"><img src="proto/img/full/kaien_normal.jpg" alt="카이엔"><div class="cap"><b>카이엔</b><small>전 기사단 부단장 · 체육관 코치</small></div><div class="back"><b>못 지킨 약속</b><q>"개찰구가 또 '카드를 한 장만 대 주십시오'래."</q><span>능글맞은 반말. 진지한 질문은 농담으로 한 번 피하고, 신뢰 단계부터 진심을 말한다.</span></div></div>

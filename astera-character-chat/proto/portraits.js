@@ -160,7 +160,7 @@ function portraitSvg(id, emo, stage, form) {
 function portraitFile(id, emo, stage, form) {
   if (id === 'serafin') {
     const f = form || serafinForm(stage);
-    return f === 'sword' ? 'img/serafin_sword.png' : `img/serafin_${f}_${emo}.png`;
+    return f === 'sword' ? 'img/serafin_sword.png?v=2' : `img/serafin_${f}_${emo}.png`;
   }
   return `img/${id}_${emo}.png`;
 }

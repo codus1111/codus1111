@@ -654,13 +654,14 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           </div>
         </div>
         <div>
-          <div class="meta">DATA ANALYSIS · AI AGENT · 개인 학습 · 2026.11</div>
+          <div class="meta">DATA ANALYSIS · AI AGENT · 개인 학습 · 2026.11 ~ 12</div>
           <h3>🚲 타슈 수급 불균형 분석과 질의응답 에이전트</h3>
           <p class="desc">대전 공공자전거 타슈 대여 기록으로 어느 대여소가 언제 비고 넘치는지 찾고, 운영자가 자전거를 어디로 옮길지 물으면 집계 결과로 답하는 AI까지 만들었습니다.</p>
           <div class="detail">
             <div><b>데이터</b>원본 801만 건에서 관제센터 이동과 0분 이하 기록을 뺀 765만 건, 대여소 1,406곳을 SQL(DuckDB)로 집계. 월별 파일 인코딩을 파일마다 감지</div>
             <div><b>분석</b>평일 출근 시간 아파트 단지 대여소 순유출 -45~-64%. 날씨를 통제하니 학기 효과 2.13배 → 1.62배. 대여소별 시간 예측은 거의 안 돼 반복 패턴 목록으로 방향 전환</div>
-            <div><b>AI 답변</b>읽기 전용 도구 5개(top_stations, suggest_moves 등)로만 답하게 하고, 자동 점검 뒤 직접 읽어 찾은 문제로 점검 기준 추가</div>
+            <div><b>재배치 효과</b>트럭 1대(40대)를 목록 상위 10곳에 보내면 평일 하루 31~34대 메움(무작위 약 3대). 시작 재고 3대 가정, 검수 에이전트 지적으로 과장 표현 수정</div>
+            <div><b>AI 답변</b>읽기 전용 도구 6개로만 답하게 함(날씨 예보 반영 "내일 배치 목록" 추가). 자동 점검 뒤 직접 읽어 찾은 문제로 점검 기준 추가</div>
           </div>
           <p class="role"><b>내 역할</b> 분석 질문, 가설, 데이터 약관 확인, 해석과 한계, 에이전트 답변 검토 · <b>AI</b> 집계 스크립트, 대시보드, 에이전트 코드</p>
           <div class="tags"><span class="tag">SQL (DuckDB)</span><span class="tag">Python · numpy</span><span class="tag">xgboost</span><span class="tag">Gemini API</span><span class="tag">가설 검증</span></div>

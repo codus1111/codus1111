@@ -196,10 +196,10 @@
   <div id="ovl" class="overlay hidden"><div class="modal" id="mdl"></div></div>
 </div>
 
-<script src="characters.js?v=9"></script>
+<script src="characters.js?v=10"></script>
 <script src="portraits.js?v=4"></script>
-<script src="story.js?v=10"></script>
-<script src="dialogue.js?v=7"></script>
+<script src="story.js?v=11"></script>
+<script src="dialogue.js?v=8"></script>
 <script src="config.js"></script>
 <script>
 const CFG = window.ASTERA_CONFIG || {};
@@ -762,9 +762,9 @@ function showPrologue(replay) {
   if (replay) track('prologueReplay', {});
   modal(`${replay ? '' : stepBar(0)}<img class="bigimg" src="img/group.jpg" alt="" onerror="this.remove()"><div class="kicker">프롤로그</div><h2>부서진 별, 끊어진 약속</h2>
     <p class="prolog">판타지 대륙 아스테라에서 별의 힘이 마르기 시작한 밤, 하늘이 갈라졌다.<br>
-    균열에 휘말린 네 사람이 눈을 뜬 곳은 서울 망원동의 낡은 셰어하우스.<br>
+    균열에 휘말린 세 사람이 떨어진 곳은 서울 망원동. 그들을 쫓아 감찰관 한 명이 뒤따라 균열을 건넜다.<br>
     마력이 없는 이 세계에서 그들과 이어진 건 단 하나, <b>당신의 휴대폰</b>이다.</p>
-    ${replay ? `${S.part1Done ? '<button class="btn" onclick="closeModal();openGroup()">메인 스토리 1부 다시 보기</button>' : '<p style="font-size:13px;color:var(--muted)">메인 스토리 1부는 각 페어에서 한 명 이상과 4단계(신뢰)가 되면 열려요.</p>'}<button class="btn ghost" onclick="closeModal()">닫기</button>`
+    ${replay ? `${S.part1Done ? '<button class="btn" onclick="closeModal();openGroup()">메인 스토리 1부 다시 보기</button>' : '<p style="font-size:13px;color:var(--muted)">메인 스토리 1부 마지막 화는 각 페어에서 한 명 이상과 4단계(신뢰)가 되고, 1부 이야기를 3개 보면 열려요.</p>'}<button class="btn ghost" onclick="closeModal()">닫기</button>`
       : '<button class="btn" onclick="onboardProfile()">계약을 받아들인다</button>'}`);
 }
 function onboardProfile(edit) {

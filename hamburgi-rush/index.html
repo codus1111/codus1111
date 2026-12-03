@@ -493,8 +493,11 @@
 
   /* ===== 모드별 시작 화면 분위기 ===== */
   .title{transition:background .5s}
-  .title.m-hard{background:linear-gradient(to top,rgba(255,70,0,.35),transparent 45%),radial-gradient(circle at 50% 30%,#7a1010,#140303 70%);animation:fireFlick .25s steps(2) infinite alternate}
-  @keyframes fireFlick{to{background:linear-gradient(to top,rgba(255,110,0,.22),transparent 38%),radial-gradient(circle at 50% 30%,#7a1010,#140303 70%)}}
+  .title.m-hard{background:radial-gradient(circle at 50% 30%,#7a1010,#140303 70%)}
+  /* 아래쪽 불빛: 깜빡이지 않고 천천히 숨 쉬듯 밝아졌다 어두워짐 */
+  .title.m-hard::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+    background:linear-gradient(to top,rgba(255,70,0,.35),transparent 45%);animation:fireGlow 2.4s ease-in-out infinite alternate}
+  @keyframes fireGlow{from{opacity:.55}to{opacity:1}}
   .title.m-hard .tlogo{color:#ff8a3c;text-shadow:3px 3px 0 #ffd34d,6px 6px 0 #2b0505}
   .title.m-hard .tlogo span{animation-duration:.7s,.8s}
   .title.m-hard .tbig{animation-duration:.7s} .title.m-hard .tblink{animation-duration:.5s} .title.m-hard .mode.on{animation:pulse .7s ease-in-out infinite}   /* 하드: 버튼·안내도 빠르게 */
@@ -1954,7 +1957,7 @@ function titleLoop(ts){
   // 손님 등장 (넓을수록 조금 더 자주)
   if (t>=tNext){ const fromR=Math.random()<.6; tWalkers.push({look:makeLook(), x:fromR?TW+8:-14, dir:fromR?-1:1, sp:16+Math.random()*10});
     tNext=t+(1.1+Math.random()*1.2)*160/TW; }
-  tWalkers.forEach(w=>w.x+=w.dir*w.sp*dt);
+  tWalkers.forEach(w=>w.x+=w.dir*w.sp*dt*(curMode==='hard'?1.4:1));   // 하드: 사람들은 한 번 더 빠르게 (총 약 2.2배)
   tWalkers=tWalkers.filter(w=> w.dir<0 ? w.x>door : w.x<door);   // 문(가운데)으로 들어감
   tRider += 55*dt; if (tRider>TW+40) tRider=-60-Math.random()*80;
   drawTitle(t);

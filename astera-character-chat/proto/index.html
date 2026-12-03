@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>아스테라 (가칭) 프로토타입</title>
-<meta name="description" content="평범한 메신저 너머, 영웅들이 나를 기억하는 대화. LLM 캐릭터 채팅 「아스테라」 프로토타입을 직접 플레이해 보세요.">
+<title>아스테라 프로토타입</title>
+<meta name="description" content="나를 기억하고 먼저 말을 거는 판타지 영웅들과의 메신저. LLM 캐릭터 채팅 「아스테라」 프로토타입을 직접 플레이해 보세요.">
 <meta name="theme-color" content="#14112A">
 <link rel="icon" href="img/icon.svg" type="image/svg+xml"><link rel="icon" href="img/icon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="아스테라">
 <meta property="og:title" content="아스테라 · 영웅들과 이어지는 메신저">
-<meta property="og:description" content="평범한 메신저 너머, 영웅들이 나를 기억하는 대화. LLM 캐릭터 채팅 「아스테라」 프로토타입을 직접 플레이해 보세요.">
+<meta property="og:description" content="나를 기억하고 먼저 말을 거는 판타지 영웅들과의 메신저. LLM 캐릭터 채팅 「아스테라」 프로토타입을 직접 플레이해 보세요.">
 <meta property="og:url" content="https://codus1111.github.io/codus1111/astera/">
 <meta property="og:image" content="https://codus1111.github.io/codus1111/astera-character-chat/proto/img/og.jpg">
 <meta property="og:image:width" content="1200">
@@ -844,10 +844,10 @@ const TOURS = {
     ['.pairrow', '공식 페어', '함께 지내는 두 사람이에요. 누르면 페어 소개와 둘의 이야기로 갈 수 있어요.'],
     ['.row', '캐릭터와 대화', '누르면 대화가 시작돼요. 아래 막대는 다음 단계까지 남은 호감도예요.'],
     ['.hbtn[data-k="me"]', '내 정보', '캐릭터가 불러 줄 이름, 설렘·우정 분위기, 효과음을 바꿀 수 있어요.'],
-    ['.hbtn[data-k="demo"]', '시연', '빨리 보고 싶을 때: 호감도 올리기, 다음 날로 넘기기로 스토리와 일상을 바로 열어요.'],
+    ['.hbtn[data-k="demo"]', '시연', '호감도 올리기·다음 날로 넘기기를 누르면 스토리와 일상을 바로 열어 볼 수 있어요.'],
   ],
   chat: [
-    ['.quick', '빠른 답장', '눌러서 바로 대화해요. 무료예요. 금색 ✦가 붙은 답장은 새 이야기를 여는 질문이에요.'],
+    ['.quick', '빠른 답장', '눌러서 바로 대화해요. 마력을 쓰지 않아요. 금색 ✦가 붙은 답장은 새 이야기를 여는 질문이에요.'],
     ['.inputrow', '직접 입력', '하고 싶은 말을 직접 써도 돼요. 하루 20번(계약의 마력)까지 쓸 수 있어요.'],
     ['.stagebox', '호감도 단계', '대화할수록 올라가요. 낯섦 → 경계 → 익숙함 → 신뢰 → 유대. 아래 막대는 다음 단계까지 남은 정도예요. 단계마다 말투와 비밀이 달라져요.'],
     ['#hdrAv', '표정', '대화 내용에 따라 표정이 바뀌어요.'],
@@ -913,7 +913,7 @@ function showPrologue(replay) {
   S.seenEp = { ...(S.seenEp || {}), prologue: true }; save();
   modal(`${replay ? '' : stepBar(0)}<img class="bigimg" src="img/group.jpg?v=2" alt="" onerror="this.remove()"><div class="kicker">프롤로그</div><h2>부서진 별, 끊어진 약속</h2>
     <p class="prolog">판타지 대륙 아스테라에서 별의 힘이 마르기 시작한 밤, 하늘이 갈라졌다.<br>
-    균열에 휘말린 세 사람이 떨어진 곳은 서울 망원동. 그들을 쫓아 감찰관 한 명이 뒤따라 균열을 건넜다.<br>
+    균열에 휘말린 세 사람이 떨어진 곳은 서울 망원동. 그들을 쫓아 감찰관 한 명도 균열을 건넜다.<br>
     마력이 없는 이 세계에서 그들과 이어진 건 단 하나, <b>당신의 휴대폰</b>이다.</p>
     ${replay ? `${S.part1Done ? '<button class="btn" onclick="closeModal();openGroup()">메인 스토리 1부 다시 보기</button>' : '<p style="font-size:13px;color:var(--muted)">메인 스토리 1부 마지막 화는 각 페어에서 한 명 이상과 4단계(신뢰)가 되고, 1부 이야기를 3개 보면 열려요.</p>'}<button class="btn ghost" onclick="closeModal()">닫기</button>`
       : '<button class="btn" onclick="onboardProfile()">계약을 받아들인다</button>'}`);

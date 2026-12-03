@@ -1,4 +1,4 @@
-// 아스테라 (가칭) — 화면용 캐릭터 데이터와 체험 모드 대사
+// 아스테라 — 화면용 캐릭터 데이터와 체험 모드 대사
 // LLM 프롬프트용 상세 설정은 supabase/functions/astera-chat/prompt.ts 에 있음 (원본: ../캐릭터_시트.md)
 
 const STAGES = [

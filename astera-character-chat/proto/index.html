@@ -134,6 +134,8 @@
   .actsec p { margin:4px 0 0; font-size:13px; color:var(--muted); line-height:1.5; }
   .ep { display:flex; gap:12px; align-items:center; margin:8px 14px; padding:10px; background:var(--card); border:1px solid var(--line); border-radius:14px; cursor:pointer; }
   .ep.locked { cursor:default; opacity:.6; }
+  .ep.soon { border-style:dashed; }
+  .ep.soon .thumb { filter:saturate(.5) brightness(.75); }
   .ep .thumb { width:54px; height:54px; border-radius:10px; flex:none; background:var(--card2) center/cover; }
   .ep.locked .thumb { filter:grayscale(1) blur(2px) brightness(.5); }
   .ep .t { font-weight:700; font-size:15px; }
@@ -252,7 +254,7 @@
 <script src="context.js?v=8"></script>
 <script src="characters.js?v=18"></script>
 <script src="portraits.js?v=5"></script>
-<script src="story.js?v=17"></script>
+<script src="story.js?v=18"></script>
 <script src="dialogue.js?v=8"></script>
 <script src="config.js"></script>
 <script>
@@ -496,7 +498,7 @@ async function send(text, quick) {
     if (!quick) S.mana++;
     track('error', { id, msg:String(e).slice(0, 120) });
   }
-  res.bubbles = fixCall(id, res.bubbles);
+  res.bubbles = fixCall(id, spoken(id, res.bubbles));
   // 위기는 규칙과 AI 중 하나라도 감지하면 위기로 본다 (놓치는 것보다 한 번 더 묻는 게 낫다)
   const rank = { none:0, check:1, crisis:2 };
   let risk = res.risk || 'none';
@@ -594,6 +596,11 @@ function mockReply(id, text, ctx) {
   c.lastReply = JSON.stringify(bubbles); c.recentReplies = [...recent, c.lastReply].slice(-40);
   if (actB) { c.recentReplies.push(JSON.stringify(actB)); bubbles = [actB[0], ...bubbles].slice(0, 3); }
   return { bubbles: fixCall(id, bubbles), liked, recalled:false, emotion };
+}
+// 함께 있는 장면은 입으로 하는 말: 세라핀의 앞발 타이핑 오타와 그 정정은 메시지 장면에서만
+function spoken(id, bubbles) {
+  const c = S.chars[id]; if (id !== 'serafin' || !(c.scene && c.scene.mode === 'meet')) return bubbles;
+  return bubbles.filter(b => b !== '…붕어빵.').map(b => b.replace(/계약쟈\. (아니, |…)?/g, '').replace(/계약쟈/g, '계약자').replace(/붕어뻥/g, '붕어빵').replace(/ …계약자\.$/, '').replace(/^잘했어, \./, '잘했어.'));
 }
 // 지금 단계의 호칭 (MY_REL). 이름이 없으면 '@ 씨'는 계약자님, '@'는 너
 function callOf(id) {
@@ -702,7 +709,20 @@ function storyHtml() {
       return `<div class="ep ${ok ? '' : 'locked'}" ${ok ? `onclick="openEpisode('${e.id}')"` : ''}><div class="thumb" style="background-image:url('${e.bg || 'img/group.jpg?v=2'}')"></div>
         <div style="min-width:0"><div class="t">${e.title}</div><div class="c">${tag && cond.startsWith('<div') ? tag : tag ? tag + ' · ' : ''}${cond}</div></div><div class="st">${st}</div></div>`;
     }).join('');
-  }).join('').replace('<div class="actsec"><h3>2부', dailyHtml() + '<div class="actsec"><h3>2부') + '<div style="height:24px"></div>';
+  }).join('').replace('<div class="actsec"><h3>2부', dailyHtml() + '<div class="actsec"><h3>2부') + eventsHtml() + '<div style="height:24px"></div>';
+}
+// 아웃게임 이벤트 (이벤트_기획서.md): 프로토타입에서는 업데이트 예정으로 일정·내용만 보여 줌
+function eventDays(ev) { const n = new Date(); n.setHours(0,0,0,0); let d = new Date(n.getFullYear(), ev.m - 1, ev.d); if (d < n) d.setFullYear(d.getFullYear() + 1); return Math.round((d - n) / 864e5); }
+function eventsHtml() {
+  const list = EVENTS.map(ev => ({ ...ev, dd: eventDays(ev) })).sort((a, b) => a.dd - b.dd);
+  return `<div class="actsec"><h3>이벤트<span>업데이트 예정</span></h3><p>생일·명절·「균열의 날」처럼 날짜에 맞춰 열리는 한정 이야기예요. 지금은 일정과 내용만 미리 볼 수 있어요.</p></div>`
+    + list.map((ev, i) => `<div class="ep soon" onclick="showEvent('${ev.id}')"><div class="thumb" style="background-image:url('${ev.bg}')"></div><div style="min-width:0"><div class="t">${ev.title}</div><div class="c">${ev.grade} · ${ev.when}</div></div><div class="st">${i === 0 ? `<span class="pill">D-${ev.dd}</span>` : `<span style="color:var(--muted);font-size:12px">D-${ev.dd}</span>`}</div></div>`).join('');
+}
+function showEvent(id) {
+  const ev = EVENTS.find(e => e.id === id); if (!ev) return; track('eventPeek', { id });
+  modal(`<img class="bigimg" src="${ev.bg}" alt="" onerror="this.remove()"><div class="kicker">${ev.grade} 이벤트 · ${ev.when} · 업데이트 예정</div><h2>${ev.title}</h2><p>${ev.line}</p>`
+    + `<div class="prof" style="margin-top:12px"><span>기간</span><b>${ev.days}</b><span>한정</span><b>${ev.limited}</b><span>보상</span><b>${ev.reward}</b></div>`
+    + `<p style="font-size:12px;color:var(--muted);margin-top:12px">${LOCK}아직 열리지 않은 이벤트예요. 프로토타입에서는 기획 내용만 보여요.</p><button class="btn" onclick="closeModal()">닫기</button>`);
 }
 function stageLabel(c) { return c.stage >= 4 ? `유대 Lv.${bondLv(c)}` : `${c.stage+1}단계 ${STAGES[c.stage].name}`; }
 function bondLv(c) { return c.stage >= 4 ? 1 + Math.floor((c.aff - STAGES[4].min) / 60) : 0; }

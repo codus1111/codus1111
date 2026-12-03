@@ -399,3 +399,29 @@ const GROUP_AFTER = [
   ['noel', '…다들 왜 이렇게 잘해 주세요.'],
   ['kaien', '몰랐어? 원래 이런 집이야.'],
 ];
+
+// 아웃게임 이벤트 (이벤트_기획서.md 연간 캘린더). 프로토타입에서는 "업데이트 예정"으로 일정·내용만 공개
+// m/d는 다음 회차 날짜 (설날·추석은 2027년 음력 기준)
+const EVENTS = [
+  { id:'rift', m:7, d:17, grade:'S 대형', title:'「균열의 날」 서울 하늘에 뜬 고향', when:'7월 17일', days:'14일 (7/10 전야 ~ 7/23)', bg:'img/astera_key.jpg',
+    line:'1년에 한 번, 서울 하늘에 아스테라 성좌가 뜨는 밤. 네 사람이 옥상에 모여 갈 수 없는 고향을 올려다봐요. 노엘에게는 자기가 균열을 연 날이기도 해요.',
+    limited:'4인 단체 에피소드 「하늘이 열린 밤」, 별 찾기 미션, 캐릭터별 한정 대화, 다음 시즌 예고', reward:'앨범 한정 CG, 채팅 배경 「서울의 성좌」, 기간 중 마력 +5, 칭호' },
+  { id:'bd_serafin', m:12, d:21, grade:'A 생일', title:'세라핀 생일', when:'12월 21일', days:'7일', bg:'img/full/serafin_cat_happy.jpg',
+    line:'동지가 끝나는 첫 새벽. 크리스마스에 묻히는 생일에 삐진 정령.', limited:'당일 먼저 오는 메시지, 생일 에피소드, 선물 고르기', reward:'생일 CG (기억 앨범)' },
+  { id:'xmas', m:12, d:24, grade:'B 시즌', title:'크리스마스', when:'12월 24~25일', days:'7일', bg:'img/scene/scene_store.jpg',
+    line:'이리스가 편의점 케이크 예약을 감찰해요.', limited:'4인 일상 에피소드 1편, 시즌 한정 대화', reward:'시즌 CG (기억 앨범)' },
+  { id:'seollal', m:2, d:6, grade:'B 시즌', title:'설날', when:'1~2월 (음력 1월 1일)', days:'7~10일', bg:'img/scene/scene_livingroom.jpg',
+    line:'떡국 한 그릇에 한 살 더 먹는다는 말에, 700살 세라핀이 계산을 포기해요.', limited:'4인 일상 에피소드 1편, 시즌 한정 대화', reward:'시즌 CG (기억 앨범)' },
+  { id:'blossom', m:3, d:28, grade:'B 시즌', title:'벚꽃', when:'3월 말~4월 초', days:'7~10일', bg:'img/group.jpg?v=2',
+    line:'아스테라에는 없는 "꽃만 피는 나무". 넷이 처음 함께 가는 꽃놀이.', limited:'4인 일상 에피소드 1편, 시즌 한정 대화', reward:'시즌 CG (기억 앨범)' },
+  { id:'aprilfool', m:4, d:1, grade:'C 깜짝', title:'만우절', when:'4월 1일', days:'1일', bg:'img/group.jpg?v=2',
+    line:'하루 동안 그림체가 바뀌고, 캐릭터끼리 말투가 뒤바뀌어요.', limited:'그림체 변경, 말투 바꾸기', reward:'없음 (하루 한정 장난)' },
+  { id:'bd_noel', m:5, d:13, grade:'A 생일', title:'노엘 생일', when:'5월 13일', days:'7일', bg:'img/full/noel_happy.jpg',
+    line:'라일락 철. 노엘은 자기 생일을 잊고 연구 중이에요.', limited:'당일 먼저 오는 메시지, 생일 에피소드, 선물 고르기', reward:'생일 CG (기억 앨범)' },
+  { id:'bd_kaien', m:8, d:12, grade:'A 생일', title:'카이엔 생일', when:'8월 12일', days:'7일', bg:'img/full/kaien_happy.jpg',
+    line:'유성우가 쏟아지는 밤. 모두를 챙기던 사람이 처음 챙김을 받아요.', limited:'당일 먼저 오는 메시지, 생일 에피소드, 선물 고르기', reward:'생일 CG (기억 앨범)' },
+  { id:'chuseok', m:9, d:15, grade:'B 시즌', title:'추석', when:'9~10월 (음력 8월 15일)', days:'7~10일', bg:'img/scene/scene_station.jpg',
+    line:'귀성길 지하철에서 카이엔 실종. 고향에 갈 수 없는 넷의 명절.', limited:'4인 일상 에피소드 1편, 시즌 한정 대화', reward:'시즌 CG (기억 앨범)' },
+  { id:'bd_iris', m:10, d:10, grade:'A 생일', title:'이리스 생일', when:'10월 10일', days:'7일', bg:'img/full/iris_happy.jpg',
+    line:'근무 중이라는 이유로 축하를 거절하다, 편의점 케이크 앞에서 무너져요.', limited:'당일 먼저 오는 메시지, 생일 에피소드, 선물 고르기', reward:'생일 CG (기억 앨범)' },
+];

@@ -707,8 +707,8 @@
 
 <div class="ov hide" id="pauseOv">
   <div class="box card">
-    <h2>⏸ 일시정지</h2>
-    <p>잠깐 쉬어 가요. 손님들도 기다려 줄게요.</p>
+    <h2>⏸ 잠깐 브레이크 타임!</h2>
+    <p id="pauseMsg">🔔 "잠시만요~ 금방 도와드릴게요!" 손님들이 고개를 끄덕여요.</p>
     <p class="keyhint">⌨ Esc / P / Enter 로 계속하기</p>
     <div class="trow"><button class="btn b-sorry" id="btnPauseHow">📖 게임 방법</button><button class="btn b-shop" id="btnRestart">🔄 다시하기</button></div>
     <div class="trow">
@@ -1521,9 +1521,20 @@ function saveRank(){
 }
 document.addEventListener('visibilitychange', ()=>{ if (document.visibilityState==='hidden'){ flushSubmit(); pauseGame(); } });
 // ---- 일시정지 / 재개 ----
+// 일시정지 멘트: 햄부기 매장 알바 느낌으로, 멈출 때마다 랜덤
+const PAUSE_MSG = [
+  '🔔 "잠시만요~ 금방 도와드릴게요!" 손님들이 고개를 끄덕여요.',
+  '🍟 튀김기 기름 온도 올리는 중… 손님들은 메뉴판 구경 중이에요.',
+  '🥤 콜라 시럽 교체 중! 그동안 주문은 그대로 멈춰 있어요.',
+  '🍔 패티 뒤집기 전 숨 고르기. 기다리다 떠나는 손님은 없어요.',
+  '🧾 주문표 정리 중이에요. 손님 대기 시간도 잠깐 멈췄어요.',
+  '🧢 사장님 몰래 물 한 잔! 배달 기사님도 잠깐 쉬는 중이에요.',
+  '🧼 손 씻고 오는 중! 위생은 햄부기의 자존심이에요.',
+];
 function pauseGame(){
   if (!S || !S.running || S.paused) return;
   S.paused=true; cancelAnimationFrame(raf); SND.stop();
+  { const m=$('pauseMsg'), pool=PAUSE_MSG.filter(x=>x!==m.textContent); m.textContent = pool[Math.floor(Math.random()*pool.length)]; }   // 멈출 때마다 매장 멘트 하나 (바로 전 멘트는 빼고)
   $('pauseOv').classList.remove('hide'); track('pause', {at_sec: Math.round(S.t)});
 }
 function resumeGame(){

@@ -5,11 +5,11 @@
 <img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-game-01.svg?v=3" width="360" height="28" alt="01 · GAME / AI COLLABORATION" />
 
 ### 햄부기 러시
-패스트푸드 매장 알바 경험으로 기획하고 AI(Claude Code)와 함께 만든 도트 피크타임 게임. 매장과 배달이 동시에 몰리는 피크타임과 **품절 주문 처리**를 게임 규칙으로 옮겼고, 플레이 피드백을 받아 **꾸준히 업데이트**하며 다듬고 있습니다. [게임 설명](hamburgi-rush/README.md) · [개발 로그](hamburgi-rush/DEVLOG.md)
+패스트푸드 매장 알바 경험으로 기획하고 AI(Claude Code)와 함께 만든 도트 피크타임 게임. 매장과 배달이 동시에 몰리는 피크타임과 **품절 주문 처리**를 게임 규칙으로 옮겼고, 플레이 피드백을 받아 **지속적으로 업데이트**하며 다듬고 있습니다. [게임 설명](hamburgi-rush/README.md) · [개발 로그](hamburgi-rush/DEVLOG.md)
 
 <a href="https://codus1111.github.io/codus1111/hamburgi-rush/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/play-hamburgi.gif?v=3" width="654" alt="햄부기 러시 실제 플레이 화면: 손님이 줄을 서고, 메뉴를 담아 전달하면 '맛있게 드세요!' 말풍선이 뜬다" /></a>
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-game.svg?v=4" width="654" height="172" alt="아이디어 출처 패스트푸드 알바 2년 7개월 · 직접 플레이 후 꾸준히 업데이트 중 · 상점 아이템 알바생 옷과 인테리어 24종 · 외부 이미지와 음원 0개" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-game.svg?v=5" width="654" height="200" alt="아이디어 출처 패스트푸드 알바 2년 7개월 · 직접 플레이 후 지속적 업데이트 중, 출시 후 수정 56회 · 상점 아이템 알바생 옷과 인테리어 24종 · 외부 이미지와 음원 0개" />
 
 <a href="https://codus1111.github.io/codus1111/hamburgi-rush/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-game-play.svg?v=3" width="164" height="38" alt="햄부기 러시 게임 하러 가기" /></a>
 &nbsp;

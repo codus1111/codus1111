@@ -938,7 +938,7 @@ function drawWideDecor(){
     // 두 번째 포스터 (NEW 치즈스틱)
     const p2 = SW-62;
     if (p2 > Math.round(SW/2)+48){ ctx.fillStyle='#2b1d14'; ctx.fillRect(p2,10,18,24); ctx.fillStyle='#2bb3a3'; ctx.fillRect(p2+1,11,16,22);
-      spr(ctx, ICON.cheese, {}, p2+4, 13); ctx.fillStyle='#fff'; ctx.font='6px Galmuri9'; ctx.fillText('NEW',p2+3,31); }
+      spr(ctx, ICON.cheese, {}, p2+4, 13); pxText('NEW',p2+2,27,'#ffffff'); }
   }
 }
 // 바닥 화분 (손님 줄 오른쪽 끝, 넓을 때만)
@@ -1292,7 +1292,7 @@ function draw(){
   // 배달 픽업 창구
   ctx.fillStyle='#5a4a3a'; ctx.fillRect(2,12,26,44); ctx.fillStyle='#a7d3e8'; ctx.fillRect(4,14,22,40);
   ctx.fillStyle='#d6eef8'; ctx.fillRect(6,16,3,30);
-  ctx.fillStyle='#2bb3a3'; ctx.fillRect(2,4,26,8); ctx.fillStyle='#fff'; ctx.font='8px Galmuri9'; ctx.fillText('배달',7,11);
+  ctx.fillStyle='#2bb3a3'; ctx.fillRect(2,1,26,11); { const g=crisp('배달','#ffffff'); ctx.drawImage(g, 2+Math.round((26-g.width)/2), 0); }
   // 알바생 (카운터 뒤)
   const bob = Math.floor(t*3)%2;
   spr(ctx, WORKER, skinPal(), S?S.wx:CX(), 36+bob);
@@ -1333,29 +1333,32 @@ function draw(){
 // ---- 말풍선 결과 표시 (OK♥ / NO / ...) ----
 function addFx(x, kind){ S.fx.push({x, kind, t:S.t}); }
 const HEART=[[1,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1],[1,2],[2,2],[3,2],[2,3]];
-// '맛있게 드세요!' 글자: 작은 캔버스에서 번지지 않게 10px(갈무리9 원래 크기)로 한 번 그려 반투명 픽셀을 없앤 뒤 재사용
-let _okT=null;
-function okText(){
-  if (_okT) return _okT;
-  const t='맛있게 드세요!', o=document.createElement('canvas'), g=o.getContext('2d'); g.font='10px Galmuri9';
-  o.width=Math.ceil(g.measureText(t).width)+4; o.height=13; g.font='10px Galmuri9'; g.fillText(t,2,10);
-  const im=g.getImageData(0,0,o.width,o.height), d=im.data;
-  for (let i=0;i<d.length;i+=4){ const on=d[i+3]>127; d[i]=0x1d; d[i+1]=0x7a; d[i+2]=0x45; d[i+3]=on?255:0; }
+// 캔버스 안 작은 글자: 게임 화면은 작게 그려서 크게 늘리므로 글자 가장자리가 번진다
+// → 10px(갈무리9 원래 크기)로 한 번 그려 반투명 픽셀을 없앤 뒤 재사용. 결과 높이 12, 글자 윗줄은 y+1
+const _ct={};
+function crisp(t, col){
+  const k=t+'|'+col; if (_ct[k]) return _ct[k];
+  const o=document.createElement('canvas'), g=o.getContext('2d'); g.font='10px Galmuri9';
+  o.width=Math.max(1,Math.ceil(g.measureText(t).width)); o.height=12; g.font='10px Galmuri9'; g.fillText(t,0,10);
+  const im=g.getImageData(0,0,o.width,o.height), d=im.data, c=parseInt(col.slice(1),16);
+  for (let i=0;i<d.length;i+=4){ const on=d[i+3]>127; d[i]=c>>16; d[i+1]=c>>8&255; d[i+2]=c&255; d[i+3]=on?255:0; }
   g.putImageData(im,0,0);
-  if (document.fonts && document.fonts.check && document.fonts.check('10px Galmuri9')) _okT=o;   // 폰트 로딩 전이면 다음에 다시 그림
+  if (document.fonts && document.fonts.check && document.fonts.check('10px Galmuri9')) _ct[k]=o;   // 폰트 로딩 전이면 다음에 다시 그림
   return o;
 }
+// 아주 작은 자리(포스터 NEW)용 3x5 도트 글자
+const PX5={O:['111','101','101','101','111'],P:['111','101','111','100','100'],N:['101','111','111','111','101'],E:['111','100','110','100','111'],W:['10001','10001','10101','10101','01010']};
+function pxText(t,x,y,col,c=ctx){ c.fillStyle=col; for(const ch of t){ const g=PX5[ch]; g.forEach((r,j)=>[...r].forEach((b,i)=>{ if(b==='1') c.fillRect(x+i,y+j,1,1); })); x+=g[0].length+1; } }
 function drawFx(){
   S.fx = S.fx.filter(f=>S.t-f.t<1);
   S.fx.forEach(f=>{
-    const ok=f.kind==='ok', okImg=ok&&okText(), h=ok?13:11;
-    const a=S.t-f.t, y=Math.round((ok?55:57)-a*10), w=ok?okImg.width:18, x=Math.round(Math.min(SW-2-w,Math.max(1,f.x-w/2)));
-    const col = ok?'#1d7a45':f.kind==='fail'?'#e4002b':'#f2a71b';
+    const col = f.kind==='ok'?'#1d7a45':f.kind==='fail'?'#e4002b':'#d4870a';
+    const img = f.kind==='sorry' ? null : crisp(f.kind==='ok'?'맛있게 드세요!':'NO', col), h=12;
+    const a=S.t-f.t, y=Math.round(55-a*10), w=img?img.width+4:16, x=Math.round(Math.min(SW-2-w,Math.max(1,f.x-w/2)));
     ctx.fillStyle=col; ctx.fillRect(x-1,y-1,w+2,h+2); ctx.fillStyle='#fff8e8'; ctx.fillRect(x,y,w,h);
     ctx.fillStyle=col; ctx.fillRect(Math.round(f.x)-1,y+h+1,3,2);
-    ctx.font='8px Galmuri9'; ctx.fillStyle=col;
-    if (ok) ctx.drawImage(okImg,x,y);
-    else ctx.fillText(f.kind==='fail'?'NO':'...', x+4, y+9);
+    if (img) ctx.drawImage(img,x+2,y);
+    else for(let k=0;k<3;k++) ctx.fillRect(x+3+k*4,y+7,2,2);   // '...' 점 세 개
   });
 }
 
@@ -2121,7 +2124,7 @@ function drawTitle(t){
   c.fillStyle='#5a4a3a'; c.fillRect(68,66,24,32); c.fillStyle='#8fc1d6'; c.fillRect(70,68,9,30); c.fillRect(81,68,9,30);
   c.fillStyle='#ffd34d'; c.fillRect(77,82,1,3); c.fillRect(82,82,1,3);
   c.fillStyle='#5a4a3a'; c.fillRect(98,68,30,24); c.fillStyle='#a7d3e8'; c.fillRect(100,70,26,20);
-  c.fillStyle='#2b1d14'; c.fillRect(103,74,20,9); c.fillStyle=Math.floor(t*2)%2?'#ff5a6e':'#ff9fb0'; c.font='7px Galmuri9'; c.fillText('OPEN',104,81);
+  c.fillStyle='#2b1d14'; c.fillRect(103,74,20,9); c.fillStyle=Math.floor(t*2)%2?'#ff5a6e':'#ff9fb0'; pxText('OPEN',105,76,c.fillStyle,c);
   spr(c, ICON.cola, {}, 104, 84-3); spr(c, ICON.fries, {}, 114, 84-2);
   c.restore();
   // 도로 (전체 폭)

@@ -246,7 +246,35 @@ function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 function today() { return Math.floor((Date.now() + 9*3600000) / DAY_MS) + S.dayOffset; }
 function refreshMana() { if (S.manaDay !== today()) { S.manaDay = today(); S.mana = CFG.dailyMana || 20; } }
 function stageOf(aff) { let s = 0; STAGES.forEach((st,i) => { if (aff >= st.min) s = i; }); return s; }
-function track(type, data) { S.log.push({ t:Date.now(), type, ...data }); if (S.log.length > 500) S.log.shift(); }
+// 플레이 기록: 브라우저 안(S.log, 시연 도구로 내보내기)에 남기고, config.js에 eventsUrl이 있으면 익명으로 서버에도 보낸다
+// 보내는 것: 브라우저별 랜덤 ID, 이벤트 이름, 캐릭터·단계·글자 수 같은 숫자. 대화 내용·이름·자기소개는 보내지 않는다
+function track(type, data) {
+  const t = Date.now(); S.log.push({ t, type, ...data }); if (S.log.length > 500) S.log.shift();
+  if (!CFG.eventsUrl) return;
+  OUTBOX.push({ t, type, data }); clearTimeout(FLUSH_T); FLUSH_T = setTimeout(flushEvents, OUTBOX.length >= 20 ? 0 : 3000);
+}
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  const b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+  const h = [...b].map(x => x.toString(16).padStart(2, '0')).join('');
+  return `${h.slice(0,8)}-${h.slice(8,12)}-${h.slice(12,16)}-${h.slice(16,20)}-${h.slice(20)}`;
+}
+const SESSION = uuid(); const OUTBOX = []; let FLUSH_T = 0;
+function flushEvents() {
+  clearTimeout(FLUSH_T);
+  if (!OUTBOX.length || !CFG.eventsUrl) return;
+  if (!S.uid) { S.uid = uuid(); save(); }
+  const body = JSON.stringify({ uid:S.uid, session:SESSION, mode: LLM_MODE ? 'llm' : 'demo', dev: !!S.dev, events: OUTBOX.splice(0, 50) });
+  try { if (!(navigator.sendBeacon && navigator.sendBeacon(CFG.eventsUrl, new Blob([body], { type:'text/plain' })))) fetch(CFG.eventsUrl, { method:'POST', body, keepalive:true }).catch(() => {}); } catch {}
+  if (OUTBOX.length) FLUSH_T = setTimeout(flushEvents, 500);
+}
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushEvents(); });
+addEventListener('pagehide', flushEvents);
+// 어디서 들어왔는지: 링크의 ?src=instagram 같은 표시, 없으면 이전 페이지의 도메인만
+function refSource() {
+  const q = new URLSearchParams(location.search).get('src'); if (q) return q.replace(/[^\w.-]/g, '').slice(0, 20);
+  try { return document.referrer ? new URL(document.referrer).hostname.slice(0, 40) : ''; } catch { return ''; }
+}
 
 // ---------- 호감도 규칙 엔진 (점수는 규칙이 계산, LLM은 태그만) ----------
 // 좋아하는 화제 보너스는 하루 3번까지 (같은 화제 반복으로 호감도를 쌓지 못하게)
@@ -411,7 +439,7 @@ async function send(text, quick) {
     if (ctx.risk === 'crisis' || ctx.risk === 'check') res = { bubbles: L[ctx.risk][id], liked:false, recalled:false, risk:ctx.risk, emotion:'normal' };
     else res = { bubbles: ['(연결이 잠깐 끊겼어요. 잠시 후 다시 말을 걸어 주세요.)'], liked:false, recalled:false, error:true };
     if (!quick) S.mana++;
-    track('error', { id, msg:String(e) });
+    track('error', { id, msg:String(e).slice(0, 120) });
   }
   // 위기는 규칙과 AI 중 하나라도 감지하면 위기로 본다 (놓치는 것보다 한 번 더 묻는 게 낫다)
   const rank = { none:0, check:1, crisis:2 };
@@ -907,10 +935,11 @@ function onboardPick() {
     <div class="cards">${Object.keys(CHARACTERS).map(id => `<div class="ccard" onclick="S.onboarded=true;save();closeModal();track('onboardPick',{id:'${id}'});openChat('${id}')">
       <img src="${id === 'serafin' ? portraitFullFile('serafin', 'normal', 3) : portraitFullFile(id, 'normal', 0)}" alt="${CHARACTERS[id].name}" onerror="this.remove()"><span class="tag">${PAIRS[CHARACTERS[id].pair].name}</span>
       <div class="cap"><b>${CHARACTERS[id].name}</b><small>${CHARACTERS[id].tagline}</small></div></div>`).join('')}</div>
-    <p style="color:var(--muted);font-size:12px">${LLM_MODE ? '대화 내용은 AI 모델 제공사로 전송돼요. 개인정보는 입력하지 말아 주세요.' : '체험 모드: 미리 써 둔 대사로 동작해요.'}</p>`);
+    <p style="color:var(--muted);font-size:12px">${LLM_MODE ? '대화 내용은 AI 모델 제공사로 전송돼요. 개인정보는 입력하지 말아 주세요.' : '체험 모드: 미리 써 둔 대사로 동작해요.'}${CFG.eventsUrl ? '<br>서비스 개선을 위해 익명 이용 통계(진행 단계, 대화 횟수)를 모아요. 대화 내용과 이름은 저장하지 않아요.' : ''}</p>`);
 }
 
 const hdr = document.getElementById('hdr'), main = document.getElementById('main'), ftr = document.getElementById('ftr'), ovl = document.getElementById('ovl'), mdl = document.getElementById('mdl');
+track('visit', { returning: !!S.onboarded, ref: refSource() });
 if (!S.onboarded) { track('open', { first:true }); onboarding(); } else renderList();
 </script>
 </body>

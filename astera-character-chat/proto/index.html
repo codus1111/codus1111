@@ -517,7 +517,7 @@ function showStories(id) {
   modal(`<img class="bigimg" src="${portraitFullFile(id, 'normal', c.stage)}" alt="" onerror="this.remove()"><div class="kicker">${PAIRS[ch.pair].name}</div><h2>${ch.name}</h2><p style="color:var(--muted);font-size:14px">${ch.tagline}</p>`
     + (() => { const o = OFFICIAL[id]; if (!o) return '';
         return `<div class="kicker" style="margin-top:16px">공식 프로필</div><div class="prof"><span>생일</span><b>${o.b} · ${o.z}</b><span>나이</span><b>${o.age}</b><span>키</span><b>${o.h}</b><span>혈액형</span><b>${o.blood}</b></div>`
-          + `<div class="kicker" style="margin-top:16px">✦ 아스테라 성좌 · ${o.star}</div><p style="font-size:14px;margin:4px 0">${o.mean}.</p><p style="font-size:13px;color:var(--muted);margin:0">표식: ${o.mark}</p>`
+          + `<div class="kicker" style="margin-top:16px">✦ 아스테라 성좌 · ${o.star}</div><p style="font-size:14px;margin:4px 0">${o.mean}.</p><p style="font-size:13px;color:var(--muted);margin:0">표식: ${o.mark} · 서울에선 거의 안 보이고, 균열의 날이 다가오면 선명해져요</p>`
           + (c.stage >= 3 ? `<p style="font-size:13px;margin:6px 0 0">· ${o.deep}.</p>` : '<p style="font-size:12px;color:var(--muted);margin:6px 0 0">🔒 4단계에서 성좌 이야기가 한 줄 더 열려요</p>'); })()
     + (() => { const then = id === 'serafin' ? (c.stage >= 4 ? 'img/full/serafin_sword.jpg' : '') : `img/full/${id}_origin.jpg`;
         // 세라핀의 본모습은 5단계 연출이라 그 전에는 가린다

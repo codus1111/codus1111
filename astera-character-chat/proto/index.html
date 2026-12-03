@@ -499,6 +499,7 @@ async function send(text, quick) {
     track('error', { id, msg:String(e).slice(0, 120) });
   }
   res.bubbles = fixCall(id, spoken(id, res.bubbles));
+  if (ctx.risk === 'none' && (res.risk || 'none') === 'none' && !res.flagged && !res.error) res.bubbles = pawTypo(id, res.bubbles); // 위기·오류 안내엔 오타 없음
   // 위기는 규칙과 AI 중 하나라도 감지하면 위기로 본다 (놓치는 것보다 한 번 더 묻는 게 낫다)
   const rank = { none:0, check:1, crisis:2 };
   let risk = res.risk || 'none';
@@ -601,6 +602,31 @@ function mockReply(id, text, ctx) {
 function spoken(id, bubbles) {
   const c = S.chars[id]; if (id !== 'serafin' || !(c.scene && c.scene.mode === 'meet')) return bubbles;
   return bubbles.filter(b => b !== '…붕어빵.').map(b => b.replace(/계약쟈\. (아니, |…)?/g, '').replace(/계약쟈/g, '계약자').replace(/붕어뻥/g, '붕어빵').replace(/ …계약자\.$/, '').replace(/^잘했어, \./, '잘했어.'));
+}
+// 세라핀의 앞발 타이핑 오타 (메시지로 주고받을 때만): AI에 맡기면 빈도가 들쭉날쭉해서 코드로 넣음.
+// 답장마다 18% 확률(평균 5~6번에 한 번, 정해진 간격 없음)로 말풍선 하나의 한 글자 모음을 옆 글쇠로 바꿈 (계약자 → 계약쟈)
+const TYPO_RATE = 0.18;
+const TYPO_VOWEL = { 0:2, 2:0, 4:6, 6:4, 8:12, 12:8, 13:17, 17:13 }; // ㅏ↔ㅑ ㅓ↔ㅕ ㅗ↔ㅛ ㅜ↔ㅠ
+function pawTypo(id, bubbles) {
+  const c = S.chars[id];
+  if (id !== 'serafin' || (c.scene && c.scene.mode === 'meet') || Math.random() >= TYPO_RATE) return bubbles;
+  if (bubbles.some(b => /붕어뻥|계약쟈/.test(b))) return bubbles; // 이미 오타가 든 대사
+  const cand = bubbles.map((b, i) => [b, i]).filter(([b]) => !/^\(.*\)$/.test(b.trim()));
+  if (!cand.length) return bubbles;
+  const [b, bi] = cand[Math.floor(Math.random() * cand.length)];
+  // 괄호(행동) 밖, 두 글자 이상 낱말의 첫 글자가 아닌 한글 중 모음을 바꿀 수 있는 글자
+  let depth = 0; const spots = [];
+  for (let k = 0; k < b.length; k++) {
+    const ch = b[k]; if (ch === '(') depth++; else if (ch === ')') depth = Math.max(0, depth - 1);
+    const code = ch.charCodeAt(0) - 0xAC00;
+    if (depth || code < 0 || code > 11171 || k === 0 || !/[가-힣]/.test(b[k - 1])) continue;
+    if (TYPO_VOWEL[Math.floor(code / 28) % 21] != null) spots.push(k);
+  }
+  if (!spots.length) return bubbles;
+  const k = spots[Math.floor(Math.random() * spots.length)], code = b.charCodeAt(k) - 0xAC00;
+  const cho = Math.floor(code / 588), jung = Math.floor(code / 28) % 21, jong = code % 28;
+  const out = bubbles.slice(); out[bi] = b.slice(0, k) + String.fromCharCode(0xAC00 + (cho * 21 + TYPO_VOWEL[jung]) * 28 + jong) + b.slice(k + 1);
+  return out;
 }
 // 지금 단계의 호칭 (MY_REL). 이름이 없으면 '@ 씨'는 계약자님, '@'는 너
 function callOf(id) {

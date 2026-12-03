@@ -369,7 +369,7 @@
   .earn b{color:#b36b00}
   #shopOv{z-index:36}
   .shopc{font-size:13px;margin-bottom:8px} .shopc b{font-family:"Galmuri9";font-size:18px;color:#b36b00} .shopc span{font-size:10px;color:var(--sub)}
-  .skins{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
   .sk{background:#fff;border:2px solid var(--line);padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
   .sk img{width:48px;height:72px}
   .sk .skn{font-size:11px}
@@ -385,7 +385,7 @@
   .stabs{display:flex;gap:4px;margin-bottom:8px}
   .stab{flex:1;font-family:inherit;font-size:13px;padding:8px 4px;border:2px solid var(--line);background:#e3cfa6;color:var(--ink);cursor:pointer}
   .stab.on{background:#fff;box-shadow:inset 0 -3px 0 var(--red)}
-  .sk.sk-t img{width:96px;height:72px;border:2px solid var(--line)}
+  .sk.sk-t img{width:100px;max-width:100%;box-sizing:border-box;height:auto;aspect-ratio:4/3;border:2px solid var(--line)}
   /* 상점 페이지: 6개씩 보고 ◀ ▶ / 스와이프로 넘기기 */
   .shopbar{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--sub);margin:2px 0 6px}
   .shopbar b{color:#b36b00;font-family:"Galmuri9";font-size:13px}

@@ -544,11 +544,11 @@
  <div class="col colR">
   <div class="box tray" id="trayBox">
     <div class="items" id="tray"></div>
-    <button class="btn b-clear" id="btnClear">비우기<small class="kk">X</small></button>
-    <button class="btn b-sorry" id="btnSorry">품절 메뉴 취소<small class="kk">R</small></button>
-    <button class="btn b-go" id="btnGo">전달<small class="kk">Space</small></button>
+    <button class="btn b-clear" id="btnClear">비우기<small class="kk">S</small></button>
+    <button class="btn b-sorry" id="btnSorry">품절 메뉴 취소<small class="kk">A</small></button>
+    <button class="btn b-go" id="btnGo">전달<small class="kk">W</small></button>
   </div>
-  <button class="itembtn hide" id="btnItem" title="아이템 사용 (F)">🎁 아이템 없음</button>
+  <button class="itembtn hide" id="btnItem" title="아이템 사용 (D)">🎁 아이템 없음</button>
 
   <div class="kitchen" id="kitchen"></div>
 
@@ -556,13 +556,13 @@
     <div class="t"><span>▣ 채널 관리 · 메뉴 노출 ON/OFF</span><span>깜빡이면 재고와 안 맞아요</span></div>
     <div class="chgrid" id="chgrid"></div>
   </div>
-  <div class="box rule-m">💢 클레임 = 손님 이탈 · 배달 지연 → <b>3건이면 영업 종료</b><span class="kh"> &nbsp;|&nbsp; ⌨ Q W E A S D 담기 · R 품절 메뉴 취소 · X 비우기 · Space 전달</span></div>
+  <div class="box rule-m">💢 클레임 = 손님 이탈 · 배달 지연 → <b>3건이면 영업 종료</b><span class="kh"> &nbsp;|&nbsp; ⌨ 1~6 담기 · W 전달 · A 품절 메뉴 취소 · S 비우기</span></div>
   <div class="box rule">
     <b>💢 클레임 기준</b> · 아래 중 하나가 생기면 ♥ 1개가 줄고, <b>3건이면 영업 종료</b>
     <div>① 매장 손님이 대기 게이지가 다 닳아 떠남 &nbsp;② 배달 주문이 제한 시간 초과</div>
     <div class="dim">잘못 만든 쟁반은 버려지고 콤보만 끊겨요 (클레임 아님)</div>
   </div>
-  <div class="keyhint">⌨ Q W E A S D 메뉴 담기 · R 품절 메뉴 취소 · X 비우기 · Space 전달 (숫자 1~6도 돼요)</div>
+  <div class="keyhint">⌨ 1~6 메뉴 담기 · W 전달 · A 품절 메뉴 취소 · S 비우기 (Space도 전달)</div>
  </div>
 </div>
 
@@ -639,7 +639,7 @@
     <ul class="how-modes">
       <li><b>🍔 일반</b> 기본 규칙 60초</li>
       <li><b>🔥 하드</b> 손님이 더 자주·급하게 오고 품절도 잦아요. 대신 코인 ×1.2</li>
-      <li><b>🎁 아이템</b> 주문을 완료하면 가끔 아이템 상자가 나와요. 위쪽 🎁 버튼(PC: F)으로 사용</li>
+      <li><b>🎁 아이템</b> 주문을 완료하면 가끔 아이템 상자가 나와요. 쟁반 아래 🎁 버튼(PC: D)으로 사용</li>
     </ul>
     <div class="how-items">
       <div><b>⏸ 시간 정지</b><span>5초 동안 손님·배달 게이지가 멈춰요</span></div>
@@ -650,7 +650,7 @@
     </div>
     <p class="dim small">아이템은 한 번에 하나만 들 수 있어요. 랭킹과 최고 점수는 모드마다 따로예요.</p>
     </div>
-    <p class="keyhint">⌨ PC: Q W E A S D 메뉴 · R 품절 메뉴 취소 · X 비우기 · F 아이템 · Space 전달</p>
+    <p class="keyhint">⌨ PC: 1~6 메뉴 · W 전달 · A 품절 메뉴 취소 · S 비우기 · D 아이템 (Space도 전달)</p>
     <div class="trow">
       <button class="btn b-clear" data-close="howOv">닫기</button>
       <button class="btn b-shop" id="btnTut">🎓 튜토리얼</button>
@@ -814,7 +814,7 @@ function addCoins(n){ W$.set('hbr_coins', coins()+n); }
 const MODES = {
   normal:{n:'일반',   icon:'🍔', desc:'기본 규칙 · 60초 피크타임',                                  spawn:1,   pat:1,   ev:1,  restock:8,  coin:1},
   hard:  {n:'하드',   icon:'🔥', desc:'손님이 더 자주·급하게 와요 · 품절도 더 자주 나요 · 코인 ×1.2', spawn:.72, pat:.78, ev:.6, restock:12, coin:1.2},
-  item:  {n:'아이템', icon:'🎁', desc:'주문을 완료하면 아이템 상자가 나와요 · F 키나 버튼으로 사용',     spawn:.93, pat:1,   ev:.9, restock:8,  coin:1, items:true, score:1.2},   // 점수: 일반의 2배 안팎이 되도록
+  item:  {n:'아이템', icon:'🎁', desc:'주문을 완료하면 아이템 상자가 나와요 · D 키나 버튼으로 사용',     spawn:.93, pat:1,   ev:.9, restock:8,  coin:1, items:true, score:1.2},   // 점수: 일반의 2배 안팎이 되도록
 };
 let curMode = W$.get('hbr_mode','normal'); if (!MODES[curMode]) curMode='normal';
 const MD = () => MODES[(S && S.mode) || curMode];
@@ -1103,7 +1103,7 @@ function maybeDropItem(){
 function itemHint(){
   const b=$('btnItem'); if (!b) return; document.querySelectorAll('.ihint').forEach(x=>x.remove());
   renderItem(); const r=b.getBoundingClientRect(), d=document.createElement('div'), pc=matchMedia('(hover:hover) and (pointer:fine)').matches;
-  d.className='ihint'; d.textContent = pc ? '👆 F 키로 사용!' : '👆 눌러서 사용!';
+  d.className='ihint'; d.textContent = pc ? '👆 D 키로 사용!' : '👆 눌러서 사용!';
   d.style.left=(r.left+r.width/2)+'px'; d.style.top=(r.bottom+6)+'px';
   document.body.appendChild(d); setTimeout(()=>d.remove(),3000);
 }
@@ -1124,8 +1124,8 @@ function renderItem(){
   const it = S.item && itemOf(S.item);
   b.classList.toggle('has', !!it); b.disabled = !it;
   const pc = matchMedia('(hover:hover) and (pointer:fine)').matches;
-  b.textContent = it ? `🎁 ${it.ic} ${it.n} 사용하기${pc?' [F]':''}` : (S.freezeT>0 ? `⏸ 시간 정지 중 ${Math.ceil(S.freezeT)}초` : '🎁 아이템 없음 · 주문을 완료하면 가끔 나와요');
-  b.title = it ? it.d+' (F)' : '주문을 완료하면 아이템이 나올 수 있어요';
+  b.textContent = it ? `🎁 ${it.ic} ${it.n} 사용하기${pc?' [D]':''}` : (S.freezeT>0 ? `⏸ 시간 정지 중 ${Math.ceil(S.freezeT)}초` : '🎁 아이템 없음 · 주문을 완료하면 가끔 나와요');
+  b.title = it ? it.d+' (D)' : '주문을 완료하면 아이템이 나올 수 있어요';
 }
 function loop(ts){ if (!S.running || S.paused) return; const dt=Math.min(.1,(ts-last)/1000); last=ts; tick(dt); draw(); renderUI(); raf=requestAnimationFrame(loop); }
 
@@ -1352,7 +1352,7 @@ function build(){
   const k=$('kitchen'), g=$('chgrid'); k.innerHTML=''; g.innerHTML='';
   MENU.forEach((m,i)=>{
     const b=document.createElement('button'); b.className='box food'; b.id='f_'+m.id;
-    b.innerHTML=`<span class="k">${"QWEASD"[i]}</span><img class="px" src="${IMG[m.id]}"><div class="n">${m.n}</div>`;
+    b.innerHTML=`<span class="k">${i+1}</span><img class="px" src="${IMG[m.id]}"><div class="n">${m.n}</div>`;
     b.addEventListener('pointerdown',e=>{e.preventDefault(); addFood(m.id);}); k.appendChild(b);
     const c=document.createElement('div'); c.className='ch'; c.id='c_'+m.id;
     c.innerHTML=`<img class="px" src="${IMG[m.id]}"><button class="tg on" id="k_${m.id}">키오<i> ON</i></button><button class="tg on" id="a_${m.id}">배달<i> ON</i></button>`;
@@ -1595,7 +1595,6 @@ $('nameIn').addEventListener('keydown',e=>{ e.stopPropagation(); if (e.key==='En
 $('btnGo').addEventListener('pointerdown',e=>{e.preventDefault(); give();});
 $('btnClear').addEventListener('pointerdown',e=>{e.preventDefault(); clearTray();});
 $('btnSorry').addEventListener('pointerdown',e=>{e.preventDefault(); sorry();});
-const MENU_KEYS = ['KeyQ','KeyW','KeyE','KeyA','KeyS','KeyD'];
 document.addEventListener('keydown',e=>{
   if (e.target && e.target.tagName==='INPUT') return;
   if (S && S.countdown) return;
@@ -1613,15 +1612,15 @@ document.addEventListener('keydown',e=>{
     if (e.key==='Enter' && !e.repeat && !busy && !fresh){ e.preventDefault(); start(); }
     else if (e.key==='Enter') e.preventDefault();
     return; }
-  const n=parseInt(e.key,10), mk=MENU_KEYS.indexOf(e.code);
-  if (mk>=0) addFood(MENU[mk].id);
-  else if (n>=1&&n<=6) addFood(MENU[n-1].id);
+  const n=parseInt(e.key,10);
+  if (n>=1&&n<=6) addFood(MENU[n-1].id);
   else if (e.key===' '||e.key==='Enter'){ e.preventDefault(); give(); }
-  // 왼손 WASD 자리: Q W E / A S D 메뉴, R 품절 취소, X 비우기, F 아이템, Space 전달
-  // e.code로 봐서 한글 입력 상태(ㅂㅈㄷ…)에서도 똑같이 동작
-  else if (e.code==='KeyX'||e.key==='Backspace') clearTray();
-  else if (e.code==='KeyR') sorry();
-  else if (e.code==='KeyF') useItem();
+  // 메뉴는 1~6, 나머지 동작은 왼손 WASD: W 전달 · A 품절 취소 · S 비우기 · D 아이템
+  // e.code로 봐서 한글 입력 상태(ㅈㅁㄴㅇ)에서도 똑같이 동작. 예전 X·Q·E도 계속 됨
+  else if (e.code==='KeyW'){ e.preventDefault(); give(); }
+  else if (e.code==='KeyS'||e.code==='KeyX'||e.key==='Backspace') clearTray();
+  else if (e.code==='KeyA'||e.code==='KeyQ') sorry();
+  else if (e.code==='KeyD'||e.code==='KeyE') useItem();
 });
 
 
@@ -1816,12 +1815,12 @@ function renderAcct(){
 // ================= 튜토리얼 (처음 한 번 자동, 게임 방법에서 다시 보기) =================
 // 시간 제한·클레임 없이 손님이 한 명씩 와서 핵심 규칙을 직접 해 보며 익힌다
 const TUT_STEPS = [
-  { t:'① 담고 → 전달!', d:'손님 주문표에 <b>버거 + 콜라</b>가 보여요. 아래 주방에서 둘을 눌러 담고 <b>전달</b>을 누르세요. (PC: Q W E A S D, Space)',
+  { t:'① 담고 → 전달!', d:'손님 주문표에 <b>버거 + 콜라</b>가 보여요. 아래 주방에서 둘을 눌러 담고 <b>전달</b>을 누르세요. (PC: 숫자 1~6, W)',
     hi:()=>['#tickets [data-k="c"]','#f_burger','#f_cola','#btnGo'], enter:()=>tutCust(['burger','cola']), done:()=>S.served>=1 },
   { t:'② 배달도 똑같이', d:'배달 주문(<b>감자튀김 + 치킨</b>)도 담아서 <b>전달</b>! 맞는 주문으로 알아서 가요.',
     hi:()=>{ const d=S.dels[0]; return [d?`#tickets [data-k="d${d.no}"]`:'#tickets','#f_fries','#f_chicken','#btnGo']; },
     enter:()=>tutDel(['chicken','fries']), done:()=>S.delivered>=1 },
-  { t:'③ 품절이 나면?', d:'<b>치즈스틱</b>이 품절됐어요! 빨간 <b>품절</b> 딱지가 붙은 주문은 만들 수 없으니 <b>품절 메뉴 취소</b>로 정리하세요. (PC: R) 품절은 잠시 뒤 <b>자동으로 재입고</b>돼요.',
+  { t:'③ 품절이 나면?', d:'<b>치즈스틱</b>이 품절됐어요! 빨간 <b>품절</b> 딱지가 붙은 주문은 만들 수 없으니 <b>품절 메뉴 취소</b>로 정리하세요. (PC: A) 품절은 잠시 뒤 <b>자동으로 재입고</b>돼요.',
     hi:()=>['#tickets [data-k="c"]','#btnSorry','#f_cheese'], enter:()=>{ tutCust(['cheese','fries']); tutSoldOut('cheese'); }, done:()=>S.sorry>=1 },
   { t:'④ 준비 끝!', d:'실전 <b>60초</b>. <b>5연속</b> 완료하면 🔥<b>러시 ×2</b>, 손님 이탈·배달 지연 <b>클레임 3건</b>이면 끝!',
     hi:()=>['.rushbar','.hud .stat:last-child'], next:true, last:true },

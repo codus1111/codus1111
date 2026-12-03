@@ -1080,6 +1080,12 @@ function loseLife(msg){ S.life--; S.combo=0; notice(`${msg} (클레임 ${MAX_LIF
 
 function tick(dt){
   S.t += dt;
+  // 러시 중에 주문이 텅 비면 손님이 오래 안 오지 않게 (하드·아이템은 1.2초 안, 일반은 아주 약하게 15초 안)
+  if (!S.tutorial && S.rushT>0){
+    const w = RUSH_W();
+    if (!S.queue.length) S.nextCust = Math.min(S.nextCust, S.t + 1.2/w);
+    if (!S.dels.length)  S.nextDel  = Math.min(S.nextDel,  S.t + 3/w);
+  }
   if (S.t>=S.nextCust){ spawnCustomer(); S.nextCust = S.t + (4.9-diff()*1.6)*(.75+Math.random()*.5)*(S.rushT>0?.6:1)*MD().spawn; }
   if (S.t>=S.nextDel){ spawnDelivery(); S.nextDel = S.t + (13.25-diff()*3)*(.8+Math.random()*.4)*(S.rushT>0?.6:1)*MD().spawn; }
   // 아이템: 시간 정지
@@ -1314,9 +1320,12 @@ function track(name, tags){
   }catch(e){}
 }
 const scoreBand = v => v<=0?'0': v<2000?'~2천': v<5000?'2~5천': v<10000?'5천~1만': v<20000?'1~2만':'2만+';
+const RUSH_W = () => ({normal:.08, hard:.35, item:.33})[S.mode] ?? .08;   // 러시 손님 보정 세기 (점수 기준 일반 +5%, 하드·아이템 +15% 정도)
 function startRush(){
   track('rush_start', {rush_at_sec: Math.round(S.t)});
-  S.rushT=6; S.rushes++; document.body.classList.add('rush'); SND.setRush(true); SND.sfx('rush');
+  S.rushT=6; S.rushes++;
+  if (!S.tutorial){ const w=RUSH_W(), goal=S.t+.5; if (S.nextCust>goal) S.nextCust -= (S.nextCust-goal)*w; }   // 러시 시작하면 다음 손님을 앞당김 (하드·아이템 100%, 일반 8%)
+  document.body.classList.add('rush'); SND.setRush(true); SND.sfx('rush');
   const b=$('rushBanner'); b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
   notice('🔥 RUSH MODE! 6초 동안 점수 ×2 · 손님이 몰려와요!','good');
 }

@@ -859,10 +859,10 @@ const skinId  = () => { const id=W$.get('hbr_skin','basic'); return owned().incl
 const skinPal = () => (SKINS.find(k=>k.id===skinId())||SKINS[0]).pal;
 function addCoins(n){ W$.set('hbr_coins', coins()+n); }
 // ---- 게임 모드 : 일반 / 하드 / 아이템 ----
-// spawn 손님·배달 간격 배수, pat 기다려 주는 시간 배수, ev 품절 간격 배수, restock 재입고 초, coin 코인 배수
+// spawn 손님·배달 간격 배수, pat 매장 손님이 기다려 주는 시간 배수, dpat 배달 제한 시간 배수(없으면 pat), ev 품절 간격 배수, restock 재입고 초, coin 코인 배수
 const MODES = {
   normal:{n:'일반',   icon:'🍔', desc:'기본 규칙 · 60초 피크타임',                                  spawn:1,   pat:1,   ev:1,  restock:8,  coin:1},
-  hard:  {n:'하드',   icon:'🔥', desc:'손님이 더 자주·급하게 와요 · 품절도 더 자주 나요 · 코인 ×1.2', spawn:.625, pat:.72, ev:.6, restock:12, coin:1.2},
+  hard:  {n:'하드',   icon:'🔥', desc:'손님이 더 자주·급하게 와요 · 품절도 더 자주 나요 · 코인 ×1.2', spawn:.625, pat:.75, dpat:.78, ev:.6, restock:12, coin:1.2},
   item:  {n:'아이템', icon:'🎁', desc:'주문을 완료하면 아이템 상자가 나와요 · D 키나 버튼으로 사용',     spawn:.93, pat:1,   ev:.9, restock:8,  coin:1, items:true, score:1.2},   // 점수: 일반의 2배 안팎이 되도록
 };
 let curMode = W$.get('hbr_mode','normal'); if (!MODES[curMode]) curMode='normal';
@@ -1083,7 +1083,7 @@ function spawnDelivery(){
   const shown = MENU.filter(m=>S.items[m.id].stock); if (!shown.length) return;
   // v18: 배달은 2~3개 위주, 제한 시간 +6초
   const d=diff(), n = 2 + (Math.random()<.325+d*.3?1:0) + (Math.random()<d*.185?1:0);
-  const order = pick(shown, n), pat = (43 - d*7)*MD().pat;
+  const order = pick(shown, n), pat = (43 - d*7)*(MD().dpat ?? MD().pat);   // 배달은 dpat(따로 정하면), 없으면 매장과 같은 pat
   if (hasOut(order)) S.soldOutOrders++;
   S.dels.push({no:S.dNo++, order, pat, max:pat, x:-14});
 }

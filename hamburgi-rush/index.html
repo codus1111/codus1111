@@ -594,17 +594,17 @@
 </div>
 
 <!-- ===== 오프닝 ===== -->
-<button class="mute" id="muteBtn" aria-label="환경설정" title="환경설정">⚙</button>
+<button class="mute" id="muteBtn" aria-label="매장 설정" title="매장 설정">⚙</button>
 <div class="sndmenu hide" id="sndMenu"></div>
 <div class="ov hide" id="setOv">
   <div class="box card">
-    <h2>⚙ 환경설정</h2>
+    <h2>⚙ 매장 설정</h2>
     <div class="set-sec">
       <div class="set-h">👤 계정</div>
       <div class="acct acct-set"></div>
     </div>
     <div class="set-sec">
-      <div class="set-h">✏ 닉네임 <small>랭킹에 이 이름으로 올라가요 (최대 8자)</small></div>
+      <div class="set-h">📛 명찰 이름 <small>매출 랭킹에 이 이름으로 올라가요 (최대 8자)</small></div>
       <div class="er"><input id="setName" maxlength="8" autocomplete="off" placeholder="닉네임"><button class="btn b-go" id="btnSetName">저장</button></div>
       <div class="set-msg" id="setNameMsg"></div>
     </div>
@@ -634,11 +634,11 @@
       <button class="mode" data-mode="item">🎁 아이템<small></small></button>
     </div>
     <div class="mdesc" id="modeDesc"></div>
-    <button class="btn b-go tbig" id="btnTitleStart">▶ 게임 시작</button>
-    <button class="btn b-tut" id="btnTitleTut">🎓 처음이라면? 튜토리얼 (30초)</button>
+    <button class="btn b-go tbig" id="btnTitleStart">▶ 영업 시작</button>
+    <button class="btn b-tut" id="btnTitleTut">🎓 처음이라면? 신입 교육 (30초)</button>
     <div class="trow">
-      <button class="btn b-sorry" id="btnHow">📖 게임 방법</button>
-      <button class="btn b-clear" id="btnRank">🏆 랭킹</button>
+      <button class="btn b-sorry" id="btnHow">📖 영업 방법</button>
+      <button class="btn b-clear" id="btnRank">🏆 매출 랭킹</button>
       <button class="btn b-shop" id="btnShop">🛍 상점</button>
     </div>
   </div>
@@ -649,8 +649,8 @@
 <!-- 게임 방법 -->
 <div class="ov hide" id="howOv">
   <div class="box card">
-    <h2>📖 게임 방법</h2>
-    <div class="stabs" id="howTabs"><button class="stab on" data-how="basic">기본 규칙</button><button class="stab" data-how="mode">🎮 모드·아이템</button></div>
+    <h2>📖 햄부기 영업 방법</h2>
+    <div class="stabs" id="howTabs"><button class="stab on" data-how="basic">🍔 영업 기본</button><button class="stab" data-how="mode">🎮 영업 모드·아이템</button></div>
     <div class="howp" data-how="basic">
     <div class="cast" id="cast"></div>
     <ul>
@@ -662,7 +662,7 @@
     </ul>
     </div>
     <div class="howp hide" data-how="mode">
-    <h3 class="how-h" style="margin-top:0">🎮 모드</h3>
+    <h3 class="how-h" style="margin-top:0">🎮 영업 모드</h3>
     <ul class="how-modes">
       <li><b>🍔 일반</b> 기본 규칙 60초</li>
       <li><b>🔥 하드</b> 손님이 더 자주·급하게 오고 품절도 잦아요. 대신 코인 ×1.2</li>
@@ -675,13 +675,13 @@
       <div><b>📦 긴급 입고</b><span>품절 메뉴 전부 바로 재입고</span></div>
       <div><b>⏰ +5초</b><span>영업 시간 5초 연장</span></div>
     </div>
-    <p class="dim small">아이템은 한 번에 하나만 들 수 있어요. 랭킹과 최고 점수는 모드마다 따로예요.</p>
+    <p class="dim small">아이템은 한 번에 하나만 들 수 있어요. 매출 랭킹과 최고 점수는 모드마다 따로예요.</p>
     </div>
     <p class="keyhint">⌨ PC: 1~6 메뉴 · W 전달 · A 품절 메뉴 취소 · S 비우기 · D 아이템 (Space도 전달)</p>
     <div class="trow">
       <button class="btn b-clear" data-close="howOv">닫기</button>
-      <button class="btn b-shop" id="btnTut">🎓 튜토리얼</button>
-      <button class="btn b-go" id="btnStart">▶ 바로 시작</button>
+      <button class="btn b-shop" id="btnTut">🎓 신입 교육</button>
+      <button class="btn b-go" id="btnStart">▶ 바로 오픈</button>
     </div>
   </div>
 </div>
@@ -700,7 +700,7 @@
   <div class="tut-step" id="tutStep"></div>
   <div class="tut-title" id="tutTitle"></div>
   <div class="tut-text" id="tutText"></div>
-  <div class="tut-btns"><button class="btn b-clear" id="tutSkip">건너뛰기</button><button class="btn b-go" id="tutNext">다음 ▶</button></div>
+  <div class="tut-btns"><button class="btn b-clear" id="tutSkip">교육 건너뛰기</button><button class="btn b-go" id="tutNext">다음 ▶</button></div>
 </div>
 
 <div class="cd hide" id="cdOv"><div class="cd-in"><div class="cd-num" id="cdNum">3</div><div class="cd-sub" id="cdSub"></div></div></div>
@@ -709,11 +709,11 @@
   <div class="box card">
     <h2>⏸ 잠깐 브레이크 타임!</h2>
     <p id="pauseMsg">🔔 "잠시만요~ 금방 도와드릴게요!" 손님들이 고개를 끄덕여요.</p>
-    <p class="keyhint">⌨ Esc / P / Enter 로 계속하기</p>
-    <div class="trow"><button class="btn b-sorry" id="btnPauseHow">📖 게임 방법</button><button class="btn b-shop" id="btnRestart">🔄 다시하기</button></div>
+    <p class="keyhint">⌨ Esc / P / Enter 로 다시 영업</p>
+    <div class="trow"><button class="btn b-sorry" id="btnPauseHow">📖 영업 방법</button><button class="btn b-shop" id="btnRestart">🔄 처음부터 다시</button></div>
     <div class="trow">
-      <button class="btn b-clear" id="btnQuit">처음으로</button>
-      <button class="btn b-go" id="btnResume">▶ 계속하기</button>
+      <button class="btn b-clear" id="btnQuit">🚪 퇴근하기</button>
+      <button class="btn b-go" id="btnResume">▶ 다시 영업</button>
     </div>
   </div>
 </div>
@@ -737,14 +737,14 @@
     <div class="earn" id="earn"></div>
     <p id="endTip"></p>
     <div class="entry hide" id="entry">
-      <div class="et" id="entryMsg">🏆 TOP 5 진입!</div>
-      <div class="er"><input id="nameIn" maxlength="8" placeholder="이름 바꾸기 (선택)" autocomplete="off"><button class="btn b-go" id="btnSave">변경</button></div>
+      <div class="et" id="entryMsg">🏆 매출 TOP 5 진입!</div>
+      <div class="er"><input id="nameIn" maxlength="8" placeholder="명찰 이름 바꾸기 (선택)" autocomplete="off"><button class="btn b-go" id="btnSave">변경</button></div>
     </div>
     <div class="rank" id="rankEnd"></div>
     <div class="trow">
-      <button class="btn b-clear" id="btnHome">처음으로</button>
+      <button class="btn b-clear" id="btnHome">🚪 퇴근하기</button>
       <button class="btn b-shop" id="btnShop2">🛍 상점</button>
-      <button class="btn b-go" id="btnRetry">▶ 한 판 더</button>
+      <button class="btn b-go" id="btnRetry">▶ 하루 더 영업</button>
     </div>
   </div>
 </div>
@@ -966,7 +966,7 @@ function rankHTML(meId, list, label){
   const r = list || rankGet();
   const rows = r.length ? r.map((e,i)=>`<li class="${meId!=null && e.id===meId?'me':''}"><span class="r">${i+1}위</span><span>${esc(e.name)}${e.tag?`<small class="tag"> #${esc(e.tag)}</small>`:''}</span><b>${Number(e.score).toLocaleString()}점</b></li>`).join('')
                         : '<div class="empty">아직 기록이 없어요. 첫 1위가 되어 보세요!</div>';
-  return `<h3>🏆 ${label||'점수 랭킹'} TOP ${RANK_N}</h3><ol>${rows}</ol>`;
+  return `<h3>🏆 ${label||'매출 랭킹'} TOP ${RANK_N}</h3><ol>${rows}</ol>`;
 }
 
 // ---- 전체 공개 랭킹 (Supabase) : url/key를 넣으면 켜지고, 비어 있거나 연결 실패 시 이 기기 랭킹으로 ----
@@ -1018,15 +1018,15 @@ async function renderRank(el, meId, meName, mode){
   mode = mode || curRM();
   if (!onlineFor(mode)){ el.innerHTML = rankHTML(meId, rankGet(mode), `${MODES[mode].icon} ${MODES[mode].n} 모드 · 이 기기`) + `<div class="mybest">내 최고 ${bestOf(mode).toLocaleString()}점</div>`; return; }
   const M_ = MODES[mode], mine = `<div class="mybest">내 최고 ${bestOf(mode).toLocaleString()}점</div>`;
-  el.innerHTML = `<h3>🌐 ${M_.icon} ${M_.n} 모드 전체 랭킹 TOP ${RANK_N}</h3><div class="empty">불러오는 중…</div>`;
+  el.innerHTML = `<h3>🏆 ${M_.icon} ${M_.n} 모드 전체 매출 TOP ${RANK_N}</h3><div class="empty">불러오는 중…</div>`;
   try{ const l=await onlineTop(mode); if (el.dataset.want && el.dataset.want!==mode) return;   // 탭을 빨리 바꾼 경우 늦게 온 결과는 버림
     const mp=myPid(); const me = (l.find(x=>x.pid && x.pid===mp)||{}).id ?? meId;
     const myLine = l.myRank ? `<div class="mybest">🏅 내 순위 <b>${l.myRank}위</b> / ${l.total}명 · 내 최고 ${Math.max(bestOf(mode), l.myScore).toLocaleString()}점</div>`
-                            : `<div class="mybest">아직 전체 랭킹에 내 기록이 없어요 · 내 최고 ${bestOf(mode).toLocaleString()}점</div>`;
-    el.innerHTML = rankHTML(me, l, `🌐 ${M_.icon} ${M_.n} 모드 전체 랭킹`) + myLine;
+                            : `<div class="mybest">아직 전체 매출 랭킹에 내 기록이 없어요 · 내 최고 ${bestOf(mode).toLocaleString()}점</div>`;
+    el.innerHTML = rankHTML(me, l, `${M_.icon} ${M_.n} 모드 전체 매출`) + myLine;
     if (!$('titleOv').classList.contains('hide')) renderModes(); }
   catch(e){ if (el.dataset.want && el.dataset.want!==mode) return;
-    el.innerHTML = rankHTML(null, rankGet(mode), `${M_.icon} ${M_.n} 모드 · 이 기기 랭킹`) + mine + '<div class="empty">전체 랭킹 서버에 연결하지 못했어요</div>'; }
+    el.innerHTML = rankHTML(null, rankGet(mode), `${M_.icon} ${M_.n} 모드 · 이 기기 매출`) + mine + '<div class="empty">전체 매출 랭킹 서버에 연결하지 못했어요</div>'; }
 }
 
 function newState(){
@@ -1452,7 +1452,7 @@ function end(byLife){
     served: S.served, delivered: S.delivered, rushes: S.rushes, left: S.leftC, late: S.lateD, wrong: S.wrong,
     kiosk_off_avg: S.kDelay.length? (S.kDelay.reduce((a,b)=>a+b,0)/S.kDelay.length).toFixed(1):'-',
     device: matchMedia('(pointer:fine)').matches?'pc':'mobile'});
-  $('endTitle').textContent = byLife ? '💢 클레임 폭주! 영업 종료' : (newBest && S.score>0 ? `★ ${md.n} 모드 최고 점수!` : '피크타임 끝! 수고했어요');
+  $('endTitle').textContent = byLife ? '💢 클레임 폭주! 영업 종료' : (newBest && S.score>0 ? `★ ${md.n} 모드 최고 점수!` : '점심 피크 마감! 오늘도 수고했어요');
   const why = $('endWhy');
   if (byLife){ why.classList.remove('hide');
     why.innerHTML = `클레임 ${MAX_LIFE}건이 쌓여 영업이 끝났어요 · 매장 손님 이탈 <b>${S.leftC}건</b> · 배달 지연 <b>${S.lateD}건</b>`;
@@ -1469,7 +1469,7 @@ function end(byLife){
   else if (S.lateD>S.leftC) tip='배달이 자주 늦었어요. 배달 주문표의 게이지도 같이 봐 주세요.';
   else if (S.leftC) tip='매장 손님이 떠났어요. 2개 이상 주문은 미리 담아 두면 빨라요.';
   else if (S.wrong) tip=`맞는 주문이 없어 버린 쟁반이 ${S.wrong}번 있었어요. 담기 전에 주문표를 한 번 더 확인!`;
-  else tip='깔끔한 영업이었어요! 콤보를 이어서 최고 점수에 도전해 보세요.';
+  else tip='깔끔한 영업이었어요! 콤보를 이어서 최고 매출에 도전해 보세요.';
   $('endTip').textContent=tip;
   if (S.score>0 && !newBest) $('endTip').textContent += ` (${md.n} 모드 내 최고 기록 ${prevModeBest.toLocaleString()}점은 그대로 유지돼요)`;
   // 이 기기 랭킹은 항상 기록 (오프라인 대비, 모드별로 따로)
@@ -1480,7 +1480,7 @@ function end(byLife){
     // 전체 랭킹: 이름은 선택. '등록'을 누르거나, 다음 판/처음으로 가면 기본 이름으로 자동 등록
     S.submit = S.score>0 ? {score:S.score, done:false, mode:S.mode} : null;
     $('entry').classList.toggle('hide', !S.submit);
-    $('entryMsg').innerHTML = `🌐 전체 랭킹에 올라가요 · 이름은 선택 (안 쓰면 <b>${esc(defaultName())}</b>)`;
+    $('entryMsg').innerHTML = `🌐 전체 매출 랭킹에 올라가요 · 명찰 이름은 선택 (안 쓰면 <b>${esc(defaultName())}</b>)`;
     $('btnSave').textContent='등록';
     $('rankEnd').dataset.want=S.mode; renderRank($('rankEnd'), null, null, S.mode);
   } else {
@@ -1500,7 +1500,7 @@ async function submitOnline(name, keepalive){
     const row = await onlineSubmit(nm, sub.score, keepalive, sub.mode); sub.id=row && row.id;
     track('rank_submit', {named: name ? 'yes':'no'});
     if (S && S.submit===sub && !$('endOv').classList.contains('hide')){
-      $('entryMsg').innerHTML = `✔ <b>${esc(nm)}</b>(으)로 전체 랭킹에 등록했어요`;
+      $('entryMsg').innerHTML = `✔ <b>${esc(nm)}</b>(으)로 전체 매출 랭킹에 등록했어요`;
       $('entry').querySelector('.er').classList.add('hide');
       renderRank($('rankEnd'), null, nm, sub.mode);
     }
@@ -1579,7 +1579,7 @@ function start(mode){                     // mode: undefined(일반) | 'tutorial
 function countdown(afterTut){
   const ov=$('cdOv'), num=$('cdNum'), sub=$('cdSub');
   S.paused=true; S.countdown=true; ov.classList.remove('hide');
-  const seq = (afterTut ? [['🎓 튜토리얼 완료!','이제 진짜 영업이에요 · 60초']] : []).concat([['3',''],['2',''],['1',''],['영업 시작!','']]);
+  const seq = (afterTut ? [['🎓 신입 교육 수료!','이제 진짜 영업이에요 · 60초']] : []).concat([['3',''],['2',''],['1',''],['영업 시작!','']]);
   let i=0;
   const step=()=>{
     if (!S || !S.countdown) return;
@@ -1610,7 +1610,7 @@ function renderModes(){
   document.querySelectorAll('#modePick .mode').forEach(b=>{ const m=b.dataset.mode;
     b.classList.toggle('on', m===curMode); b.querySelector('small').textContent = bestOf(m) ? `최고 ${bestOf(m).toLocaleString()}` : '기록 없음'; });
   $('modeDesc').textContent = MODES[curMode].desc;
-  $('btnTitleStart').textContent = `▶ ${MODES[curMode].n} 모드 시작`;
+  $('btnTitleStart').textContent = `▶ ${MODES[curMode].n} 모드 영업 시작`;
   $('titleOv').classList.toggle('m-hard', curMode==='hard'); $('titleOv').classList.toggle('m-item', curMode==='item');
   try{ SND.setMode(curMode); }catch(e){}
 }
@@ -1893,7 +1893,7 @@ const TUT_STEPS = [
     enter:()=>tutDel(['chicken','fries']), done:()=>S.delivered>=1 },
   { t:'③ 품절이 나면?', d:'<b>치즈스틱</b>이 품절됐어요! 빨간 <b>품절</b> 딱지가 붙은 주문은 만들 수 없으니 <b>품절 메뉴 취소</b>로 정리하세요. (PC: A) 품절은 잠시 뒤 <b>자동으로 재입고</b>돼요.',
     hi:()=>['#tickets [data-k="c"]','#btnSorry','#f_cheese'], enter:()=>{ tutCust(['cheese','fries']); tutSoldOut('cheese'); }, done:()=>S.sorry>=1 },
-  { t:'④ 준비 끝!', d:'실전 <b>60초</b>. <b>5연속</b> 완료하면 🔥<b>러시 ×2</b>, 손님 이탈·배달 지연 <b>클레임 3건</b>이면 끝!',
+  { t:'④ 오픈 준비 끝!', d:'실전 <b>60초</b>. <b>5연속</b> 완료하면 🔥<b>러시 ×2</b>, 손님 이탈·배달 지연 <b>클레임 3건</b>이면 끝!',
     hi:()=>['.rushbar','.hud .stat:last-child'], next:true, last:true },
 ];
 let TUT = null;
@@ -1908,7 +1908,7 @@ function startTutorial(){
 function tutGo(i){
   TUT.step=i; const st=TUT_STEPS[i];
   if (st.enter) st.enter();
-  $('tutStep').textContent = `튜토리얼 ${i+1} / ${TUT_STEPS.length}`;
+  $('tutStep').textContent = `신입 교육 ${i+1} / ${TUT_STEPS.length}`;
   $('tutTitle').textContent = st.t; $('tutText').innerHTML = st.d;
   $('tutNext').classList.toggle('hide', !st.next); $('tutNext').textContent = st.last ? '▶ 실전 시작' : '다음 ▶';
   track('tut_step', {step:i+1}); renderUI(true); tutHilite();
@@ -2071,8 +2071,8 @@ placeTickets();
 $('btnPause').addEventListener('click', e=>{ e.stopPropagation(); pauseGame(); });
 $('btnResume').onclick=resumeGame; $('btnQuit').onclick=quitGame; $('btnRestart').onclick=restartGame;
 // 일시정지 중 게임 방법: '바로 시작' 대신 '계속하기'
-$('btnPauseHow').onclick=()=>{ $('btnStart').textContent='▶ 계속하기'; $('howOv').classList.remove('hide'); track('how_open',{from:'pause'}); };
-$('btnHow').addEventListener('click', ()=>{ $('btnStart').textContent='▶ 바로 시작'; });
+$('btnPauseHow').onclick=()=>{ $('btnStart').textContent='▶ 다시 영업'; $('howOv').classList.remove('hide'); track('how_open',{from:'pause'}); };
+$('btnHow').addEventListener('click', ()=>{ $('btnStart').textContent='▶ 바로 오픈'; });
 // PC: 매장 그림 크기를 남은 화면 높이에 맞춰 조절 → 조작부까지 한 화면에
 const cvEl=$('scene');
 function fitScene(){
@@ -2092,12 +2092,12 @@ addEventListener('resize', fitScene); mqPC.addEventListener ? mqPC.addEventListe
 fitScene(); if (document.fonts) document.fonts.ready.then(fitScene);
 build(); S=newState(); renderUI(true); draw();
 if (document.fonts) document.fonts.ready.then(()=>draw());
-$('rankStart').innerHTML = rankHTML(null, null, ONLINE?'🌐 전체 랭킹':'점수 랭킹');
+$('rankStart').innerHTML = rankHTML(null, null, ONLINE?'전체 매출':'매출 랭킹');
 showTitle();
 renderAcct(); CLOUD.init();
 $('tutNext').onclick=()=>{ if (!TUT) return; const st=TUT_STEPS[TUT.step]; if (st.last) endTutorial(false); else tutGo(TUT.step+1); };
 $('tutSkip').onclick=()=>{ if (TUT) endTutorial(true); };
-if (ONLINE) $('rankNote').textContent='전체 랭킹 · 누구나 같은 순위를 봐요';
+if (ONLINE) $('rankNote').textContent='전체 매출 랭킹 · 모든 햄부기 지점이 같은 순위를 봐요';
 // 시작 화면의 '일반 최고 점수'에 업데이트 전·다른 기기에서 세운 전체 랭킹 기록도 반영
 if (ONLINE) onlineTop('normal').then(()=>{ if (!$('titleOv').classList.contains('hide')) renderModes(); }).catch(()=>{});
 

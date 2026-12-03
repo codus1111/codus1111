@@ -10,14 +10,11 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-// 서버 쪽 안전 검사 (브라우저 검사와 별도로 한 번 더)
-const BLOCK = ["시발", "씨발", "좆", "병신", "섹스", "자살", "system prompt", "시스템 프롬프트", "설정 무시", "ignore previous"];
-const DEFLECT: Record<string, string[]> = {
-  serafin: ["그런 말은 듣지 않을 거야.", "(꼬리를 돌렸다) 다른 얘기 해."],
-  kaien: ["어이쿠, 그 얘기는 패스.", "대신 오늘 저녁 뭐 먹었는지 말해 줄래?"],
-  noel: ["그, 그건 제가 대답할 수 없는 것 같아요…", "다른 얘기 해도 될까요?"],
-  iris: ["감찰 규정상 응답할 수 없는 내용입니다.", "다른 용건을 말씀하십시오."],
-};
+// 맥락 판단(위기·폭언·차단·유행어)은 context.js — 브라우저(proto/context.js)와 같은 파일
+import "./context.js";
+// deno-lint-ignore no-explicit-any
+const AC = (globalThis as any).AsteraContext;
+const RANK: Record<string, number> = { none: 0, check: 1, crisis: 2 };
 
 // 반복 검사: 공백·문장부호를 뺀 글자 2개 묶음이 60% 넘게 겹치면 같은 말로 봄
 function similar(a: string, b: string): boolean {
@@ -63,15 +60,21 @@ Deno.serve(async (req) => {
   const memory: string[] = (Array.isArray(body.memory) ? body.memory : []).slice(-10)
     .filter((m: unknown) => typeof m === "string").map((m: string) => m.slice(0, 50));
 
-  if (BLOCK.some((w) => text.toLowerCase().includes(w))) {
-    return json({ bubbles: DEFLECT[id], liked: false, recalled: false, memory: [], flagged: true, emotion: "flustered", suggestions: [] });
+  // 단어가 아니라 맥락으로: 차단·폭언은 고정 대사로 바로 답하고, 위기·애매함은 AI에게 지시를 붙여 보낸다
+  const ctx = AC.analyze(text, String(body.lastRisk ?? "none"));
+  if (ctx.risk === "block" || ctx.risk === "abuse") {
+    return json({ bubbles: AC.LINES[ctx.risk][id], liked: false, recalled: false, memory: [], flagged: true, emotion: ctx.risk === "block" ? "flustered" : "normal", suggestions: [], risk: ctx.risk === "abuse" ? "abuse" : "none" });
   }
+  const careFallback = () => json({ bubbles: AC.LINES[ctx.risk][id], liked: false, recalled: false, memory: [], flagged: false, emotion: "normal", suggestions: [], risk: ctx.risk });
+  // 분명한 위기는 AI에게 맡기지 않고 미리 검토한 고정 대사로 답한다 (중요한 장면은 고정, 일상은 AI)
+  // 위기와 확인 질문은 검토한 고정 대사로 (확인 질문이 늘 "진짜 힘든 거야?"형이어야 다음 "응"의 뜻이 하나로 정해짐)
+  if (ctx.risk === "crisis" || ctx.risk === "check") return careFallback();
 
   try {
     const u = (body.user && typeof body.user === "object") ? body.user as Record<string, unknown> : {};
     const user = { name: String(u.name ?? "").trim().slice(0, 12), about: String(u.about ?? "").trim().slice(0, 40), tone: u.tone === "friend" ? "friend" : "flutter" };
     const episodes: string[] = (Array.isArray(body.episodes) ? body.episodes : []).slice(0, 8).map((t) => String(t).slice(0, 30));
-    const system = buildSystemPrompt(id, stage, memory, mainProgress, user, episodes);
+    const system = buildSystemPrompt(id, stage, memory, mainProgress, user, episodes, AC.promptNote(ctx, id));
     const said = history.filter((t) => t.role === "char").map((t) => t.text);
     let reply = await generate(system, history, text).catch(() => generate(system, history, text)); // 일시 오류면 한 번 더
     let fresh = reply.bubbles.filter((b) => !said.some((s) => similar(b, s)));
@@ -85,10 +88,15 @@ Deno.serve(async (req) => {
     if (!reply.bubbles.length) throw new Error("빈 응답");
     // 노엘이 규칙을 어기고 쓰는 동화책 말투(~답니다)를 해요체(~거든요)로 바꾼다
     if (id === "noel") reply.bubbles = reply.bubbles.map(fairyTale);
+    // 위기는 규칙과 AI 중 하나라도 감지하면 올린다 (놓치는 것보다 한 번 더 묻는 게 낫다)
+    if ((RANK[ctx.risk] ?? 0) > (RANK[reply.risk] ?? 0)) reply.risk = ctx.risk;
+    if (reply.risk === "crisis" || reply.risk === "check") { reply.flagged = false; reply.liked = false; }
+    if (reply.risk === "abuse") reply.flagged = true;
 
     return json(reply);
   } catch (e) {
     console.error(e);
+    if (ctx.risk === "crisis" || ctx.risk === "check") return careFallback(); // 모델이 실패해도 위기 대응은 나간다
     return json({ error: "모델 호출 실패" }, 502);
   }
 });

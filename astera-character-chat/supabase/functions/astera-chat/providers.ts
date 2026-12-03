@@ -7,7 +7,8 @@ import { z } from "npm:zod";
 
 export type Turn = { role: "user" | "char"; text: string };
 export type Emotion = "normal" | "happy" | "flustered";
-export type Reply = { bubbles: string[]; liked: boolean; recalled: boolean; memory: string[]; flagged: boolean; emotion: Emotion; suggestions: string[] };
+export type Risk = "none" | "check" | "crisis" | "abuse";
+export type Reply = { bubbles: string[]; liked: boolean; recalled: boolean; memory: string[]; flagged: boolean; emotion: Emotion; suggestions: string[]; risk: Risk };
 
 const ReplySchema = z.object({
   bubbles: z.array(z.string()),
@@ -17,6 +18,7 @@ const ReplySchema = z.object({
   flagged: z.boolean(),
   emotion: z.enum(["normal", "happy", "flustered"]),
   suggestions: z.array(z.string()),
+  risk: z.enum(["none", "check", "crisis", "abuse"]),
 });
 
 // 두 모델 모두 user/assistant가 번갈아 나오고 user로 시작해야 하므로 정리합니다.
@@ -40,6 +42,7 @@ function clean(r: Reply): Reply {
     flagged: !!r.flagged,
     emotion: ["normal", "happy", "flustered"].includes(r.emotion) ? r.emotion : "normal",
     suggestions: (r.suggestions || []).slice(0, 3).map((x) => x.slice(0, 20)),
+    risk: ["none", "check", "crisis", "abuse"].includes(r.risk) ? r.risk : "none",
   };
 }
 
@@ -65,8 +68,9 @@ async function gemini(system: string, msgs: ReturnType<typeof normalize>): Promi
             flagged: { type: "BOOLEAN" },
             emotion: { type: "STRING", enum: ["normal", "happy", "flustered"] },
             suggestions: { type: "ARRAY", items: { type: "STRING" } },
+            risk: { type: "STRING", enum: ["none", "check", "crisis", "abuse"] },
           },
-          required: ["bubbles", "liked", "recalled", "memory", "flagged", "emotion", "suggestions"],
+          required: ["bubbles", "liked", "recalled", "memory", "flagged", "emotion", "suggestions", "risk"],
         },
       },
     }),
@@ -88,7 +92,7 @@ async function claude(system: string, msgs: ReturnType<typeof normalize>): Promi
     output_config: { effort: "low", format: zodOutputFormat(ReplySchema) },
   });
   if (response.stop_reason === "refusal" || !response.parsed_output) {
-    return { bubbles: ["…그 얘기는 넘어가자."], liked: false, recalled: false, memory: [], flagged: true, emotion: "flustered", suggestions: [] };
+    return { bubbles: ["…그 얘기는 넘어가자."], liked: false, recalled: false, memory: [], flagged: true, emotion: "flustered", suggestions: [], risk: "none" };
   }
   return clean(response.parsed_output);
 }

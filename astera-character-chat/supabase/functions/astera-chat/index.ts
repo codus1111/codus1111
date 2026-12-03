@@ -79,7 +79,7 @@ Deno.serve(async (req) => {
     const sceneNote = (sc ? `
 
 [지금 장면] ${String(sc.time ?? "").slice(0, 20)} · ${String(sc.place ?? "").slice(0, 30)}. ${String(sc.text ?? "").slice(0, 200)}
-- ${sc.mode === "meet" ? "계약자와 같은 공간에서 마주 보고 있다. 말풍선 안에 괄호로 짧은 행동을 넣어도 된다." : "떨어져 있고 메신저로 주고받는 중이다. 같은 공간에 있는 것처럼 행동하지 않는다."}` : "")
+- ${sc.mode === "meet" ? "계약자와 같은 공간에서 마주 보고 있다. 말풍선 안에 괄호로 짧은 행동을 넣어도 된다." : "떨어져 있고 메신저로 주고받는 중이다. 같은 공간에 있는 것처럼 행동하지 않고, 지금 만나러 가지도 않는다 ([만남] 규칙)."}` : "")
       + "\n- 유저 메시지의 괄호 ( ) 안은 유저의 행동이다. 말과 함께 행동에도 자연스럽게 반응한다.";
     const system = buildSystemPrompt(id, stage, memory, mainProgress, user, episodes, AC.promptNote(ctx, id) + sceneNote);
     const said = history.filter((t) => t.role === "char").map((t) => t.text);

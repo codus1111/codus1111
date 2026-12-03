@@ -4,3 +4,7 @@ project_id = "astera-character-chat"
 [functions.astera-chat]
 # 앱에서 별도 키 없이 부를 수 있게 함. 남용은 함수 안의 속도 제한(분당 20회)과 허용 주소로 막음
 verify_jwt = false
+
+[functions.astera-events]
+# 익명 플레이 기록 수집. 브라우저 sendBeacon으로 부르므로 키 없이 받음. 남용은 속도 제한·허용 주소·이벤트 이름 검사로 막음
+verify_jwt = false

@@ -455,6 +455,7 @@
   .snd-tg{flex:none;background:none;border:0;padding:0;cursor:pointer;font-family:inherit}
   .snd-tg b{display:block;font-family:"Galmuri9";font-size:12px;padding:3px 7px;border:2px solid var(--line);background:#9aa3ab;color:#fff;min-width:44px;text-align:center}
   .snd-tg.on b{background:var(--green)}
+  .rank .mybest b{color:var(--red)}
   .rank .mybest{font-size:11px;color:var(--sub);margin-top:4px;text-align:right}
   /* ===== 오프닝 상단: 계정 + 코인 (⚙ 옆) ===== */
   .ttop{position:absolute;top:8px;right:56px;display:flex;align-items:center;gap:6px;z-index:2}
@@ -768,7 +769,8 @@ const MD = () => MODES[(S && S.mode) || curMode];
 const coinOf  = score => Math.floor(Math.max(0,score)/100 * MD().coin);   // 100점 = 1코인 (하드는 ×1.2)
 // 모드별 내 최고 점수 (이 기기 + 로그인하면 계정에도 저장)
 const bests = () => W$.get('hbr_best', {});
-const bestOf = m => +(bests()[m]||0);
+// 일반 모드는 업데이트 전 기록(이 기기 랭킹·전체 랭킹의 내 점수)도 최고 점수로 인정
+const bestOf = m => Math.max(+(bests()[m]||0), m==='normal' && typeof myBest==='function' ? myBest() : 0);
 function setBest(m, v){ const b=bests(); if (v>(+b[m]||0)){ b[m]=v; W$.set('hbr_best', b); return true; } return false; }
 // 아이템 모드 아이템
 const ITEMS = [
@@ -879,7 +881,7 @@ function rankAdd(name, score){
   const top=bestPerName([...rankGet(), e]).slice(0,RANK_N); rankSave(top);
   return top.some(x=>x.id===e.id) ? e.id : null;
 }
-function myBest(){ const n=defaultName(); const e=rankGet().find(x=>x.name===n); return e?e.score:0; }
+function myBest(){ const n=defaultName(); const e=rankGet('normal').find(x=>x.name===n); return e?e.score:0; }   // 이 기기의 일반 모드 기록
 const esc = s => String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function rankHTML(meId, list, label){
   const r = list || rankGet();
@@ -916,7 +918,11 @@ async function onlineTop(mode){
   for (const [k,e] of [...m]){ if (!k.startsWith('n:')) continue;
     const owners=[...m.values()].filter(x=>x.pid && x.name===e.name);
     if (owners.length===1){ if (e.score>owners[0].score) owners[0].score=e.score; m.delete(k); } }
-  const top=[...m.values()].sort((a,b)=>b.score-a.score).slice(0,RANK_N);
+  const all=[...m.values()].sort((a,b)=>b.score-a.score), top=all.slice(0,RANK_N);
+  // 내 순위 (전체 중 몇 등인지)
+  const mp=myPid(), mi=all.findIndex(e=>e.pid && e.pid===mp);
+  top.total=all.length; top.myRank = mi>=0 ? mi+1 : 0; top.myScore = mi>=0 ? all[mi].score : 0;
+  if (top.myScore) setBest(mode, top.myScore);   // 다른 기기·업데이트 전 기록도 내 최고 점수로
   // 같은 이름이 둘 이상이면 번호 끝 4자리를 태그로
   const cnt={}; top.forEach(e=>cnt[e.name]=(cnt[e.name]||0)+1);
   top.forEach(e=>{ if (cnt[e.name]>1) e.tag = e.pid ? e.pid.slice(-4) : '예전'; });
@@ -935,7 +941,11 @@ async function renderRank(el, meId, meName, mode){
   const M_ = MODES[mode], mine = `<div class="mybest">내 최고 ${bestOf(mode).toLocaleString()}점</div>`;
   el.innerHTML = `<h3>🌐 ${M_.icon} ${M_.n} 모드 전체 랭킹 TOP ${RANK_N}</h3><div class="empty">불러오는 중…</div>`;
   try{ const l=await onlineTop(mode); if (el.dataset.want && el.dataset.want!==mode) return;   // 탭을 빨리 바꾼 경우 늦게 온 결과는 버림
-    const mp=myPid(); const me = (l.find(x=>x.pid && x.pid===mp)||{}).id ?? meId; el.innerHTML = rankHTML(me, l, `🌐 ${M_.icon} ${M_.n} 모드 전체 랭킹`) + mine; }
+    const mp=myPid(); const me = (l.find(x=>x.pid && x.pid===mp)||{}).id ?? meId;
+    const myLine = l.myRank ? `<div class="mybest">🏅 내 순위 <b>${l.myRank}위</b> / ${l.total}명 · 내 최고 ${Math.max(bestOf(mode), l.myScore).toLocaleString()}점</div>`
+                            : `<div class="mybest">아직 전체 랭킹에 내 기록이 없어요 · 내 최고 ${bestOf(mode).toLocaleString()}점</div>`;
+    el.innerHTML = rankHTML(me, l, `🌐 ${M_.icon} ${M_.n} 모드 전체 랭킹`) + myLine;
+    if (!$('titleOv').classList.contains('hide')) renderModes(); }
   catch(e){ if (el.dataset.want && el.dataset.want!==mode) return;
     el.innerHTML = rankHTML(null, rankGet(mode), `${M_.icon} ${M_.n} 모드 · 이 기기 랭킹`) + mine + '<div class="empty">전체 랭킹 서버에 연결하지 못했어요</div>'; }
 }
@@ -1936,6 +1946,8 @@ renderAcct(); CLOUD.init();
 $('tutNext').onclick=()=>{ if (!TUT) return; const st=TUT_STEPS[TUT.step]; if (st.last) endTutorial(false); else tutGo(TUT.step+1); };
 $('tutSkip').onclick=()=>{ if (TUT) endTutorial(true); };
 if (ONLINE) $('rankNote').textContent='전체 랭킹 · 누구나 같은 순위를 봐요';
+// 시작 화면의 '일반 최고 점수'에 업데이트 전·다른 기기에서 세운 전체 랭킹 기록도 반영
+if (ONLINE) onlineTop('normal').then(()=>{ if (!$('titleOv').classList.contains('hide')) renderModes(); }).catch(()=>{});
 
 function syncMute(){
   const m=SND.musicOn(), f=SND.sfxOn();

@@ -270,6 +270,8 @@
   /* ===== v7: 오프닝 소개 / PC 주문서 레일 ===== */
   .tdesc{font-size:clamp(12px,1.9vh,17px);color:#fff4dc;text-align:center;animation:fadein 1s .7s backwards}
   .tdesc b{color:#ffd34d}
+  .tdesc .mbr{display:none}
+  @media (max-width:560px){ .tdesc .tsep{display:none} .tdesc .mbr{display:inline} }   /* 모바일: 부제를 두 줄로 깔끔하게 나눔 */
   .tchips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:640px;animation:fadein 1s .9s backwards}
   .tchips span{font-size:clamp(10px,1.5vh,13px);color:#2b1d14;background:#ffd34d;border:2px solid #2b1d14;padding:3px 7px;box-shadow:2px 2px 0 #e4002b}
   @media (max-height:700px){ .tchips{display:none} }
@@ -640,7 +642,7 @@
     <span style="--i:0">햄</span><span style="--i:1">부</span><span style="--i:2">기</span><span class="sp"></span><span style="--i:3">러</span><span style="--i:4">시</span>
   </div>
   <div class="tsub">PEAK TIME FAST-FOOD RUSH</div>
-  <div class="tdesc">🍔 내가 운영하는 <b>햄버거 가게 시뮬레이션</b> · 점심 피크 60초를 버텨라!</div>
+  <div class="tdesc">🍔 내가 운영하는 <b>햄버거 가게 시뮬레이션</b><span class="tsep"> · </span><br class="mbr">점심 피크 60초를 버텨라!</div>
   <div class="tchips">
     <span>🏪 매장 + 🛵 배달 동시 운영</span><span>⚠ 품절은 취소 · 잠시 뒤 자동 재입고</span><span>🔥 5연속 완료 시 러시 ×2</span>
   </div>
@@ -1347,7 +1349,7 @@ function crisp(t, col){
   return o;
 }
 // 아주 작은 자리(포스터 NEW)용 3x5 도트 글자
-const PX5={O:['111','101','101','101','111'],P:['111','101','111','100','100'],N:['101','111','111','111','101'],E:['111','100','110','100','111'],W:['10001','10001','10101','10101','01010']};
+const PX5={O:['111','101','101','101','111'],P:['111','101','111','100','100'],N:['1001','1101','1011','1001','1001'],E:['111','100','110','100','111'],W:['10001','10001','10101','10101','01010']};
 function pxText(t,x,y,col,c=ctx){ c.fillStyle=col; for(const ch of t){ const g=PX5[ch]; g.forEach((r,j)=>[...r].forEach((b,i)=>{ if(b==='1') c.fillRect(x+i,y+j,1,1); })); x+=g[0].length+1; } }
 function drawFx(){
   S.fx = S.fx.filter(f=>S.t-f.t<1);

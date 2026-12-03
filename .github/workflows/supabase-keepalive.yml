@@ -1,0 +1,23 @@
+# 햄부기 러시 랭킹 서버(Supabase 무료) 깨우기
+# 무료 프로젝트는 일주일 동안 요청이 없으면 자동으로 멈춘다 → 이틀마다 랭킹 1줄을 읽어서 깨어 있게 함
+# 키는 게임 페이지(hamburgi-rush/index.html)에 이미 공개된 읽기용 publishable key (읽기만 함, 쓰기 없음)
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 3 */2 * *"   # 이틀마다 03:17 UTC (한국 12:17)
+  workflow_dispatch:          # Actions 탭에서 직접 실행도 가능
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: 랭킹 서버에 조회 1번
+        run: |
+          code=$(curl -s -o /tmp/out.json -w "%{http_code}" \
+            -H "apikey: sb_publishable_ZkZAGVCUP-a_U21KnmEBGQ_P05VqppU" \
+            "https://yedsgvkmdecsrwrynuks.supabase.co/rest/v1/scores?select=id&limit=1")
+          echo "HTTP $code"; cat /tmp/out.json; echo
+          # 실패하면 Actions에 빨간 표시 + GitHub 알림 메일 → 서버가 멈춘 걸 바로 알 수 있음
+          test "$code" = "200"

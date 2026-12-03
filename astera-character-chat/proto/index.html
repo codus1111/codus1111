@@ -125,7 +125,10 @@
   .prof { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:14px; margin:4px 0; }
   .prof span { color:var(--muted); font-size:13px; }
   .prof b { font-weight:600; }
-  .like.off { background:var(--sys); color:var(--muted); }
+  .lk { display:inline-block; width:.95em; height:.95em; vertical-align:-.12em; margin-right:3px; opacity:.85; }
+  .like.off { background:transparent; border:1px dashed rgba(157,140,255,.35); color:var(--muted); letter-spacing:.08em; }
+  .like.off .lk { color:var(--accent); }
+  .mem.lock .lk { width:22px; height:22px; margin:0; color:var(--accent2); opacity:.7; }
   .modal p.story { cursor:pointer; }
   .needhint { margin:10px 14px 0; font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
   .ep .st { margin-left:auto; font-size:11px; white-space:nowrap; }
@@ -505,6 +508,7 @@ function stageUp(id, stage) {
   modal(`<img class="bigimg" src="${bigSrc}" alt="" onerror="this.remove()"><div class="kicker">${ch.name} · ${stage+1}단계 ${STAGES[stage].name}</div><h2>${st.title}</h2>${extra}<p>${st.text}</p><button class="btn" onclick="closeModal();checkMain()">계속</button>`);
 }
 // 공식 프로필 (캐릭터_시트.md "공식 프로필"과 같음). 성좌 이야기만 4단계에서 열린다
+const LOCK = '<svg class="lk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
 const OFFICIAL = {"serafin": {"b": "12월 21일", "z": "염소자리", "age": "약 700살 (외견 18세)", "h": "154cm · 고양이 40cm", "blood": "AB형", "star": "새벽검자리", "mean": "가장 긴 밤이 끝날 때 뜨는 검 모양 별. 밤을 끝내는 자를 고른다", "mark": "왼쪽 손목 (고양이일 땐 앞발 안쪽 은빛 털)", "deep": "잿빛 밤 이후 칼끝 별 하나가 흐려졌다. 계약이 깨진 탓이라 생각한다"}, "kaien": {"b": "8월 12일", "z": "사자자리", "age": "28세", "h": "187cm", "blood": "O형", "star": "맹세의 방패자리", "mean": "누군가를 지키겠다고 맹세한 사람을 고르는 방패 별", "mark": "왼쪽 어깨", "deep": "방패 한가운데 별이 7년째 흐리다. 지키지 못한 맹세 때문이라고 믿는다"}, "noel": {"b": "5월 13일", "z": "황소자리", "age": "20세", "h": "168cm", "blood": "B형", "star": "등불자리", "mean": "길 잃은 사람에게 길을 비추는 작은 등불 별", "mark": "오른손 손바닥", "deep": "길을 비추라고 자기를 고른 별인데, 세계에 구멍을 냈다며 이 성좌를 부끄러워한다"}, "iris": {"b": "10월 10일", "z": "천칭자리", "age": "25세", "h": "183cm", "blood": "A형", "star": "저울자리", "mean": "옳고 그름을 공정하게 다는 저울 별. 감찰관 중에 유난히 많다", "mark": "목 뒤 (늘 옷깃으로 가림)", "deep": "요즘 저울 한쪽엔 규칙, 다른 쪽엔 노엘이 올라가 있어 어느 쪽으로도 기울지 않는다"}};
 function showStories(id) {
   const ch = CHARACTERS[id], c = S.chars[id];
@@ -512,20 +516,20 @@ function showStories(id) {
   const rel = Object.entries(RELATIONS[id] || {}).map(([o, lines]) => {
     const open = lines.filter(([k]) => relOk(k)); if (!open.length) return '';
     const more = lines.length - open.length;
-    return `<div class="rel"><div class="avatar">${portrait(o, 'normal', S.chars[o].stage)}</div><div><b>${CHARACTERS[o].name}</b> · ${PAIRS[CHARACTERS[o].pair].name}${open.map(([, t]) => `<br>· ${t}`).join('')}${more ? `<br><span style="color:var(--muted);font-size:12px">🔒 더 알아가면 ${more}줄이 더 열려요</span>` : ''}</div></div>`;
+    return `<div class="rel"><div class="avatar">${portrait(o, 'normal', S.chars[o].stage)}</div><div><b>${CHARACTERS[o].name}</b> · ${PAIRS[CHARACTERS[o].pair].name}${open.map(([, t]) => `<br>· ${t}`).join('')}${more ? `<br><span style="color:var(--muted);font-size:12px">${LOCK}더 알아가면 ${more}줄이 더 열려요</span>` : ''}</div></div>`;
   }).join('') || '<p style="font-size:13px;color:var(--muted)">아직 다른 사람과의 관계를 잘 몰라요. 대화하고 이야기를 보면 알게 돼요.</p>';
   modal(`<img class="bigimg" src="${portraitFullFile(id, 'normal', c.stage)}" alt="" onerror="this.remove()"><div class="kicker">${PAIRS[ch.pair].name}</div><h2>${ch.name}</h2><p style="color:var(--muted);font-size:14px">${ch.tagline}</p>`
     + (() => { const o = OFFICIAL[id]; if (!o) return '';
         return `<div class="kicker" style="margin-top:16px">공식 프로필</div><div class="prof"><span>생일</span><b>${o.b} · ${o.z}</b><span>나이</span><b>${o.age}</b><span>키</span><b>${o.h}</b><span>혈액형</span><b>${o.blood}</b></div>`
           + `<div class="kicker" style="margin-top:16px">✦ 아스테라 성좌 · ${o.star}</div><p style="font-size:14px;margin:4px 0">${o.mean}.</p><p style="font-size:13px;color:var(--muted);margin:0">표식: ${o.mark} · 서울에선 거의 안 보이고, 균열의 날이 다가오면 선명해져요</p>`
-          + (c.stage >= 3 ? `<p style="font-size:13px;margin:6px 0 0">· ${o.deep}.</p>` : '<p style="font-size:12px;color:var(--muted);margin:6px 0 0">🔒 4단계에서 성좌 이야기가 한 줄 더 열려요</p>'); })()
+          + (c.stage >= 3 ? `<p style="font-size:13px;margin:6px 0 0">· ${o.deep}.</p>` : `<p style="font-size:12px;color:var(--muted);margin:6px 0 0">${LOCK}4단계에서 성좌 이야기가 한 줄 더 열려요</p>`); })()
     + (() => { const then = id === 'serafin' ? (c.stage >= 4 ? 'img/full/serafin_sword.jpg' : '') : `img/full/${id}_origin.jpg`;
         // 세라핀의 본모습은 5단계 연출이라 그 전에는 가린다
-        return then ? `<div class="kicker" style="margin-top:16px">아스테라 시절</div><img class="bigimg then" src="${then}" alt="${ch.name}의 아스테라 시절 모습" onerror="this.previousElementSibling.remove();this.remove()">` : `<div class="kicker" style="margin-top:16px">아스테라 시절</div><p style="font-size:13px;color:var(--muted)">🔒 더 가까워지면 본모습을 보여 줄지도 몰라요.</p>`; })()
+        return then ? `<div class="kicker" style="margin-top:16px">아스테라 시절</div><img class="bigimg then" src="${then}" alt="${ch.name}의 아스테라 시절 모습" onerror="this.previousElementSibling.remove();this.remove()">` : `<div class="kicker" style="margin-top:16px">아스테라 시절</div><p style="font-size:13px;color:var(--muted)">${LOCK}더 가까워지면 본모습을 보여 줄지도 몰라요.</p>`; })()
     + (() => { const m = MY_REL[id]; if (!m) return ''; const nm = (S.profile && S.profile.name) || ''; const call = m.call[c.stage].includes('@') ? (nm ? m.call[c.stage].replace('@', nm) : m.call[c.stage].replace('@ 씨', '계약자님').replace('@', '너')) : m.call[c.stage];
-        return `<div class="kicker" style="margin-top:16px">나와의 관계</div><div class="rel"><div class="avatar">${portrait(id, 'happy', c.stage)}</div><div><b>${stageLabel(c)}</b> · 나를 부르는 말 "${esc(call)}"${m.lines.slice(0, c.stage + 1).map(t => `<br>· ${t}`).join('')}${c.stage < 4 ? `<br><span style="color:var(--muted);font-size:12px">🔒 다음 단계에서 한 줄 더 열려요</span>` : ''}</div></div>`; })()
+        return `<div class="kicker" style="margin-top:16px">나와의 관계</div><div class="rel"><div class="avatar">${portrait(id, 'happy', c.stage)}</div><div><b>${stageLabel(c)}</b> · 나를 부르는 말 "${esc(call)}"${m.lines.slice(0, c.stage + 1).map(t => `<br>· ${t}`).join('')}${c.stage < 4 ? `<br><span style="color:var(--muted);font-size:12px">${LOCK}다음 단계에서 한 줄 더 열려요</span>` : ''}</div></div>`; })()
     + (() => { const ts = TOPICS[id] || [], f = c.found || {}, n = ts.filter((_, i) => f[i]).length;
-        return `<div class="kicker" style="margin-top:16px">좋아하는 것 · ${n}/${ts.length}</div><div class="likes">${ts.map((t, i) => f[i] ? `<span class="like">♥ ${t[0]}</span>` : '<span class="like off">🔒 ???</span>').join('')}</div>`
+        return `<div class="kicker" style="margin-top:16px">좋아하는 것 · ${n}/${ts.length}</div><div class="likes">${ts.map((t, i) => f[i] ? `<span class="like">♥ ${t[0]}</span>` : `<span class="like off">${LOCK}???</span>`).join('')}</div>`
           + (n < ts.length ? '<p style="font-size:12px;color:var(--muted);margin:6px 0 0">대화하다 좋아하는 이야기가 나오면 열려요. 다음 날 그 이야기로 먼저 말을 걸어 오기도 해요.</p>' : ''); })()
     + `<div class="kicker" style="margin-top:16px">관계</div>${rel}`
     + `<div class="kicker" style="margin-top:16px">이야기</div>` + ch.stories.map((s,i) => i <= c.stage
@@ -559,7 +563,7 @@ function storyHtml() {
   const seen = S.seenEp || {};
   return `<div class="needhint"><span class="need"><span class="pips"><i class="on"></i><i></i></span></span>채운 칸이 지금 호감도 단계예요. 칸을 다 채우면 채팅에 ✦ 질문이 떠요.</div>` + STORY.map(a => {
     let h = `<div class="actsec"><h3>${a.title}<span>${a.sub}</span></h3><p>${a.desc}</p></div>`;
-    if (a.teaser) return h + `<div class="teaser"><span class="pill">🔒 ${a.teaser}</span><br>이야기는 시즌 업데이트로 이어집니다.</div>`;
+    if (a.teaser) return h + `<div class="teaser"><span class="pill">${LOCK}${a.teaser}</span><br>이야기는 시즌 업데이트로 이어집니다.</div>`;
     return h + a.episodes.map((e, i) => {
       const ok = epUnlocked(e), needs = epNeeds(e);
       // 단계 조건은 칸 채우기로: 필요한 단계만큼 칸, 지금 단계만큼 채움
@@ -568,7 +572,7 @@ function storyHtml() {
       const cond = e.prologue ? '세계관 소개' : !needs.length ? '처음부터 열림'
         : (stageNeeds.length ? `<div class="needs">${stageNeeds.map(pips).join('')}</div>` : '')
           + textNeeds.map(n => `<b class="${n.ok ? 'ok' : ''}">${(n.ok ? '✓ ' : '✦ ') + n.text}</b>`).join(' · ');
-      const st = !ok ? '🔒' : seen[e.id] ? '<span style="color:var(--muted)">다시 보기</span>' : '<span class="pill">NEW</span>';
+      const st = !ok ? LOCK : seen[e.id] ? '<span style="color:var(--muted)">다시 보기</span>' : '<span class="pill">NEW</span>';
       const tag = e.pair ? PAIRS[e.pair].name : e.solo ? CHARACTERS[e.solo].name + ' 개인' : e.cross ? '교차' : e.finale ? '단체' : '';
       return `<div class="ep ${ok ? '' : 'locked'}" ${ok ? `onclick="openEpisode('${e.id}')"` : ''}><div class="thumb" style="background-image:url('${e.bg || 'img/group.jpg?v=2'}')"></div>
         <div style="min-width:0"><div class="t">${e.title}</div><div class="c">${tag && cond.startsWith('<div') ? tag : tag ? tag + ' · ' : ''}${cond}</div></div><div class="st">${st}</div></div>`;
@@ -609,7 +613,7 @@ function memMeta(e) {
 }
 const TINT = { ash: 'linear-gradient(150deg,#3a4256,#1a1c26 70%)', rift: 'linear-gradient(150deg,#463a5e,#1a1825 70%)', cross: 'linear-gradient(150deg,#2f4a4a,#1a1c22 70%)', all: 'linear-gradient(150deg,#4a3f5e,#23303f 55%,#16171f)' };
 function memTile(x) {
-  if (!x.ok) return `<div class="im mem lock" style="background:${TINT[x.tint] || TINT.all}"><span>🔒</span></div>`;
+  if (!x.ok) return `<div class="im mem lock" style="background:${TINT[x.tint] || TINT.all}"><span>${LOCK}</span></div>`;
   const cg = (typeof CG !== 'undefined' && CG.includes(x.id)) ? `<img class="cg" src="img/cg/${x.id}.jpg?v=3" alt="" onerror="this.remove()">` : '';
   const avs = x.who.slice(0, 4).map(w => `<i>${portrait(w, 'normal', S.chars[w].stage)}</i>`).join('');
   return `<div class="im mem" style="background:${TINT[x.tint] || TINT.all}"><div class="q">“${esc(x.quote).slice(0, 34)}${x.quote.length > 34 ? '…' : ''}”</div><div class="avs">${avs}</div>${cg}</div>`;

@@ -502,16 +502,12 @@
   .title.m-hard .tlogo span{animation-duration:.7s,.8s}
   .title.m-hard .tbig{animation-duration:.7s} .title.m-hard .tblink{animation-duration:.5s} .title.m-hard .mode.on{animation:pulse .7s ease-in-out infinite}   /* 하드: 버튼·안내도 빠르게 */
   .title.m-hard .tsub{color:#ff5a3c}
-  .title.m-hard #tcv{filter:saturate(1.5) hue-rotate(-18deg) contrast(1.1) brightness(.85);box-shadow:0 0 0 3px #ff5a1f,0 0 28px #ff3c00;animation:fadein .8s .3s backwards,frameFire 1.1s ease-in-out infinite}   /* fadein도 같이 둬서 모드 바꿀 때 그림이 다시 깜빡 나타나지 않게 */
-  /* 그림 테두리 불빛: 불규칙하게 일렁여서 바쁜 느낌 (깜빡 꺼지지 않고 세기만 출렁) */
+  .title.m-hard #tcv{filter:saturate(1.5) hue-rotate(-18deg) contrast(1.1) brightness(.85);box-shadow:0 0 0 3px #ff5a1f,0 0 28px #ff3c00;animation:fadein .8s .3s backwards,frameFire 2.8s ease-in-out infinite}   /* fadein도 같이 둬서 모드 바꿀 때 그림이 다시 깜빡 나타나지 않게 */
+  /* 그림 테두리 불빛: 2.8초에 걸쳐 천천히 일렁임 (눈 안 아프게 변화 폭 작게) */
   @keyframes frameFire{
-    0%  {box-shadow:0 0 0 3px #ff5a1f,0 0 22px 2px #ff3c00}
-    18% {box-shadow:0 0 0 4px #ff7a2a,0 0 34px 6px #ff4a00}
-    33% {box-shadow:0 0 0 3px #ff4a1a,0 0 18px 1px #e43000}
-    52% {box-shadow:0 0 0 4px #ff8a3c,0 0 40px 8px #ff5a00}
-    68% {box-shadow:0 0 0 3px #ff5a1f,0 0 24px 3px #ff3c00}
-    84% {box-shadow:0 0 0 4px #ff6a26,0 0 32px 5px #ff4400}
-    100%{box-shadow:0 0 0 3px #ff5a1f,0 0 22px 2px #ff3c00}}
+    0%,100%{box-shadow:0 0 0 3px #ff5a1f,0 0 24px 2px #ff3c00}
+    40%    {box-shadow:0 0 0 3px #ff6a26,0 0 32px 5px #ff4a00}
+    70%    {box-shadow:0 0 0 3px #ff5a1f,0 0 27px 3px #ff4000}}
   .title.m-item{background:radial-gradient(#ffd34d 1.5px,transparent 2px) 0 0/90px 90px,radial-gradient(#fff 1px,transparent 1.5px) 30px 40px/60px 60px,radial-gradient(circle at 50% 30%,#4a2a7a,#0e0820 70%);
     animation:twinkle 2.4s linear infinite}
   @keyframes twinkle{to{background-position:0 90px,30px 100px,0 0}}

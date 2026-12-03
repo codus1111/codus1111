@@ -1333,15 +1333,28 @@ function draw(){
 // ---- 말풍선 결과 표시 (OK♥ / NO / ...) ----
 function addFx(x, kind){ S.fx.push({x, kind, t:S.t}); }
 const HEART=[[1,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1],[1,2],[2,2],[3,2],[2,3]];
+// '맛있게 드세요!' 글자: 작은 캔버스에서 번지지 않게 10px(갈무리9 원래 크기)로 한 번 그려 반투명 픽셀을 없앤 뒤 재사용
+let _okT=null;
+function okText(){
+  if (_okT) return _okT;
+  const t='맛있게 드세요!', o=document.createElement('canvas'), g=o.getContext('2d'); g.font='10px Galmuri9';
+  o.width=Math.ceil(g.measureText(t).width)+4; o.height=13; g.font='10px Galmuri9'; g.fillText(t,2,10);
+  const im=g.getImageData(0,0,o.width,o.height), d=im.data;
+  for (let i=0;i<d.length;i+=4){ const on=d[i+3]>127; d[i]=0x1d; d[i+1]=0x7a; d[i+2]=0x45; d[i+3]=on?255:0; }
+  g.putImageData(im,0,0);
+  if (document.fonts && document.fonts.check && document.fonts.check('10px Galmuri9')) _okT=o;   // 폰트 로딩 전이면 다음에 다시 그림
+  return o;
+}
 function drawFx(){
   S.fx = S.fx.filter(f=>S.t-f.t<1);
   S.fx.forEach(f=>{
-    const a=S.t-f.t, y=Math.round(57-a*10), w=f.kind==='ok'?50:18, x=Math.round(Math.min(SW-2-w,Math.max(1,f.x-w/2)));
-    const col = f.kind==='ok'?'#2e9e5b':f.kind==='fail'?'#e4002b':'#f2a71b';
-    ctx.fillStyle=col; ctx.fillRect(x-1,y-1,w+2,13); ctx.fillStyle='#fff8e8'; ctx.fillRect(x,y,w,11);
-    ctx.fillStyle=col; ctx.fillRect(Math.round(f.x)-1,y+12,3,2);
+    const ok=f.kind==='ok', okImg=ok&&okText(), h=ok?13:11;
+    const a=S.t-f.t, y=Math.round((ok?55:57)-a*10), w=ok?okImg.width:18, x=Math.round(Math.min(SW-2-w,Math.max(1,f.x-w/2)));
+    const col = ok?'#1d7a45':f.kind==='fail'?'#e4002b':'#f2a71b';
+    ctx.fillStyle=col; ctx.fillRect(x-1,y-1,w+2,h+2); ctx.fillStyle='#fff8e8'; ctx.fillRect(x,y,w,h);
+    ctx.fillStyle=col; ctx.fillRect(Math.round(f.x)-1,y+h+1,3,2);
     ctx.font='8px Galmuri9'; ctx.fillStyle=col;
-    if (f.kind==='ok'){ ctx.font='7px Galmuri9'; ctx.fillText('맛있게 드세요!',x+2,y+8); }
+    if (ok) ctx.drawImage(okImg,x,y);
     else ctx.fillText(f.kind==='fail'?'NO':'...', x+4, y+9);
   });
 }

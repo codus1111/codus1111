@@ -69,6 +69,18 @@
   .me { background:var(--mine); color:#fff; align-self:flex-end; border-top-right-radius:6px; }
   .msg.narr { align-self:flex-start; color:#bdb9d0; font-style:italic; font-size:14px; padding:2px 6px; background:none; border:0; backdrop-filter:none; -webkit-backdrop-filter:none; text-shadow:0 1px 6px rgba(0,0,0,.9); }
   .act { color:#bdb9d0; font-style:italic; }
+  .msg.me .act { color:#e6e1ff; }
+  /* 장면 카드 (C-11) */
+  .scene { align-self:stretch; margin:10px 2px 4px; padding:10px 12px; border-radius:12px; background:rgba(20,18,36,.72); border:1px solid rgba(201,184,255,.22); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+  .scene .sh { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:var(--accent2); }
+  .scene .sh span { font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid rgba(201,184,255,.35); color:var(--muted); white-space:nowrap; }
+  .scene.meet .sh span { color:#f1d9a6; border-color:rgba(241,217,166,.5); }
+  .scene p { margin:6px 0 0; font-size:13.5px; line-height:1.6; color:#d9d4ea; font-style:italic; }
+  .quick button.sugg { border-style:dashed; color:#f1d9a6; border-color:rgba(241,217,166,.5); background:none; }
+  .actchip { flex:none; height:30px; border:1px solid rgba(241,217,166,.5); color:#f1d9a6; background:rgba(201,164,106,.15); border-radius:999px; padding:0 12px; font-size:13px; cursor:pointer; }
+  #bmenu { display:flex; gap:6px; margin:4px 0 2px; }
+  #bmenu button { border:1px solid var(--line); background:var(--card2); color:var(--text); border-radius:999px; padding:5px 10px; font-size:12px; cursor:pointer; }
+  .msg[data-rate="up"]::after { content:' 👍'; font-size:11px; } .msg[data-rate="down"]::after { content:' 👎'; font-size:11px; }
   .sys.care { border-radius:14px; background:#fff6dc; color:#6b4a00; font-size:13px; line-height:1.5; padding:10px 14px; border:1px solid #f0d58a; }
   .sys { align-self:center; background:var(--sys); color:var(--accent2); font-size:12px; border-radius:999px; padding:5px 12px; text-align:center; max-width:90%; backdrop-filter:blur(6px); }
   .typing { color:var(--muted); font-style:italic; }
@@ -238,9 +250,9 @@
 </div>
 
 <script src="context.js?v=8"></script>
-<script src="characters.js?v=12"></script>
+<script src="characters.js?v=18"></script>
 <script src="portraits.js?v=5"></script>
-<script src="story.js?v=15"></script>
+<script src="story.js?v=17"></script>
 <script src="dialogue.js?v=8"></script>
 <script src="config.js"></script>
 <script>
@@ -256,7 +268,7 @@ function fresh() {
   return { onboarded:false, dayOffset:0, manaDay:-1, mana:CFG.dailyMana||20, chars, group:null, part1Done:false, log:[] };
 }
 let S = load();
-function load() { try { return JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch { return fresh(); } }
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)) || fresh(); for (const id in s.chars || {}) { const c = s.chars[id]; if (STAGES[c.stage] && c.aff < STAGES[c.stage].min) c.aff = STAGES[c.stage].min; } return s; } catch { return fresh(); } }  // 단계 점수를 바꿔도 이미 오른 단계는 내려가지 않게
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 function today() { return Math.floor((Date.now() + 9*3600000) / DAY_MS) + S.dayOffset; }
 function refreshMana() { if (S.manaDay !== today()) { S.manaDay = today(); S.mana = CFG.dailyMana || 20; } }
@@ -317,7 +329,7 @@ function renderList() {
   let html = `<div class="tabs">${tab('chat', '채팅')}${tab('story', '스토리', newEps)}${tab('album', '앨범')}</div>`;
   if (S.tab === 'story') { main.innerHTML = html + storyHtml(); main.scrollTop = 0; return; }
   if (S.tab === 'album') { main.innerHTML = html + albumHtml(); main.scrollTop = 0; return; }
-  if (S.group) html += `<div class="section">단체 채팅</div>${rowGroup()}`;
+  if (S.group || S.groupOpen) html += `<div class="section">단체 채팅</div>${rowGroup()}`;
   html += `<div class="pairrow">${Object.keys(PAIRS).map(pk => `<div class="pcard" onclick="showPair('${pk}')"><img src="img/pair_${pk}_v.jpg" alt="${PAIRS[pk].name}" onerror="this.remove()"><div class="cap"><b>${PAIRS[pk].name}</b><small>${PAIRS[pk].members.map(m => CHARACTERS[m].name).join(' · ')}</small></div></div>`).join('')}</div>`;
   for (const pk in PAIRS) {
     html += `<div class="section">${PAIRS[pk].name}</div>`;
@@ -327,6 +339,7 @@ function renderList() {
     <b>개발·시연 도구</b><br>
     <button onclick="devDay()">다음 날로 넘기기</button>
     <button onclick="devAff(50)">모든 캐릭터 호감도 +50</button>
+    <button onclick="devNextStage()">모든 캐릭터 다음 단계로</button>
     <button onclick="devExport()">플레이 로그 내보내기</button>
     <button onclick="devReset()">처음부터</button>
     <div style="margin-top:6px">${LLM_MODE ? 'LLM 모드' : '체험 모드'} · 계약의 마력 ${S.mana}/${CFG.dailyMana||20} · 시연 날짜 +${S.dayOffset}일</div></div>`;
@@ -346,7 +359,7 @@ function updateStage(c) {
 }
 function rowChar(id) {
   const ch = CHARACTERS[id], c = S.chars[id];
-  const last = (c.history.filter(m => m.role !== 'sys' && m.role !== 'narr').at(-1) || { text: ch.tagline }).text;
+  const last = (c.history.filter(m => m.role !== 'sys' && m.role !== 'narr' && m.role !== 'scene').at(-1) || { text: ch.tagline }).text;
   const lastEmo = (c.history.filter(m => m.role === 'char').at(-1) || {}).emo;
   const pct = stagePct(c);
   return `<div class="row" onclick="openChat('${id}')">
@@ -357,8 +370,8 @@ function rowChar(id) {
 }
 function rowGroup() {
   return `<div class="row" onclick="openGroup()"><div class="avatar" style="background:#5b4fc4"><img class="fill" src="img/group_avatar.png" alt="" onerror="this.replaceWith('톡')"></div>
-    <div class="info"><div class="name">셰어하우스 단톡 <span class="pill">메인 스토리</span></div>
-    <div class="last">${esc(GROUP_AFTER.at(-1)[1])}</div></div>${S.groupUnread ? '<span class="dot"></span>' : ''}</div>`;
+    <div class="info"><div class="name">셰어하우스 단톡 ${S.part1Done ? '<span class="pill">메인 스토리</span>' : ''}</div>
+    <div class="last">${esc((S.part1Done ? GROUP_AFTER : GROUP_OPEN).at(-1)[1])}</div></div>${S.groupUnread ? '<span class="dot"></span>' : ''}</div>`;
 }
 
 // 새로운 날: 캐릭터가 먼저 메시지를 보냄. 어제 나온 좋아하는 화제가 있으면 그걸 기억해서, 없으면 단계별 인사
@@ -368,7 +381,7 @@ function greetNewDay(id) {
   const t = c.lastTopic != null && (TOPICS[id] || [])[c.lastTopic];
   const emo = t || c.stage >= 2 ? 'happy' : 'normal';
   c.history.push({ role:'sys', text:'— 새로운 날 —' }, ...(t ? t[2] : ch.greet[c.stage]).map(x => ({ role:'char', text:x, emo })));
-  c.lastTopic = null; c.lastGreetDay = today(); c.unread = true;
+  c.lastTopic = null; c.lastGreetDay = today(); c.unread = true; c.scene = null; c.sceneTurns = 0; c.invite = null; // 새 날은 메시지로 시작
 }
 // 좋아하는 화제를 처음 꺼내면 정보 창에 열리고, 다음 날 아침 메시지의 소재로 기억
 function noteTopic(id, text) {
@@ -390,7 +403,7 @@ function openChat(id) {
   else greetNewDay(id);
   c.lastGreetDay = today(); c.unread = false; c.suggest = null;
   c.history = c.history.filter(m => !(m.role === 'sys' && m.text.startsWith('목록 화면의 "가이드"'))); // 예전 버전의 안내 문구 정리
-  c.history.forEach(m => addBubble(m.role, m.text, false, m.emo, id));
+  c.history.forEach(m => m.role === 'scene' ? addScene(m.scene, false) : addBubble(m.role, m.text, false, m.emo, id));
   renderFooter(id); scrollDown(); save();
   document.getElementById('tour')?.remove();
   if (!(S.tourDone || {}).chat) setTimeout(() => { if (S.current === id && ovl.classList.contains('hidden')) startTour('chat'); }, 2000); // 첫 인사를 읽은 뒤에
@@ -401,11 +414,28 @@ function renderFooter(id) {
   ftr.classList.remove('hidden');
   const hq = (availableHook(id) || {}).q;
   if (hq && !(window.HINT_SOUNDED || (window.HINT_SOUNDED = new Set())).has(hq)) { HINT_SOUNDED.add(hq); setTimeout(() => sfx('hint'), 250); }
-  ftr.innerHTML = `<div class="quick">${q.map(t => `<button ${t === hq ? 'class="hook"' : ''} onclick="send(${JSON.stringify(t).replace(/"/g,'&quot;')}, true)">${esc(t)}</button>`).join('')}</div>
-    <div class="inputrow"><input id="inp" placeholder="${S.mana > 0 ? '자유롭게 말 걸기' : '오늘 계약의 마력을 다 썼어요'}" maxlength="200" ${S.mana > 0 ? '' : 'disabled'}
+  // 빠른 답장 접기 (C-13): 3단계부터 ✦ 추천 버튼 뒤로. ✦ 질문은 항상 보이고, 마력이 없으면 접지 않음
+  const fold = c.stage >= 2 && S.mana > 0 && !c.lastRisk?.match(/crisis|check/);
+  if (fold) note(id, 'fold', '이제 추천 답장은 "✦ 추천" 안에 있어요. 편하게 직접 말 걸어 보세요.');
+  const inv = c.invite != null; // 장면 초대 중에는 답 두 개만
+  const shown = inv ? [INVITE_ANS.yes, INVITE_ANS.no] : fold && !OPEN_SUGGEST ? q.filter(t => t === hq) : q;
+  // 행동 칩 (C-12): 3단계부터, 함께 있는 장면에서만
+  const meet = c.stage >= 2 && c.scene && c.scene.mode === 'meet';
+  if (meet && S.mana > 0) note(id, 'act', '같이 있을 때는 "행동"으로 몸짓도 보낼 수 있어요. 괄호 안이 행동이 돼요.');
+  const qb = t => `<button ${t === hq ? 'class="hook"' : ''} onclick="send(${JSON.stringify(t).replace(/"/g,'&quot;')}, true)">${esc(t)}</button>`;
+  ftr.innerHTML = `<div class="quick">${shown.map(qb).join('')}${fold && !inv ? `<button class="sugg" onclick="OPEN_SUGGEST=!OPEN_SUGGEST;renderFooter('${id}')">${OPEN_SUGGEST ? '접기' : '✦ 추천'}</button>` : ''}</div>
+    <div class="inputrow">${meet && S.mana > 0 ? '<button class="actchip" onclick="insertAct()" title="행동 넣기">행동</button>' : ''}<input id="inp" placeholder="${S.mana > 0 ? (meet ? '말이나 (행동)을 적어 보세요' : '자유롭게 말 걸기') : '오늘 계약의 마력을 다 썼어요'}" maxlength="200" ${S.mana > 0 ? '' : 'disabled'}
       onkeydown="if(event.key==='Enter'&&!event.isComposing)sendInput()"><button class="send" onclick="sendInput()" ${S.mana > 0 ? '' : 'disabled'}>전송</button></div>
-    ${S.mana > 0 ? `<div class="mana"><span>빠른 답장은 마력을 쓰지 않아요</span><span>계약의 마력 ✦ ${S.mana}/${CFG.dailyMana||20}</span></div>`
-      : `<div class="mana out"><span>✦ 마력은 내일 다시 차요 · 위의 빠른 답장으로는 계속 대화할 수 있어요</span></div>`}`;
+    ${S.mana <= 0 ? `<div class="mana out"><span>✦ 마력은 내일 다시 차요 · 위의 빠른 답장으로는 계속 대화할 수 있어요</span></div>`
+      : S.freeUsed ? `<div class="mana"><span>빠른 답장은 마력을 쓰지 않아요</span><span>계약의 마력 ✦ ${S.mana}/${CFG.dailyMana||20}</span></div>` : ''}`;
+}
+let OPEN_SUGGEST = false;
+// 새 기능은 처음 한 번만 짧게 안내 (PRD O-05)
+function note(id, key, text) { S.noted = S.noted || {}; if (S.noted[key]) return; S.noted[key] = true; pushMsg(id, 'sys', text); save(); }
+function insertAct() {
+  const el = document.getElementById('inp'); if (!el) return;
+  const s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s;
+  el.value = el.value.slice(0, s) + '()' + el.value.slice(e); el.focus(); el.setSelectionRange(s + 1, s + 1);
 }
 // 빠른 답장 추천: ✦ 질문 → 지금 주제의 다음 질문 → 다른 주제의 첫 질문 (대화가 갑자기 튀지 않게)
 function pickQuick(id) {
@@ -431,8 +461,18 @@ async function send(text, quick) {
   busy = true; setInputs(false);
   const c = S.chars[id], ch = CHARACTERS[id];
   pushMsg(id, 'me', text); sfx('send');
+  OPEN_SUGGEST = false; c.sceneTurns = (c.sceneTurns || 0) + 1;
+  if (!quick && !S.freeUsed) { S.freeUsed = true; note(id, 'mana', `직접 입력은 하루 ${CFG.dailyMana || 20}번(계약의 마력)까지 쓸 수 있어요. 빠른 답장은 마력을 쓰지 않아요.`); }
   if (quick) { c.usedQuick = [...(c.usedQuick || []), text].slice(-12); } c.lastQuick = quick ? text : null;
   track('send', { id, quick, len:text.length, stage:c.stage });
+  // 장면 초대에 대한 답: 수락하면 그 자리로 가고, 거절하면 오늘은 더 부르지 않음 (C-11)
+  if (quick && c.invite != null && (text === INVITE_ANS.yes || text === INVITE_ANS.no)) {
+    const sc = SCENES[id][c.invite]; c.invite = null; c.sceneDay = today(); await wait(600);
+    if (text === INVITE_ANS.yes) await enterScene(id, sc);
+    else { for (const b of INVITE_NO[id] || []) { pushMsg(id, 'char', b, 'normal'); await wait(350); } }
+    track('invite', { id, ok: text === INVITE_ANS.yes });
+    save(); busy = false; renderFooter(id); setInputs(true); scrollDown(); return;
+  }
   const t = addBubble('them', '입력 중…', true, 'normal', id); t.classList.add('typing');
   let res;
   // 맥락 판단: 본인 위기 / 애매함 / 캐릭터를 향한 폭언 / 차단 / 일반 (context.js)
@@ -456,6 +496,7 @@ async function send(text, quick) {
     if (!quick) S.mana++;
     track('error', { id, msg:String(e).slice(0, 120) });
   }
+  res.bubbles = fixCall(id, res.bubbles);
   // 위기는 규칙과 AI 중 하나라도 감지하면 위기로 본다 (놓치는 것보다 한 번 더 묻는 게 낫다)
   const rank = { none:0, check:1, crisis:2 };
   let risk = res.risk || 'none';
@@ -481,8 +522,25 @@ async function send(text, quick) {
     if (r.up !== null) { await wait(400); stageUp(id, r.up); }
   }
   if (hooking) { S.hooked = { ...(S.hooked || {}), [hk.ep]: true }; track('hook', { ep: hk.ep }); pushMsg(id, 'sys', `✦ 이야기 「${hk.title}」가 열렸어요`); }
+  const calm = risk === 'none' && !res.flagged && !res.error && !hooking;
+  // 마력이 끝날 때: 시스템 문구 대신 캐릭터가 장면을 닫고 내일을 약속 (S-08)
+  if (!quick && S.mana <= 0 && calm) { await wait(600); for (const b of MANA_END[id] || []) { pushMsg(id, 'char', b, 'happy'); await wait(350); } pushMsg(id, 'sys', '✦ 오늘 마력을 다 썼어요'); track('manaEnd', { id }); }
+  // 장면 전환 (C-11): 3단계부터. 턴 수가 아니라 이야기로: 캐릭터가 부르고 유저가 가겠다고 해야 함께 있는 장면이 열림.
+  // 부르는 건 하루 한 번, 메시지 장면은 함께 있다가 헤어진 뒤에만
+  else if (calm && c.stage >= 2 && c.sceneTurns >= 6 && c.invite == null && (SCENES[id] || []).length) {
+    const list = SCENES[id]; let i = (c.sceneIdx || 0) % list.length;
+    if (list[i].mode === 'msg' && !(c.scene && c.scene.mode === 'meet')) { i = (i + 1) % list.length; c.sceneIdx = i; }
+    const sc = list[i];
+    if (sc.mode === 'msg') { await wait(700); await enterScene(id, sc); }
+    else if (c.sceneDay !== today()) { c.invite = i; c.sceneTurns = 0; await wait(600); for (const b of sc.invite || []) { pushMsg(id, 'char', b, 'normal'); await wait(350); } track('inviteAsk', { id }); }
+  }
   save(); busy = false; renderFooter(id); setInputs(true); scrollDown();
   if (hooking) { await wait(500); checkMain(); }
+}
+async function enterScene(id, sc) {
+  const c = S.chars[id]; c.sceneIdx = SCENES[id].indexOf(sc) + 1; c.sceneTurns = 0; c.scene = sc;
+  pushScene(id, sc); setBg(id, sc.emo || 'normal', c.stage); track('scene', { id, mode: sc.mode });
+  await wait(500); for (const b of fixCall(id, sc.lead)) { pushMsg(id, 'char', b, sc.emo || 'normal'); await wait(350); }
 }
 function setInputs(on) { ftr.querySelectorAll('button,input').forEach(el => el.disabled = !on || (el.tagName==='INPUT' && S.mana<=0)); }
 
@@ -493,13 +551,21 @@ function mockReply(id, text, ctx) {
   // 지금 단계까지 열린 질문의 답만 씀 (높은 단계 비밀이 먼저 새지 않게)
   const allowed = new Set(ch.quick.slice(0, [0, 0, 1, 2, 2][c.stage] + 1).flat());
   const liked = ch.likes.some(k => text.includes(k));
-  const t = text.trim();
+  // 함께 있는 장면의 (행동)은 먼저 몸짓으로 받고, 남은 대사에 이어서 답함
+  const acts = c.scene && c.scene.mode === 'meet' ? [...text.matchAll(/\(([^)]*)\)/g)].map(m => m[1]).join(' ') : '';
+  const t = (acts ? text.replace(/\([^)]*\)/g, ' ') : text).replace(/\s+/g, ' ').trim();
   const recent = c.recentReplies || [];
   const notLast = b => b && !recent.slice(-6).includes(JSON.stringify(b));
   // 같은 종류의 말에는 변형들을 돌아가며: 최근 6개는 피하고, 그중 가장 오래전에 쓴 것부터
   const age = b => recent.lastIndexOf(JSON.stringify(b));
   const pick = arr => (arr || []).filter(notLast).sort((x, y) => age(x) - age(y))[0];
-  let bubbles = null, emotion = liked ? 'happy' : 'normal';
+  let bubbles = null, emotion = liked ? 'happy' : 'normal', actB = null;
+  if (acts.trim()) {
+    const A2 = ACT_REPLY[id] || {}, a = ACTS.find(a => a.re.test(acts));
+    actB = pick(A2[a ? a.key : 'any']) || pick(A2.any) || (A2[a ? a.key : 'any'] || [])[0];
+    if (actB) { emotion = a && (a.key === 'touch' || a.key === 'look') ? 'flustered' : a && (a.key === 'give' || a.key === 'smile') ? 'happy' : emotion;
+      if (!t) { c.lastReply = JSON.stringify(actB); c.recentReplies = [...recent, c.lastReply].slice(-40); return { bubbles: fixCall(id, actB), liked:false, recalled:false, emotion }; } }
+  }
   if (ROMANCE.test(t)) {
     const tone = (S.profile && S.profile.tone) || 'flutter';
     const set = tone === 'friend' ? ROMANCE_REPLY[id] : FLUTTER_REPLY[id][c.stage >= 3 ? 'high' : 'low'];
@@ -526,14 +592,29 @@ function mockReply(id, text, ctx) {
   }
   if (!bubbles) bubbles = (FILLERS[id] || [['…']])[0];
   c.lastReply = JSON.stringify(bubbles); c.recentReplies = [...recent, c.lastReply].slice(-40);
-  return { bubbles, liked, recalled:false, emotion };
+  if (actB) { c.recentReplies.push(JSON.stringify(actB)); bubbles = [actB[0], ...bubbles].slice(0, 3); }
+  return { bubbles: fixCall(id, bubbles), liked, recalled:false, emotion };
+}
+// 지금 단계의 호칭 (MY_REL). 이름이 없으면 '@ 씨'는 계약자님, '@'는 너
+function callOf(id) {
+  const m = MY_REL[id], c = S.chars[id]; if (!m) return ''; const nm = (S.profile && S.profile.name) || '', v = m.call[c.stage];
+  return v.includes('@') ? (nm ? v.replace('@', nm) : v.replace('@ 씨', '계약자님').replace('@', '너')) : v;
+}
+// 미리 써 둔 대사는 1단계 호칭으로 쓰여 있음 → 지금 호칭으로 바꾸고 조사도 맞춤 ("계약자 님은" → "친구는")
+function fixCall(id, bubbles) {
+  const m = MY_REL[id]; if (!m) return bubbles; const from = m.call[0], to = callOf(id); if (!to || to === from) return bubbles;
+  const last = to.charCodeAt(to.length - 1), jong = last >= 0xAC00 && last <= 0xD7A3 && (last - 0xAC00) % 28 > 0;
+  const J = { '은':jong?'은':'는', '는':jong?'은':'는', '이':jong?'이':'가', '가':jong?'이':'가', '을':jong?'을':'를', '를':jong?'을':'를', '이야':jong?'이야':'야', '야':jong?'이야':'야', '과':jong?'과':'와', '와':jong?'과':'와' };
+  const end = '(?=[\\s,.!?…~)]|$)';
+  const re = new RegExp(from + '(?! ?님)(?:(이야|은|는|이|가|을|를|야|과|와|의|한테|에게|께)' + end + '|(도)|' + end + ')', 'g');
+  return bubbles.map(b => b.replace(re, (_, j, d) => to + (j ? J[j] || j : d || '')));
 }
 async function callLLM(id, text) {
   const c = S.chars[id];
-  const history = c.history.filter(m => m.role !== 'sys' && m.role !== 'narr').slice(-60).map(m => ({ role: m.role === 'me' ? 'user' : 'char', text: m.text }));
+  const history = c.history.filter(m => m.role === 'me' || m.role === 'char').slice(-60).map(m => ({ role: m.role === 'me' ? 'user' : 'char', text: m.text }));
   const headers = { 'Content-Type':'application/json' };
   if (CFG.anonKey) { headers.Authorization = 'Bearer ' + CFG.anonKey; headers.apikey = CFG.anonKey; }
-  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, lastRisk: c.lastRisk || 'none', episodes: storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; }), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {} }) });
+  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, lastRisk: c.lastRisk || 'none', episodes: storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; }), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {}, scene: c.scene ? { mode: c.scene.mode, time: c.scene.time, place: c.scene.place, text: c.scene.text } : null }) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   if (!Array.isArray(j.bubbles) || !j.bubbles.length) throw new Error('빈 응답');
@@ -552,7 +633,7 @@ function stageUp(id, stage) {
 }
 // 공식 프로필 (캐릭터_시트.md "공식 프로필"과 같음). 성좌 이야기만 4단계에서 열린다
 const LOCK = '<svg class="lk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
-const OFFICIAL = {"serafin": {"b": "12월 21일", "z": "염소자리", "age": "약 700살 (외견 18세)", "h": "154cm · 고양이 40cm", "blood": "AB형", "star": "새벽검자리", "mean": "가장 긴 밤이 끝날 때 뜨는 검 모양 별. 밤을 끝내는 자를 고른다", "mark": "왼쪽 손목 (고양이일 땐 앞발 안쪽 은빛 털)", "deep": "잿빛 밤 이후 칼끝 별 하나가 흐려졌다. 계약이 깨진 탓이라 생각한다"}, "kaien": {"b": "8월 12일", "z": "사자자리", "age": "28세", "h": "187cm", "blood": "O형", "star": "맹세의 방패자리", "mean": "누군가를 지키겠다고 맹세한 사람을 고르는 방패 별", "mark": "왼쪽 어깨", "deep": "방패 한가운데 별이 7년째 흐리다. 지키지 못한 맹세 때문이라고 믿는다"}, "noel": {"b": "5월 13일", "z": "황소자리", "age": "20세", "h": "168cm", "blood": "B형", "star": "등불자리", "mean": "길 잃은 사람에게 길을 비추는 작은 등불 별", "mark": "오른손 손바닥", "deep": "길을 비추라고 자기를 고른 별인데, 세계에 구멍을 냈다며 이 성좌를 부끄러워한다"}, "iris": {"b": "10월 10일", "z": "천칭자리", "age": "25세", "h": "183cm", "blood": "A형", "star": "저울자리", "mean": "옳고 그름을 공정하게 다는 저울 별. 감찰관 중에 유난히 많다", "mark": "목 뒤 (늘 옷깃으로 가림)", "deep": "요즘 저울 한쪽엔 규칙, 다른 쪽엔 노엘이 올라가 있어 어느 쪽으로도 기울지 않는다"}};
+const OFFICIAL = {"serafin": {"b": "12월 21일", "z": "염소자리", "age": "약 700살 (외견 18세)", "h": "154cm · 고양이 40cm", "blood": "AB형", "mbti": "INFP", "star": "새벽검자리", "mean": "가장 긴 밤이 끝날 때 뜨는 검 모양 별. 밤을 끝내는 자를 고른다", "mark": "왼쪽 손목 (고양이일 땐 앞발 안쪽 은빛 털)", "deep": "잿빛 밤 이후 칼끝 별 하나가 흐려졌다. 계약이 깨진 탓이라 생각한다"}, "kaien": {"b": "8월 12일", "z": "사자자리", "age": "28세", "h": "187cm", "blood": "O형", "mbti": "ESFP", "star": "맹세의 방패자리", "mean": "누군가를 지키겠다고 맹세한 사람을 고르는 방패 별", "mark": "왼쪽 어깨", "deep": "방패 한가운데 별이 7년째 흐리다. 지키지 못한 맹세 때문이라고 믿는다"}, "noel": {"b": "5월 13일", "z": "황소자리", "age": "20세", "h": "168cm", "blood": "B형", "mbti": "INTP", "star": "등불자리", "mean": "길 잃은 사람에게 길을 비추는 작은 등불 별", "mark": "오른손 손바닥", "deep": "길을 비추라고 자기를 고른 별인데, 세계에 구멍을 냈다며 이 성좌를 부끄러워한다"}, "iris": {"b": "10월 10일", "z": "천칭자리", "age": "25세", "h": "183cm", "blood": "A형", "mbti": "ISTJ", "star": "저울자리", "mean": "옳고 그름을 공정하게 다는 저울 별. 감찰관 중에 유난히 많다", "mark": "목 뒤 (늘 옷깃으로 가림)", "deep": "요즘 저울 한쪽엔 규칙, 다른 쪽엔 노엘이 올라가 있어 어느 쪽으로도 기울지 않는다"}};
 function showStories(id) {
   const ch = CHARACTERS[id], c = S.chars[id];
   const relOk = cond => typeof cond === 'number' ? c.stage >= cond : !!(S.seenEp || {})[cond];
@@ -563,18 +644,19 @@ function showStories(id) {
   }).join('') || '<p style="font-size:13px;color:var(--muted)">아직 다른 사람과의 관계를 잘 몰라요. 대화하고 이야기를 보면 알게 돼요.</p>';
   modal(`<img class="bigimg" src="${portraitFullFile(id, 'normal', c.stage)}" alt="" onerror="this.remove()"><div class="kicker">${PAIRS[ch.pair].name}</div><h2>${ch.name}</h2><p style="color:var(--muted);font-size:14px">${ch.tagline}</p>`
     + (() => { const o = OFFICIAL[id]; if (!o) return '';
-        return `<div class="kicker" style="margin-top:16px">공식 프로필</div><div class="prof"><span>생일</span><b>${o.b} · ${o.z}</b><span>나이</span><b>${o.age}</b><span>키</span><b>${o.h}</b><span>혈액형</span><b>${o.blood}</b></div>`
-          + `<div class="kicker" style="margin-top:16px">✦ 아스테라 성좌 · ${o.star}</div><p style="font-size:14px;margin:4px 0">${o.mean}.</p><p style="font-size:13px;color:var(--muted);margin:0">표식: ${o.mark} · 서울에선 거의 안 보이고, 균열의 날이 다가오면 선명해져요</p>`
-          + (c.stage >= 3 ? `<p style="font-size:13px;margin:6px 0 0">· ${o.deep}.</p>` : `<p style="font-size:12px;color:var(--muted);margin:6px 0 0">${LOCK}4단계에서 성좌 이야기가 한 줄 더 열려요</p>`); })()
-    + (() => { const then = id === 'serafin' ? (c.stage >= 4 ? 'img/full/serafin_sword.jpg' : '') : `img/full/${id}_origin.jpg`;
+        return `<div class="kicker" style="margin-top:16px">공식 프로필</div><div class="prof"><span>생일</span><b>${o.b} · ${o.z}</b><span>나이</span><b>${o.age}</b><span>키</span><b>${o.h}</b><span>혈액형</span><b>${o.blood}</b><span>MBTI</span><b>${o.mbti}</b></div>`
+          + (c.stage < 1 ? '' : `<div class="kicker" style="margin-top:16px">✦ 아스테라 성좌 · ${o.star}</div><p style="font-size:14px;margin:4px 0">${o.mean}.</p><p style="font-size:13px;color:var(--muted);margin:0">표식: ${o.mark} · 서울에선 거의 안 보이고, 균열의 날이 다가오면 선명해져요</p>`
+          + (c.stage >= 3 ? `<p style="font-size:13px;margin:6px 0 0">· ${o.deep}.</p>` : `<p style="font-size:12px;color:var(--muted);margin:6px 0 0">${LOCK}4단계에서 성좌 이야기가 한 줄 더 열려요</p>`)); })()
+    + (c.stage < 2 ? '' : (() => { const then = id === 'serafin' ? (c.stage >= 4 ? 'img/full/serafin_sword.jpg' : '') : `img/full/${id}_origin.jpg`;
         // 세라핀의 본모습은 5단계 연출이라 그 전에는 가린다
-        return then ? `<div class="kicker" style="margin-top:16px">아스테라 시절</div><img class="bigimg then" src="${then}" alt="${ch.name}의 아스테라 시절 모습" onerror="this.previousElementSibling.remove();this.remove()">` : `<div class="kicker" style="margin-top:16px">아스테라 시절</div><p style="font-size:13px;color:var(--muted)">${LOCK}더 가까워지면 본모습을 보여 줄지도 몰라요.</p>`; })()
-    + (() => { const m = MY_REL[id]; if (!m) return ''; const nm = (S.profile && S.profile.name) || ''; const call = m.call[c.stage].includes('@') ? (nm ? m.call[c.stage].replace('@', nm) : m.call[c.stage].replace('@ 씨', '계약자님').replace('@', '너')) : m.call[c.stage];
+        return then ? `<div class="kicker" style="margin-top:16px">아스테라 시절</div><img class="bigimg then" src="${then}" alt="${ch.name}의 아스테라 시절 모습" onerror="this.previousElementSibling.remove();this.remove()">` : `<div class="kicker" style="margin-top:16px">아스테라 시절</div><p style="font-size:13px;color:var(--muted)">${LOCK}더 가까워지면 본모습을 보여 줄지도 몰라요.</p>`; })())
+    + (() => { const m = MY_REL[id]; if (!m) return ''; const call = callOf(id);
         return `<div class="kicker" style="margin-top:16px">나와의 관계</div><div class="rel"><div class="avatar">${portrait(id, 'happy', c.stage)}</div><div><b>${stageLabel(c)}</b> · 나를 부르는 말 "${esc(call)}"${m.lines.slice(0, c.stage + 1).map(t => `<br>· ${t}`).join('')}${c.stage < 4 ? `<br><span style="color:var(--muted);font-size:12px">${LOCK}다음 단계에서 한 줄 더 열려요</span>` : ''}</div></div>`; })()
     + (() => { const ts = TOPICS[id] || [], f = c.found || {}, n = ts.filter((_, i) => f[i]).length;
         return `<div class="kicker" style="margin-top:16px">좋아하는 것 · ${n}/${ts.length}</div><div class="likes">${ts.map((t, i) => f[i] ? `<span class="like">♥ ${t[0]}</span>` : `<span class="like off">${LOCK}???</span>`).join('')}</div>`
           + (n < ts.length ? '<p style="font-size:12px;color:var(--muted);margin:6px 0 0">대화하다 좋아하는 이야기가 나오면 열려요. 다음 날 그 이야기로 먼저 말을 걸어 오기도 해요.</p>' : ''); })()
-    + `<div class="kicker" style="margin-top:16px">관계</div>${rel}`
+    + (c.stage < 1 ? '' : `<div class="kicker" style="margin-top:16px">관계</div>${rel}`)
+    + (c.stage < 2 ? `<p style="font-size:12px;color:var(--muted);margin:14px 0 0">${LOCK}더 가까워지면 ${c.stage < 1 ? '아스테라 성좌, 다른 사람과의 관계, ' : ''}아스테라 시절 모습이 열려요</p>` : '')
     + `<div class="kicker" style="margin-top:16px">이야기</div>` + ch.stories.map((s,i) => i <= c.stage
     ? `<p class="story" onclick="showMemory('${id}',${i})"><b>${i+1}. ${s.title}</b> <span style="color:var(--accent2);font-size:12px">그림 보기 ›</span><br>${s.text}</p>` : `<p style="color:var(--muted)">${i+1}. ??? · ${STAGES[i].name} 단계에서 열려요</p>`).join('') + `<button class="btn ghost" onclick="closeModal()">닫기</button>`);
 }
@@ -744,9 +826,14 @@ function epFinish() {
 // 호감도 단계가 오를 때마다 새로 열린 에피소드를 알림
 function checkMain() {
   S.notifiedEp = S.notifiedEp || {}; S.hinted = S.hinted || {};
+  // 단톡: 두 페어에서 1명씩 3단계(익숙함)에 오르면 열림 (PRD C-06)
+  let groupNew = false;
+  if (!S.groupOpen && Object.values(PAIRS).every(p => p.members.some(m => S.chars[m].stage >= 2))) { S.groupOpen = true; S.groupUnread = true; groupNew = true; track('groupOpen', {}); }
   for (const id in CHARACTERS) { const hk = availableHook(id); if (hk && !S.hinted[hk.ep]) { S.hinted[hk.ep] = true; S.chars[id].history.push({ role:'sys', text:`✦ ${CHARACTERS[id].name}에게 물어볼 이야기가 생겼어요` }); S.chars[id].unread = true; } }
   save();
   const fresh = storyEpisodes().filter(e => !e.prologue && epUnlocked(e) && !S.notifiedEp[e.id] && !(S.seenEp || {})[e.id]);
+  // 단톡 초대 알림 (새 이야기 알림과 겹치면 목록의 빨간 점으로만 알림)
+  if (!fresh.length && groupNew) { sfx('unlock'); modal(`<img class="bigimg" src="img/group.jpg?v=2" alt="" onerror="this.remove()"><div class="kicker">단체 채팅</div><h2>셰어하우스 단톡에 초대받았어요</h2><p>네 사람 모두와 조금 익숙해졌어요. 이제 넷이 떠드는 단톡방을 볼 수 있어요.</p><button class="btn" onclick="closeModal();openGroup()">지금 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>`); return; }
   if (!fresh.length) return;
   fresh.forEach(e => S.notifiedEp[e.id] = true); save(); track('episodeUnlock', { ids: fresh.map(e => e.id) });
   const e = fresh[0];
@@ -756,17 +843,29 @@ function checkMain() {
 }
 function openGroup() {
   S.current = null; S.groupUnread = false; save(); setChatMode(true); setBgSrc('img/scene/scene_livingroom.jpg');
-  hdr.innerHTML = `<button class="iconbtn" onclick="renderList()">‹</button><h1>셰어하우스 단톡</h1><span class="pill">메인 1부</span>`;
+  hdr.innerHTML = `<button class="iconbtn" onclick="renderList()">‹</button><h1>셰어하우스 단톡</h1><span class="pill">${S.part1Done ? '메인 1부' : '일상'}</span>`;
   ftr.classList.add('hidden');
   main.innerHTML = '<div id="msgs"><img class="grpban" src="img/group.jpg?v=2" alt="셰어하우스 네 사람" onerror="this.remove()"></div>';
-  addBubble('sys', MAIN_EVENTS.part1End.title, false);
-  let prev = null;
-  addBubble('sys', '— 「숨긴 것들」 그 후 —', false); prev = null;
-  GROUP_AFTER.forEach(([who, t]) => { addBubble('them', t, false, /빛났|바보|혼자 하지/.test(t) ? 'flustered' : 'normal', who, who !== prev ? CHARACTERS[who].name : null, who !== prev); prev = who; });
-  addBubble('sys', MAIN_EVENTS.part1End.outro, false); scrollDown();
+  const say = list => { let prev = null; list.forEach(([who, t, emo]) => { addBubble('them', t, false, emo || (/빛났|바보|혼자 하지/.test(t) ? 'flustered' : 'normal'), who, who !== prev ? CHARACTERS[who].name : null, who !== prev); prev = who; }); };
+  addBubble('sys', '계약자 님이 단톡에 초대되었어요', false);
+  say(GROUP_OPEN);
+  if (S.part1Done) {
+    addBubble('sys', MAIN_EVENTS.part1End.title, false);
+    addBubble('sys', '— 「숨긴 것들」 그 후 —', false);
+    say(GROUP_AFTER);
+    addBubble('sys', MAIN_EVENTS.part1End.outro, false);
+  }
+  scrollDown();
 }
 
 // ---------- 공통 ----------
+function pushScene(id, sc) { const m = { role:'scene', text: sc.place, scene: { mode: sc.mode, time: sc.time, place: sc.place, text: sc.text } }; S.chars[id].history.push(m); if (S.current === id) addScene(m.scene, true); }
+// 장면 카드: 시간 · 장소 머리줄 + 2~3문장 상황 묘사. 함께 있음 / 메시지 표시
+function addScene(sc, scroll) {
+  const d = document.createElement('div'); d.className = 'scene ' + sc.mode;
+  d.innerHTML = `<div class="sh"><b>${esc(sc.time)} · ${esc(sc.place)}</b><span>${sc.mode === 'meet' ? '함께 있음' : '메시지'}</span></div><p>${esc(sc.text)}</p>`;
+  msgs.appendChild(d); if (scroll) scrollDown(); return d;
+}
 function pushMsg(id, role, text, emo) { const m = { role, text }; if (emo) m.emo = emo; S.chars[id].history.push(m); if (S.chars[id].history.length > 200) S.chars[id].history.shift(); if (S.current === id) { addBubble(role, text, true, emo, id); } }
 // 캐릭터 말풍선: 연속된 말풍선 묶음의 첫 줄에만 초상화(그때의 표정)를 보여 줌
 function addBubble(role, text, scroll, emo, id, name, forceAv) {
@@ -785,6 +884,23 @@ function addBubble(role, text, scroll, emo, id, name, forceAv) {
   } else msgs.appendChild(d);
   if (scroll) scrollDown(); return d;
 }
+// 답장 평가는 말풍선을 길게 눌렀을 때만 (C-14). 평소에는 버튼 줄이 없어 장면이 끊기지 않음. PC에서는 오른쪽 클릭
+let pressT = null;
+function bubbleMenu(b) {
+  document.getElementById('bmenu')?.remove();
+  const id = S.current; if (!id) return;
+  const m = document.createElement('div'); m.id = 'bmenu';
+  m.innerHTML = '<button data-v="up">👍 좋아요</button><button data-v="down">👎 어색해요</button><button data-v="copy">복사</button>';
+  m.onclick = e => { const v = e.target.dataset.v; if (!v) return;
+    if (v === 'copy') navigator.clipboard?.writeText(b.textContent);
+    else { b.dataset.rate = v; track('rate', { id, v, stage: S.chars[id].stage }); }
+    m.remove(); };
+  b.after(m);
+  setTimeout(() => document.addEventListener('click', function off(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('click', off, true); } }, true), 0);
+}
+document.addEventListener('pointerdown', e => { const b = e.target.closest('#msgs .msg.them'); if (!b || !S.current) return; clearTimeout(pressT); pressT = setTimeout(() => bubbleMenu(b), 500); });
+['pointerup', 'pointerleave', 'pointercancel', 'scroll'].forEach(t => document.addEventListener(t, () => clearTimeout(pressT), true));
+document.addEventListener('contextmenu', e => { const b = e.target.closest('#msgs .msg.them'); if (!b || !S.current) return; e.preventDefault(); clearTimeout(pressT); bubbleMenu(b); });
 // ---------- 효과음 ----------
 // 판타지 메신저 분위기: 오르골·하프·셀레스타 같은 맑은 음. 파일 없이 Web Audio로 합성
 let AC = null, OUT = null;
@@ -857,7 +973,7 @@ const TOURS = {
 // 처음 자동으로 뜨는 안내는 한 장만. 전체 안내는 가이드 버튼으로
 const FIRST_TIP = {
   list: [['.tabs', '세 개의 탭', '채팅, 스토리, 앨범을 오가요. 빨간 숫자는 새로 열린 이야기예요. 전체 안내는 위의 "가이드"에서 볼 수 있어요.']],
-  chat: [['.quick', '빠른 답장', '눌러서 바로 대화해요. 금색 ✦ 답장은 새 이야기를 여는 질문이에요. 직접 입력은 하루 20번까지 쓸 수 있어요.']],
+  chat: [['.quick', '빠른 답장', '눌러서 바로 대화해요. 하고 싶은 말은 아래 칸에 직접 써도 돼요.']],
 };
 function startTour(kind, force) {
   S.tourDone = S.tourDone || {};
@@ -889,6 +1005,8 @@ function setBgSrc(src) { const img = document.getElementById('bgimg'); img.onerr
 const SCENE = { serafin: 'img/scene/scene_window.jpg', kaien: 'img/scene/scene_station.jpg', noel: 'img/scene/scene_library.jpg', iris: 'img/scene/scene_store.jpg' };
 function setBg(id, emo, stage) {
   const ha = document.getElementById('hdrAv'); if (ha) ha.innerHTML = portrait(id, emo, stage);
+  // 장면 카드에 맞는 배경. 그림이 아직 없으면 캐릭터 기본 배경으로
+  const sc = S.chars[id] && S.chars[id].scene; if (sc && sc.bg) { const img = document.getElementById('bgimg'); setBgSrc(sc.bg); if (SCENE[id]) img.onerror = () => { img.onerror = null; img.src = SCENE[id]; }; return; }
   if (SCENE[id]) { setBgSrc(SCENE[id]); return; }
   const img = document.getElementById('bgimg'), src = portraitFullFile(id, emo, stage), fb = portraitFullFile(id, 'normal', stage);
   img.onerror = () => { if (img.getAttribute('src') !== fb) img.src = fb; };
@@ -901,7 +1019,8 @@ function modal(html) { const special = ['level', 'unlock'].includes(SFX_LAST.kin
 function closeModal() { if (!ovl.classList.contains('hidden')) sfx('close'); ovl.classList.add('hidden'); }
 function toggleDev() { S.dev = !S.dev; save(); renderList(); }
 function devDay() { S.dayOffset++; save(); renderList(); }
-function devAff(n) { for (const id in S.chars) { const c = S.chars[id]; const b = c.stage; c.aff += n; c.stage = stageOf(c.aff); if (c.stage > b) { c.history.push({ role:'sys', text:`✦ ${c.stage+1}단계 "${STAGES[c.stage].name}" 달성 · 이야기 "${CHARACTERS[id].stories[c.stage].title}" 해금` }); c.unread = true; } } save(); renderList(); checkMain(); }
+function devAff(n) { for (const id in S.chars) { const c = S.chars[id]; const b = c.stage; c.aff += n; c.stage = stageOf(c.aff); if (c.stage > b) { c.history.push({ role:'sys', text:`✦ ${c.stage+1}단계 "${STAGES[c.stage].name}" 달성 · 이야기 "${CHARACTERS[id].stories[c.stage].title}" 해금` }); c.unread = true; } } save(); checkMain(); renderList(); }
+function devNextStage() { for (const id in S.chars) { const c = S.chars[id]; const next = STAGES[c.stage + 1]; if (next) { c.aff = next.min; c.stage = stageOf(c.aff); c.history.push({ role:'sys', text:`✦ ${c.stage+1}단계 "${STAGES[c.stage].name}" 달성 · 이야기 "${CHARACTERS[id].stories[c.stage].title}" 해금` }); c.unread = true; } } save(); checkMain(); renderList(); }
 function devReset() { if (confirm('진행 상황을 모두 지울까요?')) { localStorage.removeItem(KEY); S = fresh(); save(); onboarding(); } }
 function devExport() { const b = new Blob([JSON.stringify(S.log, null, 1)], { type:'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'astera-playlog.json'; a.click(); }
 
@@ -948,7 +1067,7 @@ function onboardPick() {
   modal(`${stepBar(2)}<div class="kicker">첫 번째 연결</div><h2>누구의 메시지를 열까요?</h2>
     <p style="color:var(--muted);font-size:14px">나머지 셋과도 언제든 대화할 수 있어요.</p>
     <div class="cards">${Object.keys(CHARACTERS).map(id => `<div class="ccard" onclick="S.onboarded=true;save();closeModal();track('onboardPick',{id:'${id}'});openChat('${id}')">
-      <img src="${id === 'serafin' ? portraitFullFile('serafin', 'normal', 3) : portraitFullFile(id, 'normal', 0)}" alt="${CHARACTERS[id].name}" onerror="this.remove()"><span class="tag">${PAIRS[CHARACTERS[id].pair].name}</span>
+      <img src="${id === 'serafin' ? portraitFullFile('serafin', 'normal', 3) : portraitFullFile(id, 'normal', 0)}" alt="${CHARACTERS[id].name}" onerror="this.remove()"><span class="tag">${PAIRS[CHARACTERS[id].pair].name} · ${OFFICIAL[id].mbti}</span>
       <div class="cap"><b>${CHARACTERS[id].name}</b><small>${CHARACTERS[id].tagline}</small></div></div>`).join('')}</div>
     <p style="color:var(--muted);font-size:12px">${LLM_MODE ? '대화 내용은 AI 모델 제공사로 전송돼요. 개인정보는 입력하지 말아 주세요.' : '체험 모드: 미리 써 둔 대사로 동작해요.'}${CFG.eventsUrl ? '<br>서비스 개선을 위해 익명 이용 통계(진행 단계, 대화 횟수)를 모아요. 대화 내용과 이름은 저장하지 않아요.' : ''}</p>`);
 }

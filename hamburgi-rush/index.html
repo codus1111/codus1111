@@ -456,6 +456,28 @@
   .snd-tg b{display:block;font-family:"Galmuri9";font-size:12px;padding:3px 7px;border:2px solid var(--line);background:#9aa3ab;color:#fff;min-width:44px;text-align:center}
   .snd-tg.on b{background:var(--green)}
   .rank .mybest b{color:var(--red)}
+  /* 게임 방법: 모드·아이템 */
+  .how-h{font-size:14px;margin:10px 0 4px}
+  .how-modes{margin:0 0 6px;padding-left:18px;font-size:12px;line-height:1.6}
+  .how-items{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:4px}
+  .how-items div{background:#fff;border:2px solid var(--line);padding:4px 6px;font-size:11px;line-height:1.4}
+  .how-items b{display:block;font-size:12px}
+  .how-items span{color:var(--sub)}
+
+  /* ===== 모드별 시작 화면 분위기 ===== */
+  .title{transition:background .5s}
+  .title.m-hard{background:linear-gradient(to top,rgba(255,70,0,.35),transparent 45%),radial-gradient(circle at 50% 30%,#7a1010,#140303 70%);animation:fireFlick .25s steps(2) infinite alternate}
+  @keyframes fireFlick{to{background:linear-gradient(to top,rgba(255,110,0,.22),transparent 38%),radial-gradient(circle at 50% 30%,#7a1010,#140303 70%)}}
+  .title.m-hard .tlogo{color:#ff8a3c;text-shadow:3px 3px 0 #ffd34d,6px 6px 0 #2b0505}
+  .title.m-hard .tlogo span{animation-duration:.7s,.8s}
+  .title.m-hard .tsub{color:#ff5a3c}
+  .title.m-hard #tcv{filter:saturate(1.5) hue-rotate(-18deg) contrast(1.1) brightness(.85);box-shadow:0 0 0 3px #ff5a1f,0 0 28px #ff3c00}
+  .title.m-item{background:radial-gradient(#ffd34d 1.5px,transparent 2px) 0 0/90px 90px,radial-gradient(#fff 1px,transparent 1.5px) 30px 40px/60px 60px,radial-gradient(circle at 50% 30%,#4a2a7a,#0e0820 70%);
+    animation:twinkle 2.4s linear infinite}
+  @keyframes twinkle{to{background-position:0 90px,30px 100px,0 0}}
+  .title.m-item .tlogo{color:#fff3b0;text-shadow:3px 3px 0 #b06cff,6px 6px 0 #1c0f33}
+  .title.m-item .tsub{color:#d9b8ff}
+  .title.m-item #tcv{filter:saturate(1.2) hue-rotate(-28deg) brightness(1.05);box-shadow:0 0 0 3px #ffd34d,0 0 26px #b06cff}
   .rank .mybest{font-size:11px;color:var(--sub);margin-top:4px;text-align:right}
   /* ===== 오프닝 상단: 계정 + 코인 (⚙ 옆) ===== */
   .ttop{position:absolute;top:8px;right:56px;display:flex;align-items:center;gap:6px;z-index:2}
@@ -598,7 +620,21 @@
       <li>품절 메뉴가 들어간 주문(빨간 "품절" 딱지)은 <b>품절 메뉴 취소</b>로 정리하세요. 가장 급한 주문부터 하나씩 취소돼요. 그냥 두면 결국 클레임이 돼요.</li>
       <li><b>💢 클레임 기준:</b> 매장 손님이 기다리다 떠나거나, 배달이 제한 시간을 넘기면 ♥ 1개 감소. <b>3건이면 영업 끝.</b></li>
     </ul>
-    <p class="keyhint">⌨ PC: 1~6 메뉴 · Space 전달 · Q 품절 메뉴 취소 · X 비우기</p>
+    <h3 class="how-h">🎮 모드</h3>
+    <ul class="how-modes">
+      <li><b>🍔 일반</b> 기본 규칙 60초</li>
+      <li><b>🔥 하드</b> 손님이 더 자주·급하게 오고 품절도 잦아요. 대신 코인 ×1.2</li>
+      <li><b>🎁 아이템</b> 주문을 완료하면 가끔 아이템 상자가 나와요. 위쪽 🎁 버튼(PC: E)으로 사용</li>
+    </ul>
+    <div class="how-items">
+      <div><b>⏸ 시간 정지</b><span>5초 동안 손님·배달 게이지가 멈춰요</span></div>
+      <div><b>💖 클레임 회복</b><span>♥ 1개 회복 (♥가 줄었을 때만 나와요)</span></div>
+      <div><b>⚡ 즉시 러시</b><span>바로 러시 ×2 시작</span></div>
+      <div><b>📦 긴급 입고</b><span>품절 메뉴 전부 바로 재입고</span></div>
+      <div><b>⏰ +5초</b><span>영업 시간 5초 연장</span></div>
+    </div>
+    <p class="dim small">아이템은 한 번에 하나만 들 수 있어요. 랭킹과 최고 점수는 모드마다 따로예요.</p>
+    <p class="keyhint">⌨ PC: 1~6 메뉴 · Space 전달 · Q 품절 메뉴 취소 · X 비우기 · E 아이템</p>
     <div class="trow">
       <button class="btn b-clear" data-close="howOv">닫기</button>
       <button class="btn b-shop" id="btnTut">🎓 튜토리얼</button>
@@ -1478,6 +1514,8 @@ function renderModes(){
     b.classList.toggle('on', m===curMode); b.querySelector('small').textContent = bestOf(m) ? `최고 ${bestOf(m).toLocaleString()}` : '기록 없음'; });
   $('modeDesc').textContent = MODES[curMode].desc;
   $('btnTitleStart').textContent = `▶ ${MODES[curMode].n} 모드 시작`;
+  $('titleOv').classList.toggle('m-hard', curMode==='hard'); $('titleOv').classList.toggle('m-item', curMode==='item');
+  try{ SND.setMode(curMode); }catch(e){}
 }
 document.querySelectorAll('#modePick .mode').forEach(b=>b.onclick=()=>{ curMode=b.dataset.mode; W$.set('hbr_mode', curMode); SND.sfx('click'); renderModes(); track('mode_pick', {game_mode:curMode}); });
 $('btnItem').addEventListener('pointerdown',e=>{e.preventDefault(); useItem();});
@@ -1595,16 +1633,19 @@ const SND = (() => {
     84,_,83,84, 79,_,76,_,     81,79,76,79, 81,_,84,_,   81,79,77,81, 79,77,76,77,   79,_,74,76, 72,_,74,75 ];   // 마지막은 쉼표 대신 '도-레-레#'로 첫 음(미)에 이어지게 → 반복이 끊기지 않음
   const BASS = [[48,52,55,52],[45,48,52,48],[41,45,48,45],[43,47,50,47]];
   const CHORD = [[60,64,67],[57,60,64],[53,57,60],[55,59,62]];
-  let playing=null, step=0, nextT=0, timer=null, rush=false;
+  let playing=null, step=0, nextT=0, timer=null, rush=false, mode='normal';
+  // 모드별 음악 느낌: 하드 = 1.6배 빠르고 반음 낮게(긴박), 아이템 = 조금 빠르고 4도 높게(반짝)
+  const MFX = {normal:{sp:1, up:0}, hard:{sp:1.6, up:-1}, item:{sp:1.1, up:5}};
   function schedule(){
-    const bpm = playing==='title' ? 118 : rush ? 168 : 138;
+    const mf = MFX[mode]||MFX.normal;
+    const bpm = (playing==='title' ? 118 : rush ? 168 : 138) * mf.sp;
     const st = 60/bpm/2;
     if (nextT < ac.currentTime) nextT = ac.currentTime + .02;   // 타이머가 늦게 돌았을 때 밀린 음을 한꺼번에 내지 않게
     while (nextT < ac.currentTime + .3){                          // 0.3초 앞까지 미리 예약 → 잠깐 버벅여도 소리가 안 끊김
       const s=step%64, bar=Math.floor(s/8)%4, b=s%8, swing = (b%2) ? st*.14 : 0, t=nextT+swing;
-      const up = rush ? 12 : 0, mVol = playing==='title' ? .07 : .09;
+      const up = (rush ? 12 : 0) + mf.up, mVol = playing==='title' ? .07 : .09;
       const m = MEL[s]; if (m) tone(musicG,'square',hz(m+up),t,st*1.7,mVol);
-      if (b%2===0) tone(musicG,'triangle',hz(BASS[bar][b/2]),t,st*1.8,.32);
+      if (b%2===0) tone(musicG,'triangle',hz(BASS[bar][b/2]+mf.up),t,st*1.8,.32);
       if (b%2===1) CHORD[bar].forEach(c=>tone(musicG,'square',hz(c+up),t,st*.5,.025));
       if (playing==='game'){
         if (b===0||b===4) tone(musicG,'sine',150,t,.12,.5,45);          // 킥
@@ -1622,6 +1663,7 @@ const SND = (() => {
   }
   function stop(){ clearInterval(timer); timer=null; playing=null; }
   function setRush(v){ rush=v; }
+  function setMode(m){ mode=m; }
 
   // ---- 효과음 ----
   function sfx(name, arg){
@@ -1648,7 +1690,7 @@ const SND = (() => {
   function setSfx(on){ sfxOff=!on; try{ localStorage.setItem('hbr_sfx', on?'1':'0'); }catch(e){} }
   function setMusicVol(v){ musicVol=v; try{ localStorage.setItem('hbr_music_vol', String(v)); }catch(e){} if (musicG) musicG.gain.value = MUSIC_G(); }
   function setSfxVol(v){ sfxVol=v; try{ localStorage.setItem('hbr_sfx_vol', String(v)); }catch(e){} if (sfxG) sfxG.gain.value = SFX_G(); }
-  return {init, play, stop, setRush, sfx, setMusic, setSfx, setMusicVol, setSfxVol, musicVol:()=>musicVol, sfxVol:()=>sfxVol,
+  return {init, play, stop, setRush, setMode, sfx, setMusic, setSfx, setMusicVol, setSfxVol, musicVol:()=>musicVol, sfxVol:()=>sfxVol,
     musicOn:()=>!musicOff, sfxOn:()=>!sfxOff, current:()=>playing};
 })();
 

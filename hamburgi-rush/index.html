@@ -497,6 +497,7 @@
   @keyframes fireFlick{to{background:linear-gradient(to top,rgba(255,110,0,.22),transparent 38%),radial-gradient(circle at 50% 30%,#7a1010,#140303 70%)}}
   .title.m-hard .tlogo{color:#ff8a3c;text-shadow:3px 3px 0 #ffd34d,6px 6px 0 #2b0505}
   .title.m-hard .tlogo span{animation-duration:.7s,.8s}
+  .title.m-hard .tbig{animation-duration:.7s} .title.m-hard .tblink{animation-duration:.5s} .title.m-hard .mode.on{animation:pulse .7s ease-in-out infinite}   /* 하드: 버튼·안내도 빠르게 */
   .title.m-hard .tsub{color:#ff5a3c}
   .title.m-hard #tcv{filter:saturate(1.5) hue-rotate(-18deg) contrast(1.1) brightness(.85);box-shadow:0 0 0 3px #ff5a1f,0 0 28px #ff3c00}
   .title.m-item{background:radial-gradient(#ffd34d 1.5px,transparent 2px) 0 0/90px 90px,radial-gradient(#fff 1px,transparent 1.5px) 30px 40px/60px 60px,radial-gradient(circle at 50% 30%,#4a2a7a,#0e0820 70%);
@@ -1916,7 +1917,7 @@ function tutSeen(){ try{ return localStorage.getItem('hbr_tut_done')==='1'; }cat
 
 // ================= 오프닝 모션 =================
 const tcv=$('tcv'), tx=tcv.getContext('2d');
-let tRaf=null, tT0=0, tWalkers=[], tNext=0, tRider=-40;
+let tRaf=null, tT0=0, tSim=0, tWalkers=[], tNext=0, tRider=-40;
 function showTitle(){
   renderModes(); document.body.classList.remove('freeze');
   if (TUT){ TUT=null; $('tutBox').classList.add('hide'); document.querySelectorAll('.tut-hi').forEach(el=>el.classList.remove('tut-hi')); }
@@ -1928,7 +1929,7 @@ function showTitle(){
   // 로고 글자 애니메이션 다시 재생
   document.querySelectorAll('.tlogo span').forEach(el=>{ el.style.animation='none'; void el.offsetWidth; el.style.animation=''; });
   fitTitle();
-  tWalkers=[]; tNext=0; tT0=performance.now(); cancelAnimationFrame(tRaf); tRaf=requestAnimationFrame(titleLoop);
+  tWalkers=[]; tNext=0; tSim=0; tT0=performance.now(); cancelAnimationFrame(tRaf); tRaf=requestAnimationFrame(titleLoop);
 }
 function stopTitle(){ cancelAnimationFrame(tRaf); tRaf=null; }
 let tLast=0, TW=160;                       // TW: 오프닝 장면 가로 도트 수 (PC에서 화면 비율에 맞게 늘어남)
@@ -1947,7 +1948,8 @@ function fitTitle(){
 }
 addEventListener('resize', fitTitle);
 function titleLoop(ts){
-  const t=(ts-tT0)/1000, dt=Math.min(.1,(ts-(tLast||ts))/1000); tLast=ts;
+  // 하드 모드를 고르면 오프닝 장면(손님·배달·간판)도 음악처럼 1.6배 빨라짐
+  const dt=Math.min(.1,(ts-(tLast||ts))/1000)*(curMode==='hard'?1.6:1); tLast=ts; tSim+=dt; const t=tSim;
   const door = 74 + TOX();
   // 손님 등장 (넓을수록 조금 더 자주)
   if (t>=tNext){ const fromR=Math.random()<.6; tWalkers.push({look:makeLook(), x:fromR?TW+8:-14, dir:fromR?-1:1, sp:16+Math.random()*10});

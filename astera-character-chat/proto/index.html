@@ -161,6 +161,10 @@
   .modal p.story { cursor:pointer; }
   .needhint { margin:10px 14px 0; font-size:12px; color:var(--muted); display:flex; align-items:center; gap:6px; }
   .ep .st { margin-left:auto; font-size:11px; white-space:nowrap; }
+  .evbanner { margin:10px 14px 0; padding:11px 14px; border-radius:14px; background:linear-gradient(90deg,rgba(150,190,255,.16),rgba(255,200,230,.14)); border:1px solid var(--line); cursor:pointer; display:flex; flex-direction:column; gap:2px; font-size:13px; }
+  .evbanner span { color:var(--muted); font-size:12px; }
+  .ep.soon.on { border-style:solid; }
+  .ep.soon.on .thumb { filter:none; }
   .teaser { margin:8px 14px; padding:14px; border:1px dashed var(--line); border-radius:14px; font-size:13px; color:var(--muted); line-height:1.6; }
   .teaser .pill { margin-bottom:6px; display:inline-block; }
   .storybar { display:flex; gap:8px; }
@@ -254,7 +258,7 @@
 <script src="context.js?v=8"></script>
 <script src="characters.js?v=18"></script>
 <script src="portraits.js?v=5"></script>
-<script src="story.js?v=18"></script>
+<script src="story.js?v=19"></script>
 <script src="dialogue.js?v=8"></script>
 <script src="config.js"></script>
 <script>
@@ -322,7 +326,7 @@ function applyAffinity(id, tags) {
 
 // ---------- 화면: 목록 ----------
 function renderList() {
-  refreshMana(); S.current = null; for (const id in CHARACTERS) greetNewDay(id); save(); setChatMode(false);
+  refreshMana(); S.current = null; for (const id in CHARACTERS) greetNewDay(id); bdayTick(); save(); setChatMode(false);
   hdr.innerHTML = `<h1><span style="white-space:nowrap;display:inline-block"><span class="logo-star">✦</span><span class="logo">아스테라</span><span class="logo-star s2">✧</span></span><small class="logo-en">ASTERA${S.profile && S.profile.name ? `<span class="who"> · 계약자 ${esc(S.profile.name)}</span>` : ''}</small></h1><button class="hbtn" title="이용 방법" onclick="showGuide()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 0 1 4.8.9c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg><span>가이드</span></button><button class="hbtn" data-k="me" title="이름, 소개, 분위기 바꾸기" onclick="onboardProfile(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>내 정보</span></button><button class="hbtn dim" data-k="demo" title="시연용 개발 도구" onclick="toggleDev()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>시연</span></button>`;
   ftr.classList.add('hidden');
   refreshDaily();
@@ -331,6 +335,7 @@ function renderList() {
   let html = `<div class="tabs">${tab('chat', '채팅')}${tab('story', '스토리', newEps)}${tab('album', '앨범')}</div>`;
   if (S.tab === 'story') { main.innerHTML = html + storyHtml(); main.scrollTop = 0; return; }
   if (S.tab === 'album') { main.innerHTML = html + albumHtml(); main.scrollTop = 0; return; }
+  if (bdayOn() && S.bday) html += bdayBanner();
   if (S.group || S.groupOpen) html += `<div class="section">단체 채팅</div>${rowGroup()}`;
   html += `<div class="pairrow">${Object.keys(PAIRS).map(pk => `<div class="pcard" onclick="showPair('${pk}')"><img src="img/pair_${pk}_v.jpg" alt="${PAIRS[pk].name}" onerror="this.remove()"><div class="cap"><b>${PAIRS[pk].name}</b><small>${PAIRS[pk].members.map(m => CHARACTERS[m].name).join(' · ')}</small></div></div>`).join('')}</div>`;
   for (const pk in PAIRS) {
@@ -420,12 +425,14 @@ function renderFooter(id) {
   const fold = c.stage >= 2 && S.mana > 0 && !c.lastRisk?.match(/crisis|check/);
   if (fold) note(id, 'fold', '이제 추천 답장은 "✦ 추천" 안에 있어요. 편하게 직접 말 걸어 보세요.');
   const inv = c.invite != null; // 장면 초대 중에는 답 두 개만
-  const shown = inv ? [INVITE_ANS.yes, INVITE_ANS.no] : fold && !OPEN_SUGGEST ? q.filter(t => t === hq) : q;
+  const bq = !inv && bdayQuick(id); // 기간 한정 이벤트의 답
+  let shown = inv ? [INVITE_ANS.yes, INVITE_ANS.no] : fold && !OPEN_SUGGEST ? q.filter(t => t === hq) : q;
+  if (bq) shown = bq.only ? bq.list : [...bq.list, ...shown.filter(t => !bq.list.includes(t))];
   // 행동 칩 (C-12): 3단계부터, 함께 있는 장면에서만
   const meet = c.stage >= 2 && c.scene && c.scene.mode === 'meet';
   if (meet && S.mana > 0) note(id, 'act', '같이 있을 때는 "행동"으로 몸짓도 보낼 수 있어요. 괄호 안이 행동이 돼요.');
   const qb = t => `<button ${t === hq ? 'class="hook"' : ''} onclick="send(${JSON.stringify(t).replace(/"/g,'&quot;')}, true)">${esc(t)}</button>`;
-  ftr.innerHTML = `<div class="quick">${shown.map(qb).join('')}${fold && !inv ? `<button class="sugg" onclick="OPEN_SUGGEST=!OPEN_SUGGEST;renderFooter('${id}')">${OPEN_SUGGEST ? '접기' : '✦ 추천'}</button>` : ''}</div>
+  ftr.innerHTML = `<div class="quick">${shown.map(qb).join('')}${fold && !inv && !(bq && bq.only) ? `<button class="sugg" onclick="OPEN_SUGGEST=!OPEN_SUGGEST;renderFooter('${id}')">${OPEN_SUGGEST ? '접기' : '✦ 추천'}</button>` : ''}</div>
     <div class="inputrow">${meet && S.mana > 0 ? '<button class="actchip" onclick="insertAct()" title="행동 넣기">행동</button>' : ''}<input id="inp" placeholder="${S.mana > 0 ? (meet ? '말이나 (행동)을 적어 보세요' : '자유롭게 말 걸기') : '오늘 계약의 마력을 다 썼어요'}" maxlength="200" ${S.mana > 0 ? '' : 'disabled'}
       onkeydown="if(event.key==='Enter'&&!event.isComposing)sendInput()"><button class="send" onclick="sendInput()" ${S.mana > 0 ? '' : 'disabled'}>전송</button></div>
     ${S.mana <= 0 ? `<div class="mana out"><span>✦ 마력은 내일 다시 차요 · 위의 빠른 답장으로는 계속 대화할 수 있어요</span></div>`
@@ -468,6 +475,7 @@ async function send(text, quick) {
   if (quick) { c.usedQuick = [...(c.usedQuick || []), text].slice(-12); } c.lastQuick = quick ? text : null;
   track('send', { id, quick, len:text.length, stage:c.stage });
   // 장면 초대에 대한 답: 수락하면 그 자리로 가고, 거절하면 오늘은 더 부르지 않음 (C-11)
+  if (quick && await bdayAnswer(id, text)) { save(); busy = false; renderFooter(id); setInputs(true); scrollDown(); return; }
   if (quick && c.invite != null && (text === INVITE_ANS.yes || text === INVITE_ANS.no)) {
     const sc = SCENES[id][c.invite]; c.invite = null; c.sceneDay = today(); await wait(600);
     if (text === INVITE_ANS.yes) await enterScene(id, sc);
@@ -647,7 +655,7 @@ async function callLLM(id, text) {
   const history = c.history.filter(m => m.role === 'me' || m.role === 'char').slice(-60).map(m => ({ role: m.role === 'me' ? 'user' : 'char', text: m.text }));
   const headers = { 'Content-Type':'application/json' };
   if (CFG.anonKey) { headers.Authorization = 'Bearer ' + CFG.anonKey; headers.apikey = CFG.anonKey; }
-  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, lastRisk: c.lastRisk || 'none', episodes: storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; }), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {}, scene: c.scene ? { mode: c.scene.mode, time: c.scene.time, place: c.scene.place, text: c.scene.text } : null }) });
+  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, lastRisk: c.lastRisk || 'none', episodes: bdayMemo(id).concat(storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; })), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {}, scene: c.scene ? { mode: c.scene.mode, time: c.scene.time, place: c.scene.place, text: c.scene.text } : null }) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   if (!Array.isArray(j.bubbles) || !j.bubbles.length) throw new Error('빈 응답');
@@ -743,8 +751,68 @@ function eventsHtml() {
   // 가까운 것만: 앞으로 45일 안에 열리는 이벤트 (없으면 가장 가까운 하나)
   const all = EVENTS.map(ev => ({ ...ev, dd: eventDays(ev) })).sort((a, b) => a.dd - b.dd);
   const list = all.filter(ev => ev.dd <= 45).length ? all.filter(ev => ev.dd <= 45) : all.slice(0, 1);
-  return `<div class="actsec"><h3>이벤트<span>업데이트 예정</span></h3><p>날짜에 맞춰 열리는 한정 이야기예요. 곧 열릴 이벤트의 일정과 내용을 미리 볼 수 있어요.</p></div>`
+  return (bdayOn() ? `<div class="actsec"><h3>진행 중 이벤트<span>12/${BDAY.until}까지</span></h3><p>지금 참여할 수 있는 기간 한정 이벤트예요.</p></div>` + bdayRow() : '')
+    + `<div class="actsec"><h3>이벤트<span>업데이트 예정</span></h3><p>날짜에 맞춰 열리는 한정 이야기예요. 곧 열릴 이벤트의 일정과 내용을 미리 볼 수 있어요.</p></div>`
     + list.map((ev, i) => `<div class="ep soon" onclick="showEvent('${ev.id}')"><div class="thumb" style="background-image:url('${ev.bg}')"></div><div style="min-width:0"><div class="t">${ev.title}</div><div class="c">${ev.grade} · ${ev.when}</div></div><div class="st">${i === 0 ? `<span class="pill">D-${ev.dd}</span>` : `<span style="color:var(--muted);font-size:12px">D-${ev.dd}</span>`}</div></div>`).join('');
+}
+// ---------- 기간 한정 이벤트: 세라핀 몰래 생일 준비 (story.js BDAY) ----------
+function kst() { const d = new Date(Date.now() + 9*3600000 + (S.dayOffset || 0) * DAY_MS); return { m: d.getUTCMonth() + 1, d: d.getUTCDate() }; }
+function bdayOn() { const t = kst(); return t.m === 12 && t.d <= BDAY.until; }
+function bdayLeft() { return BDAY.day - kst().d; }
+function BD() { return S.bday = S.bday || { st:{}, sera:null, pick:null }; }
+function bdayHeard() { return BDAY.order.filter(id => BD().st[id] === 'done'); }
+function bdayPush(id, lines, emo) { fixCall(id, lines).forEach(t => S.chars[id].history.push({ role:'char', text:t, emo: emo || 'happy' })); S.chars[id].unread = true; }
+// 목록을 그릴 때: 이미 대화해 본 도우미가 한 명씩 차례로 도움을 청하고, 둘 이상 들으면 세라핀이 눈치챔
+function bdayTick() {
+  if (!bdayOn() || !S.onboarded) return; const b = BD(); if (b.pick) return;
+  const talked = id => S.chars[id].history.some(m => m.role === 'me');
+  const busy = BDAY.order.some(id => b.st[id] === 'asked' || b.st[id] === 'pitched');
+  if (!busy) { const nx = BDAY.order.find(id => !b.st[id] && talked(id));
+    if (nx) { S.chars[nx].history.push({ role:'sys', text:'🎂 기간 한정 이벤트 · ' + BDAY.title }); bdayPush(nx, BDAY.ask[nx]); b.st[nx] = 'asked'; track('bday', { step:'ask', id:nx }); } }
+  if (!b.sera && bdayHeard().length >= 2 && talked('serafin')) { bdayPush('serafin', BDAY.sus, 'normal'); b.sera = 'asked'; track('bday', { step:'sus' }); }
+}
+function bdayQuick(id) {
+  if (!S.bday || !bdayOn()) return null; const b = S.bday, st = b.st[id];
+  if (id === 'serafin') return b.sera === 'asked' ? { list: Object.keys(BDAY.susAns), only:true } : null;
+  if (st === 'asked') return { list: BDAY.Q.ask, only:true };
+  if (st === 'pitched') return { list: BDAY.Q.pitch, only:true };
+  if (st === 'later' && !b.pick) return { list: [BDAY.Q.later], only:false };
+  return null;
+}
+async function bdayAnswer(id, text) {
+  const q = bdayQuick(id); if (!q || !q.list.includes(text)) return false;
+  const b = S.bday, say = async (lines, emo) => { await wait(600); for (const t of fixCall(id, lines)) { pushMsg(id, 'char', t, emo || 'happy'); await wait(350); } };
+  if (id === 'serafin') { b.sera = text === '비밀이야' ? 'secret' : 'denied'; await say(BDAY.susAns[text], 'flustered'); }
+  else if (text === BDAY.Q.ask[0] || text === BDAY.Q.later) { b.st[id] = 'pitched'; await say(BDAY.pitch[id]); }
+  else if (text === BDAY.Q.ask[1]) { b.st[id] = 'later'; await say(BDAY.later[id], 'normal'); }
+  else {
+    b.st[id] = 'done'; b.like = { ...(b.like || {}), [id]: text === BDAY.Q.pitch[0] };
+    await say(text === BDAY.Q.pitch[0] ? BDAY.like[id] : BDAY.other[id]);
+    const n = bdayHeard().length;
+    const nx = BDAY.order.find(k => !b.st[k]), nm = nx && CHARACTERS[nx].name, josa = nm && /[가-힣]/.test(nm.at(-1)) && (nm.charCodeAt(nm.length - 1) - 0xAC00) % 28 ? '과' : '와';
+    pushMsg(id, 'sys', `🎂 선물 후보 ${n}/3` + (n >= 2 ? ' · 스토리 탭 「진행 중 이벤트」에서 최종 선물을 고를 수 있어요' : '') + (nx ? ` · ${nm}${josa}도 대화해 보면 연락이 와요` : ''));
+  }
+  track('bday', { step: id === 'serafin' ? 'susAns' : b.st[id], id, a: text });
+  return true;
+}
+// AI 모드: 도우미들은 함께 준비한 일을 기억 (세라핀에게는 비밀이라 넘기지 않음)
+function bdayMemo(id) { const b = S.bday; if (!b || id === 'serafin' || !bdayHeard().length) return []; return [b.pick ? `세라핀 몰래 생일 준비 (선물: ${BDAY.gift[b.pick]})` : '세라핀 몰래 생일 선물 준비 중']; }
+function bdayStatus() { const b = BD(), n = bdayHeard().length; return b.pick ? `선물 결정 · ${BDAY.gift[b.pick]}` : `선물 후보 ${n}/3`; }
+function bdayBanner() { return `<div class="evbanner" onclick="showBday()"><b>🎂 ${BDAY.title}</b><span>${bdayStatus()} · 생일까지 D-${bdayLeft()}</span></div>`; }
+function bdayRow() { return `<div class="ep soon on" onclick="showBday()"><div class="thumb" style="background-image:url('img/full/serafin_cat_happy.jpg')"></div><div style="min-width:0"><div class="t">${BDAY.title}</div><div class="c">${bdayStatus()} · 12/${BDAY.until}까지</div></div><div class="st"><span class="pill">진행 중</span></div></div>`; }
+function showBday() {
+  const b = BD(), heard = bdayHeard(); track('bday', { step:'open' });
+  const rows = BDAY.order.map(id => { const st = b.st[id];
+    return `<span>${CHARACTERS[id].name}</span><b>${st === 'done' ? `${BDAY.gift[id]}${b.like && b.like[id] ? ' 👍' : ''}` : st ? '이야기 중' : '아직 연락 없음'}</b>`; }).join('');
+  const pick = b.pick ? `<p style="margin-top:12px">최종 선물은 <b>${BDAY.gift[b.pick]}</b>. 12월 21일 생일 당일 이야기에 반영돼요 (업데이트 예정).</p>`
+    : heard.length >= 2 ? `<div class="kicker" style="margin-top:14px">최종 선물 고르기</div>${heard.map(id => `<button class="btn ghost" style="margin-top:6px" onclick="bdayPick('${id}')">${BDAY.gift[id]} <small>· ${CHARACTERS[id].name}의 생각</small></button>`).join('')}`
+    : `<p style="font-size:13px;color:var(--muted);margin-top:12px">선물 후보를 두 개 이상 들으면 최종 선물을 고를 수 있어요. 카이엔·노엘·이리스와 대화해 보면 차례로 연락이 와요.</p>`;
+  modal(`<img class="bigimg" src="img/full/serafin_cat_happy.jpg" alt="" onerror="this.remove()"><div class="kicker">기간 한정 이벤트 · 12/1 ~ 12/${BDAY.until} · 생일까지 D-${bdayLeft()}</div><h2>${BDAY.title}</h2>`
+    + `<p>12월 21일은 세라핀의 생일. 크리스마스에 묻히지 않게, 세라핀 몰래 셰어하우스 사람들과 선물을 준비해요.</p><div class="prof" style="margin-top:10px">${rows}</div>${pick}<button class="btn" style="margin-top:12px" onclick="closeModal()">닫기</button>`);
+}
+function bdayPick(id) {
+  const b = BD(); if (b.pick) return; b.pick = id; bdayPush(id, BDAY.picked[id]); track('bday', { step:'pick', gift:id, heard: bdayHeard().length });
+  save(); showBday(); if (!S.current) renderList();
 }
 function showEvent(id) {
   const ev = EVENTS.find(e => e.id === id); if (!ev) return; track('eventPeek', { id });

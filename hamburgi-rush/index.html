@@ -502,12 +502,13 @@
   .title.m-hard .tlogo span{animation-duration:.7s,.8s}
   .title.m-hard .tbig{animation-duration:.7s} .title.m-hard .tblink{animation-duration:.5s}   /* 하드: 버튼·안내도 빠르게 */
   .title.m-hard .tsub{color:#ff5a3c}
-  .title.m-hard #tcv{filter:saturate(1.5) hue-rotate(-18deg) contrast(1.1) brightness(.85);box-shadow:0 0 0 3px #ff5a1f,0 0 28px #ff3c00;animation:fadein .8s .3s backwards,frameFire 2.8s ease-in-out infinite}   /* fadein도 같이 둬서 모드 바꿀 때 그림이 다시 깜빡 나타나지 않게 */
-  /* 그림 테두리 불빛: 2.8초에 걸쳐 천천히 일렁임 (눈 안 아프게 변화 폭 작게) */
+  .title.m-hard #tcv{filter:saturate(1.5) hue-rotate(-18deg) contrast(1.1) brightness(.85);box-shadow:0 0 0 3px #ff5a1f,0 0 28px #ff3c00;animation:fadein .8s .3s backwards,frameFire 1.1s ease-in-out infinite}   /* fadein도 같이 둬서 모드 바꿀 때 그림이 다시 깜빡 나타나지 않게 */
+  /* 그림 테두리 불빛: 1.1초에 2번 출렁, 세기·색은 매번 JS가 새로 뽑음(fireVary) */
+  .title.m-hard #tcv{--fb1:30px;--fs1:4px;--fc1:#ff5a00;--fb2:24px;--fs2:2px;--fc2:#ff7a1a}
   @keyframes frameFire{
-    0%,100%{box-shadow:0 0 0 3px #ff5a1f,0 0 24px 2px #ff3c00}
-    40%    {box-shadow:0 0 0 3px #ff6a26,0 0 32px 5px #ff4a00}
-    70%    {box-shadow:0 0 0 3px #ff5a1f,0 0 27px 3px #ff4000}}
+    0%,100%{box-shadow:0 0 0 3px #ff5a1f,0 0 20px 1px #ff3c00}
+    35%    {box-shadow:0 0 0 3px #ff5a1f,0 0 var(--fb1) var(--fs1) var(--fc1)}
+    70%    {box-shadow:0 0 0 3px #ff5a1f,0 0 var(--fb2) var(--fs2) var(--fc2)}}
   .title.m-item{background:radial-gradient(#ffd34d 1.5px,transparent 2px) 0 0/90px 90px,radial-gradient(#fff 1px,transparent 1.5px) 30px 40px/60px 60px,radial-gradient(circle at 50% 30%,#4a2a7a,#0e0820 70%);
     animation:twinkle 2.4s linear infinite}
   @keyframes twinkle{to{background-position:0 90px,30px 100px,0 0}}
@@ -1955,6 +1956,11 @@ function fitTitle(){
   tcv.style.width = (TW*sc)+'px'; tcv.style.height = (120*sc)+'px';
 }
 addEventListener('resize', fitTitle);
+// 하드 시작 화면 그림 테두리: 한 번 출렁일 때마다 세기·색을 새로 뽑아서 매번 다르게
+const FIRE_C = ['#ff3c00','#ff5a00','#ff7a1a','#e42a00','#ff9a2a','#ff4a3c'];
+function fireVary(){ const r=(a,b)=>a+Math.random()*(b-a), c=()=>FIRE_C[Math.floor(Math.random()*FIRE_C.length)];
+  [['1',22,40,1,7],['2',18,32,0,5]].forEach(([k,b0,b1,s0,s1])=>{ tcv.style.setProperty('--fb'+k, r(b0,b1).toFixed(0)+'px'); tcv.style.setProperty('--fs'+k, r(s0,s1).toFixed(0)+'px'); tcv.style.setProperty('--fc'+k, c()); }); }
+tcv.addEventListener('animationiteration', e=>{ if (e.animationName==='frameFire') fireVary(); });
 function titleLoop(ts){
   // 하드 모드를 고르면 오프닝 장면(손님·배달·간판)도 음악처럼 1.6배 빨라짐
   const dt=Math.min(.1,(ts-(tLast||ts))/1000)*(curMode==='hard'?1.6:1); tLast=ts; tSim+=dt; const t=tSim;

@@ -275,6 +275,11 @@
   .tchips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:640px;animation:fadein 1s .9s backwards}
   .tchips span{font-size:clamp(10px,1.5vh,13px);color:#2b1d14;background:#ffd34d;border:2px solid #2b1d14;padding:3px 7px;box-shadow:2px 2px 0 #e4002b}
   @media (max-height:700px){ .tchips{display:none} }
+  .title.short .tchips{display:none}
+  @media (max-width:879px){   /* 모바일: 내용이 화면보다 길면 위아래가 잘리지 않고 스크롤되게 (짧으면 그대로 가운데) */
+    .title{justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch}
+    .title > .ttop{margin-top:auto} .title > .tmenu{margin-bottom:auto}
+  }
 
   @media (min-width:880px){
     #app{max-width:calc((100dvh - 500px) * 160 / 112 + 16px)}
@@ -2036,7 +2041,17 @@ const TOX = () => Math.round((TW-160)/2);  // 가게를 가운데 두기 위한 
 // PC: 오프닝 그림을 화면 비율에 맞춰 가로로 넓힘
 function fitTitle(){
   if (!matchMedia('(min-width:880px)').matches){
-    if (tcv.width!==160){ tcv.width=160; TW=160; } tcv.style.width=''; tcv.style.height=''; return;
+    if (tcv.width!==160){ tcv.width=160; TW=160; } tcv.style.height='';
+    // 모바일: 다른 줄들이 차지하고 남는 높이만큼만 그림을 키워서 아래 버튼이 화면 밖으로 안 밀리게 함
+    // (인스타·카톡 앱 안 브라우저처럼 화면이 낮으면 안내 칩을 숨기고, 그래도 모자라면 스크롤)
+    const t=$('titleOv'); if (t.classList.contains('hide')) return;
+    const fit = () => { const cs=getComputedStyle(t), gap=parseFloat(cs.rowGap)||0; let used=parseFloat(cs.paddingTop)+parseFloat(cs.paddingBottom), n=0;
+      for (const c of t.children){ if (c===tcv || getComputedStyle(c).display==='none' || getComputedStyle(c).position==='absolute') continue; used+=c.offsetHeight; n++; }
+      used += gap*n; return innerHeight-used; };
+    t.classList.remove('short'); tcv.style.width='';
+    let h=fit(); if (h<240){ t.classList.add('short'); h=fit(); }
+    const w=Math.max(170, Math.min(innerWidth*0.94, h*4/3)); tcv.style.width=w+'px';
+    return;
   }
   const availH = Math.max(180, innerHeight - (innerHeight>920 ? 520 : innerHeight>700 ? 480 : 330));
   const availW = Math.min(innerWidth*0.94, 1760);
@@ -2046,6 +2061,7 @@ function fitTitle(){
   tcv.style.width = (TW*sc)+'px'; tcv.style.height = (120*sc)+'px';
 }
 addEventListener('resize', fitTitle);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);   // 글꼴이 늦게 와서 글자 높이가 바뀌어도 다시 맞춤
 // 하드 시작 화면 그림 테두리: 한 번 출렁일 때마다 세기·색을 새로 뽑아서 매번 다르게
 const FIRE_C = ['#ff3c00','#ff5a00','#ff7a1a','#e42a00','#ff9a2a','#ff4a3c'];
 function fireVary(){ const r=(a,b)=>a+Math.random()*(b-a), c=()=>FIRE_C[Math.floor(Math.random()*FIRE_C.length)];

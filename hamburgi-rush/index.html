@@ -385,6 +385,23 @@
   .stab{flex:1;font-family:inherit;font-size:13px;padding:8px 4px;border:2px solid var(--line);background:#e3cfa6;color:var(--ink);cursor:pointer}
   .stab.on{background:#fff;box-shadow:inset 0 -3px 0 var(--red)}
   .sk.sk-t img{width:96px;height:72px;border:2px solid var(--line)}
+  /* 상점 페이지: 6개씩 보고 ◀ ▶ / 스와이프로 넘기기 */
+  .shopbar{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--sub);margin:2px 0 6px}
+  .shopbar b{color:#b36b00;font-family:"Galmuri9";font-size:13px}
+  .shopview{overflow:hidden;touch-action:pan-y}
+  .skins.slideL{animation:slideL .25s ease-out} .skins.slideR{animation:slideR .25s ease-out}
+  @keyframes slideL{from{transform:translateX(40px);opacity:0}} @keyframes slideR{from{transform:translateX(-40px);opacity:0}}
+  .shopnav{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0 4px}
+  .pgbtn{font-family:inherit;font-size:14px;width:40px;height:32px;border:3px solid var(--line);background:#ffd34d;color:var(--ink);cursor:pointer;box-shadow:inset 0 -3px 0 rgba(43,29,20,.2)}
+  .pgbtn:active{transform:translateY(2px);box-shadow:inset 0 3px 0 rgba(43,29,20,.2)}
+  .pgbtn:disabled{background:#e3cfa6;opacity:.5;cursor:default}
+  .pgdots{display:flex;gap:6px} .pgdots i{width:10px;height:10px;border:2px solid var(--line);background:#fff;cursor:pointer}
+  .pgdots i.on{background:var(--red)}
+  .sk .skp{font-size:10px;color:var(--sub)}
+  /* NEW 표시 (기기마다 한 번 누르면 사라짐) */
+  .hasnew{position:relative}
+  .newb{position:absolute;top:-8px;right:-6px;z-index:2;background:#e4002b;color:#fff;font-family:"Galmuri9";font-size:9px;line-height:1;padding:3px 4px;border:2px solid #2b1d14;pointer-events:none;animation:newHop 1.2s ease-in-out infinite}
+  @keyframes newHop{50%{transform:translateY(-2px)}}
 
   /* ===== 계정 ===== */
   .acct{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:12px;color:#fff4dc;animation:fadein 1s 1.1s backwards}
@@ -635,7 +652,7 @@
     </div>
     <div class="mdesc" id="modeDesc"></div>
     <button class="btn b-go tbig" id="btnTitleStart">▶ 영업 시작</button>
-    <button class="btn b-tut" id="btnTitleTut">🎓 처음이라면? 신입 교육 (30초)</button>
+    <button class="btn b-tut" id="btnTitleTut">🎓 처음이라면? 튜토리얼 (30초)</button>
     <div class="trow">
       <button class="btn b-sorry" id="btnHow">📖 영업 방법</button>
       <button class="btn b-clear" id="btnRank">🏆 매출 랭킹</button>
@@ -680,7 +697,7 @@
     <p class="keyhint">⌨ PC: 1~6 메뉴 · W 전달 · A 품절 메뉴 취소 · S 비우기 · D 아이템 (Space도 전달)</p>
     <div class="trow">
       <button class="btn b-clear" data-close="howOv">닫기</button>
-      <button class="btn b-shop" id="btnTut">🎓 신입 교육</button>
+      <button class="btn b-shop" id="btnTut">🎓 튜토리얼</button>
       <button class="btn b-go" id="btnStart">▶ 바로 오픈</button>
     </div>
   </div>
@@ -700,7 +717,7 @@
   <div class="tut-step" id="tutStep"></div>
   <div class="tut-title" id="tutTitle"></div>
   <div class="tut-text" id="tutText"></div>
-  <div class="tut-btns"><button class="btn b-clear" id="tutSkip">교육 건너뛰기</button><button class="btn b-go" id="tutNext">다음 ▶</button></div>
+  <div class="tut-btns"><button class="btn b-clear" id="tutSkip">건너뛰기</button><button class="btn b-go" id="tutNext">다음 ▶</button></div>
 </div>
 
 <div class="cd hide" id="cdOv"><div class="cd-in"><div class="cd-num" id="cdNum">3</div><div class="cd-sub" id="cdSub"></div></div></div>
@@ -724,7 +741,9 @@
     <div class="stabs"><button class="stab on" data-tab="skin">👕 알바생 옷</button><button class="stab" data-tab="theme">🏪 매장 인테리어</button></div>
     <div class="shopc">보유 코인 🪙 <b id="shopCoins">0</b> <span>· 100점 = 🪙1</span></div>
     <div class="acct acct-shop"></div>
-    <div class="skins" id="skinGrid"></div>
+    <div class="shopbar"><span id="shopHave"></span><span id="shopPg"></span></div>
+    <div class="shopview"><div class="skins" id="skinGrid"></div></div>
+    <div class="shopnav"><button class="pgbtn" id="shopPrev" aria-label="이전 페이지">◀</button><div class="pgdots" id="shopDots"></div><button class="pgbtn" id="shopNext" aria-label="다음 페이지">▶</button></div>
     <div class="trow"><button class="btn b-clear" data-close="shopOv">닫기</button></div>
   </div>
 </div>
@@ -825,6 +844,9 @@ const SKINS = [
   {id:'gold',  n:'골드 VIP',    price:1000, pal:{R:'#d4a017', W:'#fff3b0', H:'#e4002b', P:'#5a4230'}},
   {id:'night', n:'미드나잇',    price:1500, pal:{R:'#1f2a5a', W:'#9ad1ff', H:'#b8b8b8', P:'#111833'}},
   {id:'fire',  n:'불꽃 하드',   price:2000, pal:{R:'#ff5a1f', W:'#ffd34d', H:'#1c1c1c', P:'#3a1a0a'}},
+  {id:'sky',   n:'하늘 소다',   price:2500, pal:{R:'#5ec8f2', W:'#ffffff', H:'#2b4a6b', P:'#2e3a59'}},
+  {id:'grape', n:'포도 슬러시', price:3000, pal:{R:'#7b4fd1', W:'#f3e8ff', H:'#2b1d14', P:'#3a2a5a'}},
+  {id:'royal', n:'로열 점장',   price:4000, pal:{R:'#8f0018', W:'#ffd34d', H:'#f4f1de', P:'#1c1c1c'}},
 ];
 const W$ = {
   get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } },
@@ -840,7 +862,7 @@ function addCoins(n){ W$.set('hbr_coins', coins()+n); }
 // spawn 손님·배달 간격 배수, pat 기다려 주는 시간 배수, ev 품절 간격 배수, restock 재입고 초, coin 코인 배수
 const MODES = {
   normal:{n:'일반',   icon:'🍔', desc:'기본 규칙 · 60초 피크타임',                                  spawn:1,   pat:1,   ev:1,  restock:8,  coin:1},
-  hard:  {n:'하드',   icon:'🔥', desc:'손님이 더 자주·급하게 와요 · 품절도 더 자주 나요 · 코인 ×1.2', spawn:.72, pat:.78, ev:.6, restock:12, coin:1.2},
+  hard:  {n:'하드',   icon:'🔥', desc:'손님이 더 자주·급하게 와요 · 품절도 더 자주 나요 · 코인 ×1.2', spawn:.625, pat:.72, ev:.6, restock:12, coin:1.2},
   item:  {n:'아이템', icon:'🎁', desc:'주문을 완료하면 아이템 상자가 나와요 · D 키나 버튼으로 사용',     spawn:.93, pat:1,   ev:.9, restock:8,  coin:1, items:true, score:1.2},   // 점수: 일반의 2배 안팎이 되도록
 };
 let curMode = W$.get('hbr_mode','normal'); if (!MODES[curMode]) curMode='normal';
@@ -871,6 +893,9 @@ const THEMES = [
   {id:'gold',  n:'골드 프리미엄', price:1200, c:{wall:'#2b1d14',stripe:'#3a2a1e',band:'#d4a017',dot:'#fff3b0',board:'#14100c',ctop:'#d4a017',cbody:'#5a4230',cline:'#3a2a1e',side:'#1a120c',sideTop:'#d4a017',f1:'#3a2a1e',f2:'#4a3626'}},
   {id:'retro', n:'레트로 체커',   price:1600, c:{wall:'#fff3d6',stripe:'#ffe7b0',band:'#e4002b',dot:'#ffd34d',board:'#2b1d14',ctop:'#e4002b',cbody:'#b8001f',cline:'#8f0018',side:'#2b2b33',sideTop:'#e4002b',f1:'#ffffff',f2:'#2b2b33'}},
   {id:'forest',n:'숲속 오두막',   price:2200, c:{wall:'#dfeccf',stripe:'#cfe0bb',band:'#3f8f4a',dot:'#f7c948',board:'#1f3320',ctop:'#8b5a2b',cbody:'#6b4220',cline:'#4f2f15',side:'#2f4a2f',sideTop:'#56ad5f',f1:'#c9b48a',f2:'#b59e72'}},
+  {id:'snow',  n:'겨울 눈꽃',     price:2600, c:{wall:'#eef6ff',stripe:'#dbe9fb',band:'#4a7fd1',dot:'#ffffff',board:'#1f2f4a',ctop:'#c9d9ec',cbody:'#9fb6d1',cline:'#7f98b8',side:'#5a6f8a',sideTop:'#9fb6d1',f1:'#ffffff',f2:'#e3eefa'}},
+  {id:'sunset',n:'노을 루프탑',   price:3200, c:{wall:'#ffd6a8',stripe:'#ffc488',band:'#e4572e',dot:'#ffe8a3',board:'#3a1f2b',ctop:'#a8553a',cbody:'#7a3a28',cline:'#5a2a1c',side:'#5a2a3a',sideTop:'#e4572e',f1:'#f2b38a',f2:'#e09a6f'}},
+  {id:'space', n:'우주 정거장',   price:4000, c:{wall:'#14162e',stripe:'#1d2045',band:'#9b5cff',dot:'#ffe66b',board:'#0a0b18',ctop:'#c0c6d8',cbody:'#5c6480',cline:'#3e4560',side:'#0f1124',sideTop:'#9b5cff',f1:'#2a2d4a',f2:'#1f2240'}},
 ];
 const ownedTh = () => W$.get('hbr_owned_th', ['basic']);
 const themeId = () => { const id=W$.get('hbr_theme','basic'); return ownedTh().includes(id) ? id : 'basic'; };
@@ -1579,7 +1604,7 @@ function start(mode){                     // mode: undefined(일반) | 'tutorial
 function countdown(afterTut){
   const ov=$('cdOv'), num=$('cdNum'), sub=$('cdSub');
   S.paused=true; S.countdown=true; ov.classList.remove('hide');
-  const seq = (afterTut ? [['🎓 신입 교육 수료!','이제 진짜 영업이에요 · 60초']] : []).concat([['3',''],['2',''],['1',''],['영업 시작!','']]);
+  const seq = (afterTut ? [['🎓 튜토리얼 완료!','이제 진짜 영업이에요 · 60초']] : []).concat([['3',''],['2',''],['1',''],['영업 시작!','']]);
   let i=0;
   const step=()=>{
     if (!S || !S.countdown) return;
@@ -1614,13 +1639,20 @@ function renderModes(){
   $('titleOv').classList.toggle('m-hard', curMode==='hard'); $('titleOv').classList.toggle('m-item', curMode==='item');
   try{ SND.setMode(curMode); }catch(e){}
 }
-document.querySelectorAll('#modePick .mode').forEach(b=>b.onclick=()=>{ curMode=b.dataset.mode; W$.set('hbr_mode', curMode); SND.sfx('click'); renderModes(); track('mode_pick', {game_mode:curMode}); });
+document.querySelectorAll('#modePick .mode').forEach(b=>b.onclick=()=>{ curMode=b.dataset.mode; if (curMode!=='normal') seeNew(curMode); W$.set('hbr_mode', curMode); SND.sfx('click'); renderModes(); track('mode_pick', {game_mode:curMode}); });
 $('btnItem').addEventListener('pointerdown',e=>{e.preventDefault(); useItem();});
 document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).classList.add('hide'));
 $('btnHome').onclick=()=>{ flushSubmit(); showTitle(); };
 $('btnShop').onclick=openShop; $('btnShop2').onclick=openShop;
 // ---- 상점 화면 (탭: 알바생 옷 / 매장 인테리어) ----
 let shopTab = 'skin';
+const SHOP_PER = 6, shopPage = {skin:0, theme:0};   // 한 페이지에 6개씩, 옆으로 넘기기
+function shopGo(d){
+  const T=SHOP[shopTab], pages=Math.ceil(T.list().length/SHOP_PER), np=Math.max(0,Math.min(pages-1, shopPage[shopTab]+d));
+  if (np===shopPage[shopTab]) return;
+  shopPage[shopTab]=np; SND.sfx('click'); renderShop();
+  const g=$('skinGrid'); g.classList.remove('slideL','slideR'); void g.offsetWidth; g.classList.add(d>0?'slideL':'slideR');
+}
 const SHOP = {
   skin:  {list:()=>SKINS,  owned, cur:skinId,  key:'hbr_owned',    eqKey:'hbr_skin',  img:k=>toImg(WORKER, k.pal, 12, 18, 4), cls:'sk-p'},
   theme: {list:()=>THEMES, owned:ownedTh, cur:themeId, key:'hbr_owned_th', eqKey:'hbr_theme', img:t=>themePreview(t.c), cls:'sk-t'},
@@ -1628,8 +1660,15 @@ const SHOP = {
 function renderShop(){
   $('shopCoins').textContent = coins().toLocaleString();
   document.querySelectorAll('#shopOv .stab').forEach(b=>b.classList.toggle('on', b.dataset.tab===shopTab));
-  const T=SHOP[shopTab], have=T.owned(), cur=T.cur(), c=coins();
-  $('skinGrid').innerHTML = T.list().map(k=>{
+  const T=SHOP[shopTab], have=T.owned(), cur=T.cur(), c=coins(), all=T.list(), pages=Math.ceil(all.length/SHOP_PER);
+  shopPage[shopTab] = Math.max(0, Math.min(pages-1, shopPage[shopTab]));
+  const pg=shopPage[shopTab];
+  $('shopHave').innerHTML = `${shopTab==='skin'?'👕 모은 옷':'🏪 모은 인테리어'} <b>${all.filter(k=>have.includes(k.id)).length}</b> / ${all.length}`;
+  $('shopPg').textContent = `${pg+1} / ${pages} 페이지`;
+  $('shopDots').innerHTML = Array.from({length:pages},(_,i)=>`<i class="${i===pg?'on':''}" data-pg="${i}"></i>`).join('');
+  $('shopDots').querySelectorAll('[data-pg]').forEach(d=>d.onclick=()=>shopGo(+d.dataset.pg - pg));
+  $('shopPrev').disabled = pg===0; $('shopNext').disabled = pg===pages-1;
+  $('skinGrid').innerHTML = all.slice(pg*SHOP_PER, pg*SHOP_PER+SHOP_PER).map(k=>{
     const own = have.includes(k.id), on = k.id===cur;
     const btn = on ? `<button class="btn sk-on" disabled>✔ 사용 중</button>`
              : own ? `<button class="btn b-go" data-eq="${k.id}">사용하기</button>`
@@ -1650,12 +1689,34 @@ function equipItem(id){
   renderShop(); refreshSkin(); track('shop_equip', {item:shopTab+':'+id});
 }
 document.querySelectorAll('#shopOv .stab').forEach(b=>b.addEventListener('click',()=>{ shopTab=b.dataset.tab; renderShop(); }));
+$('shopPrev').onclick=()=>shopGo(-1); $('shopNext').onclick=()=>shopGo(1);
+// 옆으로 밀어서 넘기기 (모바일 스와이프)
+{ let sx=null, sy=0; const v=document.querySelector('#shopOv .shopview');
+  v.addEventListener('touchstart', e=>{ sx=e.touches[0].clientX; sy=e.touches[0].clientY; }, {passive:true});
+  v.addEventListener('touchend', e=>{ if (sx==null) return; const dx=e.changedTouches[0].clientX-sx, dy=e.changedTouches[0].clientY-sy; sx=null;
+    if (Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)) shopGo(dx<0?1:-1); }); }
+// PC: 상점이 열려 있을 때 ← → 로 넘기기
+document.addEventListener('keydown', e=>{ if ($('shopOv').classList.contains('hide')) return;
+  if (e.key==='ArrowRight'){ e.preventDefault(); shopGo(1); } else if (e.key==='ArrowLeft'){ e.preventDefault(); shopGo(-1); } });
 function refreshSkin(){
   const img=document.querySelector('#cast img'); if (img) img.src = toImg(WORKER, skinPal(), 12, 18, 4);
   syncCoins(); if (S) draw();
 }
 function syncCoins(){ document.querySelectorAll('.coinNow').forEach(e=>e.textContent=coins().toLocaleString()); }
-function openShop(){ renderShop(); $('shopOv').classList.remove('hide'); track('shop_open'); }
+function openShop(){ seeNew('shop'); renderShop(); $('shopOv').classList.remove('hide'); track('shop_open'); }
+// ---- NEW 표시: 새로 생긴 기능(상점·하드·아이템). 이 기기에서 한 번 누르면 사라짐 ----
+const NEW_FOR = {shop:['#btnShop','#btnShop2'], hard:['#modePick [data-mode="hard"]'], item:['#modePick [data-mode="item"]']};
+const seenNew = () => W$.get('hbr_seen_new', []);
+function renderNew(){
+  const seen=seenNew();
+  Object.entries(NEW_FOR).forEach(([k,sels])=>sels.forEach(sel=>{ const el=document.querySelector(sel); if (!el) return;
+    const b=el.querySelector('.newb'), show=!seen.includes(k);
+    if (show && !b){ el.classList.add('hasnew'); el.insertAdjacentHTML('beforeend','<span class="newb">NEW</span>'); }
+    if (!show && b){ b.remove(); }
+  }));
+}
+function seeNew(k){ const s=seenNew(); if (!s.includes(k)){ W$.set('hbr_seen_new', [...s, k]); renderNew(); } }
+renderNew();
 
 $('btnSave').onclick=saveRank;
 $('nameIn').addEventListener('keydown',e=>{ e.stopPropagation(); if (e.key==='Enter'){ e.preventDefault(); saveRank(); } });
@@ -1908,7 +1969,7 @@ function startTutorial(){
 function tutGo(i){
   TUT.step=i; const st=TUT_STEPS[i];
   if (st.enter) st.enter();
-  $('tutStep').textContent = `신입 교육 ${i+1} / ${TUT_STEPS.length}`;
+  $('tutStep').textContent = `튜토리얼 ${i+1} / ${TUT_STEPS.length}`;
   $('tutTitle').textContent = st.t; $('tutText').innerHTML = st.d;
   $('tutNext').classList.toggle('hide', !st.next); $('tutNext').textContent = st.last ? '▶ 실전 시작' : '다음 ▶';
   track('tut_step', {step:i+1}); renderUI(true); tutHilite();

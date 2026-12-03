@@ -1310,7 +1310,6 @@ function draw(){
   S.dels.forEach(d=>{
     spr(ctx, RIDER, {P:'#2e3a59'}, d.x, 77);
     bar(d.x, 97, d.pat/d.max);
-    ctx.fillStyle='#2b1d14'; ctx.font='8px Galmuri9'; ctx.fillText(String(d.no).slice(-2), d.x+1, 106);
   });
   // 매장 손님
   S.queue.forEach((c,i)=>{

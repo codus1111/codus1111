@@ -15,6 +15,33 @@ h1,h2,h3,.tagline,.ps summary,.band b,.hourbadge,.eyebrow,.slidebar,.rec .no,nav
 /* 표지 */
 .cover{margin:14px auto 36px;min-height:calc(100vh - 62px - 40px);display:flex;flex-direction:column;max-width:1000px;border-radius:20px;overflow:hidden;background:var(--slide);border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 40px rgba(30,50,90,.12);position:relative}
 .cover .top{position:relative;flex:1;display:flex;align-items:center;padding:32px 40px 36px;min-height:300px}
+.cover .top{gap:28px}.cover .in{flex:1;min-width:0}
+.dv{position:relative;flex:0 0 350px;align-self:center;cursor:pointer}
+.dv svg{width:100%;height:auto;display:block;overflow:hidden}
+.dv svg text{stroke:none;font-family:inherit}.dv svg text[font-size="22"]{font-size:22px!important}.dv svg text[font-size="24"]{font-size:24px!important}.dv svg text[font-size="25"]{font-size:25px!important}.dv svg text[font-size="28"]{font-size:28px!important}.dv svg text[font-size="38"]{font-size:38px!important}.dv svg .em text,.dv svg .tr text,.dv svg circle+text{fill:#fff!important}.dv svg text[font-size="28"]:not([class]){fill:#0f172a!important}.dv svg .t1{fill:#1d4ed8!important}.dv svg .t2{fill:#dc2626!important}.dv svg .t3{fill:#15803d!important}
+.dv text[font-size="28"]{fill:#0f172a}
+.dv .t1{fill:#1d4ed8}.dv .t2{fill:#dc2626}.dv .t3{fill:#15803d}
+.dv rect[fill-opacity]{fill:#fff;fill-opacity:1;stroke:none}
+.dv g[stroke="#3d6bff"]{stroke:#a3e635}
+.dv rect[fill="#c7d2ea"]{fill:#7d8db3}.dv rect[fill="#dbe3f5"]{fill:#aab6d3}
+.dv path[stroke-dasharray]{stroke:#7d8db3}
+.dv circle[fill="#3d6bff"]{fill:#1d4ed8}
+.dv .tr rect{fill:#1d4ed8}.dv .tr path:first-of-type{fill:#1e3a8a}
+.dv .em text,.dv .tr text,.dv circle+text{stroke:none}
+.dv .b{transform-box:fill-box}
+.dv.play .b{animation:dvb 9s 1 forwards;animation-delay:calc(var(--k)*.32s + .6s)}
+@keyframes dvb{0%,6%{opacity:1;transform:none}12%,58%{opacity:0;transform:translateX(-40px)}64%,100%{opacity:1;transform:none}}
+.dv .em,.dv .t1,.dv .t2{opacity:0}.dv .tr{opacity:0}.dv .t3{opacity:1}
+.dv.play .em{animation:dve 9s 1 .6s both}
+@keyframes dve{0%,30%{opacity:0;transform:translateY(8px)}34%,52%{opacity:1;transform:none}56%,100%{opacity:0}}
+.dv.play .tr{animation:dvt 9s 1 .6s both}
+@keyframes dvt{0%,44%{transform:translateX(-160px);opacity:0}52%,78%{transform:none;opacity:1}90%,100%{transform:translateX(200px);opacity:0}}
+.dv.play .t1{animation:dv1 9s 1 .6s both}.dv.play .t2{animation:dv2 9s 1 .6s both}.dv.play .t3{animation:dv3 9s 1 .6s both}
+@keyframes dv1{0%,12%{opacity:1}14%,100%{opacity:0}}
+@keyframes dv2{0%,13%{opacity:0}15%,50%{opacity:1}52%,100%{opacity:0}}
+@keyframes dv3{0%,51%{opacity:0}53%,100%{opacity:1}}
+@media (max-width:860px){.cover .top{flex-direction:column;align-items:flex-start}.dv{flex:none;width:min(100%,360px);align-self:center}}
+@media (prefers-reduced-motion:reduce){.dv *{animation:none!important}}
 .cover .blob{position:absolute;right:-140px;top:-80px;width:620px;height:620px;border-radius:50%;background:radial-gradient(circle at 40% 45%,#aebdf3 0%,rgba(174,189,243,.55) 38%,rgba(174,189,243,0) 70%);filter:blur(6px)}
 .cover .ring{position:absolute;right:-60px;top:-150px;width:680px;height:680px;border-radius:50%;border:1px solid rgba(70,90,140,.25)}
 .cover .ring.r2{right:70px;top:120px;width:320px;height:320px;border-color:rgba(70,90,140,.18)}
@@ -197,12 +224,31 @@ footer{color:var(--mute);font-size:13px;margin:30px 8px 0}
       <h1>대전 타슈 대여소 수급 불균형 분석과<br>재배치 의사결정 에이전트</h1>
       <p class="tagline">비는 곳과 쌓이는 곳은 시간대가 정한다</p>
       <p class="desc">대전 공영자전거 타슈의 11개월 대여 기록(공공데이터)으로 <b>어느 대여소가 언제 반복해서 비고 넘치는지</b> 찾았다. 원인은 날씨, 학사일정, 위치 특성으로 따져 보고, <b>먼저 점검할 대여소 순서</b>를 정했다. 그 순서대로 트럭을 보내면 <b>하루에 얼마나 메우는지</b>까지 계산했다. 이 결과를 조회 기능으로 묶어, 질문하면 스스로 찾아서 답하는 AI(에이전트)도 만들었다. 안 된 것과 한계도 같이 적었다.</p>
-    </div></div>
+    </div>
+    <div class="dv"><svg viewBox="0 0 560 420" role="img" aria-label="출근 시간에 아파트 앞 대여소 자전거가 모두 빠져나가고, 다음 날 아침 전에 트럭이 다시 채우는 과정"><defs><symbol id="dvbk" viewBox="0 0 60 40"><g fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="28" r="10"/><circle cx="48" cy="28" r="10"/><path d="M12 28 24 12h16l8 16M24 12l6 16 10-16M20 7h8M40 12l3-6h6"/></g></symbol><clipPath id="dvclip"><rect x="10" y="10" width="540" height="400" rx="28"/></clipPath></defs>
+            <g clip-path="url(#dvclip)">
+            <path d="M30 392H530" stroke="#c7d2ea" stroke-width="4" stroke-dasharray="22 16" stroke-linecap="round"/>
+      <circle cx="54" cy="56" r="20" fill="#3d6bff"/><text x="54" y="65" fill="#fff" font-size="24" font-weight="900" text-anchor="middle">P</text>
+      <text x="84" y="66" font-size="28" font-weight="800" fill="#111827">아파트 앞 대여소</text>
+      <rect x="360" y="30" width="170" height="52" rx="26" fill="#fff" fill-opacity=".7"/>
+      <text class="t1" x="445" y="66" font-size="28" font-weight="800" fill="#3d6bff" text-anchor="middle">07:00</text>
+      <text class="t2" x="445" y="66" font-size="28" font-weight="800" fill="#e5484d" text-anchor="middle">08:30</text>
+      <text class="t3" x="445" y="66" font-size="25" font-weight="800" fill="#16a34a" text-anchor="middle">내일 06:40</text>
+      <rect x="40" y="256" width="480" height="8" rx="4" fill="#c7d2ea"/><rect x="60" y="246" width="40" height="12" rx="4" fill="#dbe3f5"/><rect x="140" y="246" width="40" height="12" rx="4" fill="#dbe3f5"/><rect x="220" y="246" width="40" height="12" rx="4" fill="#dbe3f5"/><rect x="300" y="246" width="40" height="12" rx="4" fill="#dbe3f5"/><rect x="380" y="246" width="40" height="12" rx="4" fill="#dbe3f5"/><rect x="460" y="246" width="40" height="12" rx="4" fill="#dbe3f5"/>
+      <g stroke="#3d6bff"><use href="#dvbk" class="b" x="44" y="196" width="72" height="48" style="--k:0"/><use href="#dvbk" class="b" x="124" y="196" width="72" height="48" style="--k:1"/><use href="#dvbk" class="b" x="204" y="196" width="72" height="48" style="--k:2"/><use href="#dvbk" class="b" x="284" y="196" width="72" height="48" style="--k:3"/><use href="#dvbk" class="b" x="364" y="196" width="72" height="48" style="--k:4"/><use href="#dvbk" class="b" x="444" y="196" width="72" height="48" style="--k:5"/></g>
+      <g class="em"><rect x="160" y="104" width="240" height="78" rx="39" fill="#b91c1c"/>
+        <text x="280" y="156" fill="#fff" font-size="38" font-weight="800" text-anchor="middle">0대 · 텅</text></g>
+      <g class="tr"><rect x="170" y="316" width="170" height="62" rx="10" fill="#3d6bff"/>
+        <path d="M340 332h40l28 24v22h-68z" fill="#5b7cff"/><path d="M350 340h26l16 14h-42z" fill="#dbe6ff"/>
+        <circle cx="205" cy="382" r="14" fill="#111827"/><circle cx="375" cy="382" r="14" fill="#111827"/>
+        <text x="255" y="355" fill="#fff" font-size="22" font-weight="800" text-anchor="middle">재배치 +4</text></g>
+            </g>
+    </svg></div></div>
   <div class="band">
-    <div class="kpi"><small>RECORDS</small><b id="k1">0</b><span id="k1s"></span></div>
-    <div class="kpi"><small>PERIOD</small><b id="k4"></b><span>11개월</span></div>
-    <div class="kpi"><small>STATIONS</small><b id="k2">0</b><span>대여소 (전체)</span></div>
-    <div class="kpi"><small>EXPERIMENTS</small><b id="k3">0</b><span>실패·한계 포함</span></div>
+    <div class="kpi"><small>대여 기록</small><b id="k1">0</b><span id="k1s"></span></div>
+    <div class="kpi"><small>데이터 기간</small><b id="k4"></b><span>11개월</span></div>
+    <div class="kpi"><small>대여소</small><b id="k2">0</b><span>대여소 (전체)</span></div>
+    <div class="kpi"><small>실험</small><b id="k3">0</b><span>실패·한계 포함</span></div>
   </div>
 </div></div>
 
@@ -351,6 +397,20 @@ footer{color:var(--mute);font-size:13px;margin:30px 8px 0}
 <dt>결과</dt><dd>한 대씩 나누는 방식은 똑같이 놓는 방식보다 2~3% 더 메웠다(출근 31.4대, 퇴근 34.8대). 날씨를 반영한 효과는 거의 없었다. 9~10월에 날씨가 나쁜 날이 3일뿐이었다.</dd>
 <dt class="bad">막힌 점</dt><dd>① 에이전트가 처음에는 새 기능 대신 예전 기능을 골랐다. "다음 주 월요일"을 "내일"로 말했고, 배치 합계를 직접 더하다 40대를 36대로 틀렸다. 그래서 오늘 날짜를 알려 주고, 합계는 기능이 직접 주도록 고쳤다. ② 겨울 기록이 없어 날씨 반영 효과는 아직 확인하지 못했다.</dd>
 </dl></details>
+
+<details class="card ps rv"><summary>실험 19 · 40대는 어디서 가져오나 (흐름으로)<small>과소평가 → 실험 20에서 정정</small></summary><dl>
+<dt>가설</dt><dd>전날 저녁에 반납이 더 많아 자전거가 쌓이는 대여소에서 가져오면, 아침 배치 40대를 가까운 곳에서 구할 수 있다.</dd>
+<dt>한 일</dt><dd>실험 18의 출근 배치를 그대로 두고, 전날 15~24시에 쌓인 대여소 중 다음 날 아침 스스로 비지 않는 곳을 수거처로 골랐다. 배치 한 대마다 가장 가까운 수거처와 짝짓고 9~10월로 맞춰 봤다.</dd>
+<dt>결과</dt><dd>저녁에 꾸준히 쌓이는 대여소 86곳 중 97%가 다음 날 아침 스스로 비는 곳이었다. 그래서 흐름만 보면 가져올 곳이 거의 없어 보였다. 조건을 느슨하게 하면 후보 151곳, 평균 1.33km였지만 가져간 곳을 21%의 날에 비게 했다.</dd>
+<dt class="bad">막힌 점</dt><dd>① 하루 전체로 보면 꾸준히 쌓이는 대여소가 0곳이라 저녁 쌓임으로 바꿨다. ② 대여·반납 흐름은 "그냥 서 있는 자전거"를 보지 못해 수거처를 과소평가했다(실험 20). ③ 관제센터 기록을 운영 재배치로 본 해석은 틀려서 지웠다.</dd>
+</dl></details>
+
+<details class="card ps rv"><summary>실험 20 · 밤 재고로 다시 본 수거처<small>밤 스냅샷 2회뿐</small></summary><dl>
+<dt>가설</dt><dd>밤 11시 앱 재고에서 다음 날 아침 필요량을 빼면, 실험 19보다 가져올 곳이 훨씬 많다.</dd>
+<dt>한 일</dt><dd>타슈 앱 API로 밤 재고를 두 번(11/13 금, 12/3 목) 받았다. 대여소별 "밤 재고 − 겨울 아침 필요량"을 여유로 보고, 배치 40대와 가까운 순으로 짝지었다. 관제센터 기록과 출근 중 릴레이도 따로 확인했다.</dd>
+<dt>결과</dt><dd>밤 재고 2,962·3,023대 중 여유가 있는 곳이 461·453곳(약 1,500대)이었고, 40대는 평균 0.42·0.32km 안에서 구했다. 관제센터 기록은 이용시간 11분·거리 1.5km로 일반 이용과 같아 재배치 기록이 아니었다. 릴레이(7~8시 쌓인 곳 → 8~9시 빈 곳)는 77% 쓰였지만 가져간 곳을 33% 비게 했다.</dd>
+<dt class="bad">막힌 점</dt><dd>① 밤 스냅샷이 2회뿐이라 아직 사후 검증 전이다. ② 앱 재고에 고장·숨은 자전거가 섞일 수 있다. ③ 밤 재고로 보면 모자랄 곳이 계절 평균 목록과 1~2곳만 겹쳐, 그날그날 재고를 넣는 쪽으로 기능을 고쳐야 한다.</dd>
+</dl></details>
 </div>
 
 <div class="card rv"><h3>막힌 것을 어떻게 풀었나</h3><table class="fix">
@@ -399,7 +459,7 @@ footer{color:var(--mute);font-size:13px;margin:30px 8px 0}
 <section id="s5"><h2><small>05</small>그래서 어떻게 하면 좋은가</h2>
 <p class="lead">분석 결과로 정한 제안이다. 거치대 수는 일부만 알고, 남은 자전거 수는 한 시점 값뿐이다. 그래서 몇 대를 옮길지는 "시작할 때 3대가 있었다면"이라는 가정 아래 계산했다(실험 17·18).</p>
 <div class="card rv"><h3>트럭 1대(40대)를 어디에 보내면 얼마나 메우나 · 평일 출근, 9~10월 하루 평균</h3><div id="c_sim"></div>
-<p class="note">9월 전 기록으로 순서를 정하고, 9~10월로 맞춰 봤다. 상위 10곳에 4대씩 놓았다. 퇴근도 비슷하다(34대 / 붐비는 곳 14~20대 / 무작위 3대). 시작 재고를 0~5대로 바꿔도 순서는 같고, 무작위와의 차이는 2~29배다. 하루 전체 부족의 약 5%라서 "어디에 먼저 보낼지"를 정하는 용도다.</p></div>
+<p class="note">9월 전 기록으로 순서를 정하고, 9~10월로 맞춰 봤다. 상위 10곳에 4대씩 놓았다. 퇴근도 비슷하다(34대 / 붐비는 곳 14~20대 / 무작위 3대). 시작 재고를 0~5대로 바꿔도 순서는 같고, 무작위와의 차이는 2~29배다. 하루 전체 부족의 약 5%라서 "어디에 먼저 보낼지"를 정하는 용도다. 40대는 트럭 1대 적재량을 가정한 값이다. 실제 재배치 트럭 수는 공개 자료에 없다. 참고로 2022년 보도 기준 고장·방치 자전거 수거 인력은 21명(7명씩 3개 조), 하루 약 150대다(중도일보 2022-12-13). 재배치와는 다른 업무다.</p></div>
 <div class="card rv"><h3>트럭을 늘리면: 하루 부족 중 메우는 비율 · 평일 출근 (쓰임 = 실은 자전거 중 부족을 메운 비율)</h3><div id="c_scale"></div>
 <p class="note">대여소마다 4대씩, 자주 모자란 순서대로 놓았다. 트럭을 늘릴수록 대당 효율은 서서히 떨어진다. 몇 대가 알맞은지는 트럭 운영 비용을 알아야 정할 수 있다.</p></div>
 <div id="recs"></div>
@@ -441,6 +501,7 @@ footer{color:var(--mute);font-size:13px;margin:30px 8px 0}
 <li>날씨는 대전 한 지점의 재분석 값(기상 모델이 계산한 약 25km 칸의 평균)이다. 비 온 시간이 적어 비의 영향은 불안정하다.</li>
 <li>학기는 달력으로 나눴다. 기준 5대와 시간대 구분은 임의로 정했고 바꿔서 확인하지 않았다.</li>
 <li>맞춰 본 기간은 2개월, AI 확인 질문은 9개뿐이다.</li>
+<li>40대를 가져올 곳(실험 19·20)은 밤 재고 스냅샷 2회로만 봤고, 트럭 이동 시간은 넣지 않았다. 다음 단계는 밤 재고를 넣어 그날그날 가져올 곳과 놓을 곳을 정하는 기능이다.</li>
 <li>앱 재고는 실제로 빌릴 수 있는 대수와 다를 수 있다(GPS 판정, 자가잠금, 반납 후 숨겨 두기). 반납 좌표가 대여소 좌표라 실제 세운 위치는 모른다 (05-2, 실험 16).</li>
 </ul></div></section>
 
@@ -455,7 +516,7 @@ function svg(w,h,inner){return `<svg viewBox="0 0 ${w} ${h}" role="img">${inner}
 /* KPI 카운트업 */
 function countUp(id,to,suffix){const el=$(id);if(RM){el.textContent=to.toLocaleString()+suffix;return}
   const t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1400),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString()+suffix;if(p<1)requestAnimationFrame(f)})(t0)}
-countUp("k1",D.scale.used,"건");$("k1s").textContent="분석에 쓴 이용 건수 (원본 "+D.scale.raw.toLocaleString()+"건 중, 관리자 이동 처리와 이용시간 이상 기록 제외)";$("k4").textContent=D.scale.start.slice(0,7).replace("-",".")+" ~ "+D.scale.end.slice(0,7).replace("-",".");countUp("k2",D.scale.stations,"곳");countUp("k3",18,"개");
+countUp("k1",D.scale.used,"건");$("k1s").textContent="분석에 쓴 이용 건수 (원본 "+D.scale.raw.toLocaleString()+"건 중, 관리자 이동 처리와 이용시간 이상 기록 제외)";$("k4").textContent=D.scale.start.slice(0,7).replace("-",".")+" ~ "+D.scale.end.slice(0,7).replace("-",".");countUp("k2",D.scale.stations,"곳");countUp("k3",20,"개");
 
 const STEPS=[
 ["데이터 확정","YouTube 댓글, 카카오 바이크, 청주는 약관이나 데이터가 없어 빼고, 대전 타슈 공식 데이터로 정했다","",""],
@@ -470,7 +531,10 @@ const STEPS=[
 ["실험 10 거치대 수","거치대 수를 169곳(약 12%)만 확보. 그 대여소들은 불균형이 작고 상위 대여소 대부분이 빠져 있어 목록 검증은 못 했다","warn","일부만 확보"],
 ["실험 09 에이전트 재평가","기준을 고정하고 새 질문 15개로 다시 확인했다. 자동 점검은 모두 통과했지만 '눈'을 비로 가정하고 밝히지 않은 답을 읽어서 찾았다","warn","읽어서 찾은 문제 있음"],
 ["실험 17 재배치 효과","트럭 1대를 자주 모자란 상위 10곳에 놓으면 하루 31~34대를 메운다. 붐비는 곳 순서(6~21대)나 무작위(3대)보다 많다. 하루 전체 부족의 약 5%다","warn","시작 재고 가정"],
-["실험 18 내일 배치 목록","날씨 예보로 다음 평일 대여소별 대수를 정하는 기능을 붙였다. 한 대씩 나누는 방식이 2~3% 낫고, 날씨 효과는 9~10월만으로는 판단하지 못했다","warn","겨울 검증 필요"]];
+
+["실험 18 내일 배치 목록","날씨 예보로 다음 평일 대여소별 대수를 정하는 기능을 붙였다. 한 대씩 나누는 방식이 2~3% 낫고, 날씨 효과는 9~10월만으로는 판단하지 못했다","warn","겨울 검증 필요"],
+["실험 19 수거처(흐름)","저녁에 쌓이는 곳의 97%가 다음 날 아침 스스로 비어, 흐름만 보면 40대를 가져올 곳이 거의 없어 보였다. 서 있는 자전거를 못 봐서 생긴 과소평가였다","fail","실험 20에서 정정"],
+["실험 20 수거처(밤 재고)","밤 11시 앱 재고로 보면 여유 자전거가 450여 곳에 약 1,500대 있고, 40대는 평균 0.3~0.4km 안에서 구한다","warn","밤 스냅샷 2회"]];
 $("steps").innerHTML=STEPS.map((s,i)=>`<div class="step ${s[2]}" style="transition-delay:${i*70}ms"><b>${s[0]}</b>${s[3]?`<span class="tag">${s[3]}</span>`:""}<div class="note" style="font-size:14px">${s[1]}</div></div>`).join("");
 
 /* 차트 */
@@ -637,5 +701,9 @@ const setCur=id=>{const i=links.findIndex(a=>a.getAttribute("href")=="#"+id);if(
 const io3=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)setCur(e.target.id)}),{rootMargin:"-40% 0px -55% 0px"});
 secs.forEach(s=>io3.observe(s));
 </script>
+<script>(function(){const d=document.querySelector('.dv');if(!d||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+function play(){d.classList.remove('play');void d.offsetWidth;d.classList.add('play')}
+let busy=false;play();setTimeout(()=>busy=false,9800);busy=true;setTimeout(()=>busy=false,9800);
+d.addEventListener('mouseenter',()=>{if(busy)return;busy=true;play();setTimeout(()=>busy=false,9800)});})();</script>
 </body>
 </html>

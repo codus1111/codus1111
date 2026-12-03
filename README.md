@@ -45,7 +45,7 @@
 ### 타슈 수급 불균형 분석
 대전 공영자전거 대여 기록으로 대여소가 언제 비고 넘치는지 찾고, 점검 우선순위와 질의응답 에이전트까지 만든 분석.<br>트럭 1대를 자주 모자란 상위 10곳에 보내면 평일 하루 31~34대의 부족을 메운다는 효과 시뮬레이션(무작위의 약 10배)과, 날씨 예보를 반영한 "내일 아침 배치 목록" 기능을 더했습니다.
 
-<a href="https://codus1111.github.io/codus1111/tashu-rebalancing/reports/dashboard.html"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-tashu.png?v=5" width="654" alt="타슈 분석 대시보드 첫 화면: 분석 대여 기록 765만 건, 대여소 1,406곳, 실험 18개" /></a>
+<a href="https://codus1111.github.io/codus1111/tashu-rebalancing/reports/dashboard.html"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-tashu.png?v=6" width="654" alt="타슈 분석 대시보드 첫 화면: 분석 대여 기록 765만 건, 대여소 1,406곳, 실험 20개" /></a>
 
 <img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-tashu.svg?v=3" width="654" height="172" alt="분석한 대여 기록 801만 건 · 대여소 1,406곳 · 비 1mm 이상일 때 수요 0.36배 · 에이전트 평가 3차 반복 총 36문항" />
 

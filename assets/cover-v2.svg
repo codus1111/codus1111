@@ -3,9 +3,10 @@
 <text x="36" y="35" font-family="Arial,sans-serif" font-size="10" letter-spacing="2.5" fill="#9AA1AD">SELECTED WORK</text>
 <text x="924" y="35" text-anchor="end" font-family="Arial,sans-serif" font-size="10" letter-spacing="2" fill="#9AA1AD">PORTFOLIO / 2026</text>
 <text x="33" y="98" font-family="Arial,Helvetica,sans-serif" font-size="49" font-weight="700" letter-spacing="-1.8" fill="#F5F6F8">KIM CHAE YEON</text>
-<text x="36" y="134" font-family="Arial,'Noto Sans KR',sans-serif" font-size="17" fill="#D5D9E0">데이터를 해석하고, 아이디어를 결과물로 만듭니다.</text>
+<text x="36" y="134" font-family="Arial,'Noto Sans KR',sans-serif" font-size="17" fill="#D5D9E0">분석하고, 기획하고, AI와 함께 직접 만들어 봅니다.</text>
 <path d="M36 157H924" stroke="#2A2E38"/>
-<text x="36" y="184" font-family="Arial,sans-serif" font-size="10" letter-spacing="1.8" fill="#B8BEC9">DATA ANALYSIS</text>
-<text x="236" y="184" font-family="Arial,sans-serif" font-size="10" letter-spacing="1.8" fill="#B8BEC9">SERVICE PLANNING</text>
-<text x="478" y="184" font-family="Arial,sans-serif" font-size="10" letter-spacing="1.8" fill="#B8BEC9">AI AGENT</text>
+<text x="36" y="184" font-family="Arial,sans-serif" font-size="10" letter-spacing="1.8" fill="#B8BEC9">GAME DESIGN</text>
+<text x="256" y="184" font-family="Arial,sans-serif" font-size="10" letter-spacing="1.8" fill="#B8BEC9">DATA ANALYSIS</text>
+<text x="476" y="184" font-family="Arial,sans-serif" font-size="10" letter-spacing="1.8" fill="#B8BEC9">AI AUTOMATION</text>
+<text x="696" y="184" font-family="Arial,sans-serif" font-size="10" letter-spacing="1.8" fill="#B8BEC9">VIBE CODING</text>
 </svg>

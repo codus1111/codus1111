@@ -1,4 +1,4 @@
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/cover-v2.svg?v=3" width="100%" alt="KIM CHAE YEON — 데이터 분석 · 서비스 기획 · AI 에이전트 포트폴리오" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/cover-v2.svg?v=4" width="100%" alt="KIM CHAE YEON — 게임 기획 · 데이터 분석 · AI 자동화 · 바이브 코딩 포트폴리오" />
 
 <br>
 

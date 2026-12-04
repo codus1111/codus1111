@@ -167,6 +167,7 @@
   .ep.soon.on .thumb { filter:none; }
   .teaser { margin:8px 14px; padding:14px; border:1px dashed var(--line); border-radius:14px; font-size:13px; color:var(--muted); line-height:1.6; }
   .teaser .pill { margin-bottom:6px; display:inline-block; }
+  .tzimgs { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:10px; } .tzimgs img { width:100%; aspect-ratio:3/2; object-fit:cover; border-radius:10px; filter:saturate(.8) brightness(.9); }
   .storybar { display:flex; gap:8px; }
   /* 앱 가이드: 실제 버튼을 짚어 주는 단계별 안내 */
   #tour { position:absolute; inset:0; z-index:30; }
@@ -258,7 +259,7 @@
 <script src="context.js?v=8"></script>
 <script src="characters.js?v=18"></script>
 <script src="portraits.js?v=5"></script>
-<script src="story.js?v=19"></script>
+<script src="story.js?v=20"></script>
 <script src="dialogue.js?v=8"></script>
 <script src="config.js"></script>
 <script>
@@ -729,7 +730,7 @@ function storyHtml() {
   const seen = S.seenEp || {};
   return `<div class="needhint"><span class="need"><span class="pips"><i class="on"></i><i></i></span></span>채운 칸이 지금 호감도 단계예요. 칸을 다 채우면 채팅에 ✦ 질문이 떠요.</div>` + STORY.map(a => {
     let h = `<div class="actsec"><h3>${a.title}<span>${a.sub}</span></h3><p>${a.desc}</p></div>`;
-    if (a.teaser) return h + `<div class="teaser"><span class="pill">${LOCK}${a.teaser}</span><br>이야기는 시즌 업데이트로 이어집니다.</div>`;
+    if (a.teaser) return h + `<div class="teaser"><span class="pill">${LOCK}${a.teaser}</span><br>이야기는 시즌 업데이트로 이어집니다.${a.imgs ? `<div class="tzimgs">${a.imgs.map(f => `<img src="img/cg/${f}.jpg" alt="예고 실루엣" loading="lazy" onerror="this.remove()">`).join('')}</div>` : ''}</div>`;
     return h + a.episodes.map((e, i) => {
       const ok = epUnlocked(e), needs = epNeeds(e);
       // 단계 조건은 칸 채우기로: 필요한 단계만큼 칸, 지금 단계만큼 채움

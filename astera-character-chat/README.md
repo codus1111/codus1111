@@ -3,7 +3,7 @@
 현대 서울에 떨어진 판타지 영웅 네 명과 메신저로 대화하며 관계를 쌓는 **LLM 기반 캐릭터 채팅** 기획과 프로토타입입니다.
 세계관, 시스템, 스토리, 리텐션을 하나의 이야기로 설계하고, 실제로 눌러 볼 수 있는 웹 프로토타입까지 만들었습니다.
 
-**[▶ 프로젝트 소개 페이지](https://codus1111.github.io/codus1111/astera-character-chat/)** · **[▶ 프로토타입 체험하기](https://codus1111.github.io/codus1111/astera/)** · [개발 로그](DEVLOG.md)
+**[▶ 프로젝트 소개 페이지](https://codus1111.github.io/codus1111/astera-character-chat/)** · **[▶ 프로토타입 체험하기](https://codus1111.github.io/codus1111/astera/)** · [기획·제작 기록](DEVLOG.md)
 
 | 출시 캐릭터 | 기획·말투 검수 대사 | 스토리 | 시뮬레이션 점검 |
 | :---: | :---: | :---: | :---: |

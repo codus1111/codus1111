@@ -405,15 +405,31 @@ function greetNewDay(id) {
   const gap = today() - (c.lastDay ?? c.lastGreetDay);
   const tier = gap >= 30 ? 'month' : gap >= 7 ? 'week' : gap >= 2 ? 'days' : null;
   const back = tier && typeof RETURN !== 'undefined' && RETURN[id] ? RETURN[id][tier][c.stage >= 2 ? 1 : 0] : null;
-  const t = !back && c.lastTopic != null && (TOPICS[id] || [])[c.lastTopic];
+  // 어제·그제 한 약속이 있으면 그걸 먼저 물음 (오래 비웠으면 '오랜만' 인사가 우선)
+  const pr = !back && c.promise && today() - c.promise.day <= 2 && PROMISE_ASK[id] ? PROMISE_ASK[id](c.promise.q) : null;
+  c.promiseAsk = pr ? c.promise.q : null; c.promise = null;
+  const t = !back && !pr && c.lastTopic != null && (TOPICS[id] || [])[c.lastTopic];
   const emo = back ? (c.stage >= 2 ? 'flustered' : 'normal') : t || c.stage >= 2 ? 'happy' : 'normal';
-  const lines = fixCall(id, back || (t ? t[2] : ch.greet[c.stage]));
+  const lines = fixCall(id, back || pr || (t ? t[2] : ch.greet[c.stage]));
   // 답하지 않은 지난 인사가 끝에 남아 있으면 쌓지 않고 새 인사로 바꿈
   while (c.history.length && c.history.at(-1).greet) c.history.pop();
   c.history.push({ role:'sys', text: back ? `— ${gap}일 만의 연락 —` : '— 새로운 날 —', greet:true }, ...lines.map(x => ({ role:'char', text:x, emo, greet:true })));
   c.awayDays = back ? gap : 0; // 오랜만에 온 날의 첫 답장에서 AI도 알 수 있게 (한 번 보내면 지움)
   c.lastTopic = null; c.lastGreetDay = today(); c.unread = true; c.scene = null; c.sceneTurns = 0; c.invite = null; // 새 날은 메시지로 시작
 }
+// 약속 기억: "내일 산책해 볼게"처럼 내일 하겠다는 말을 적어 두고, 다음 날 캐릭터가 먼저 했는지 물음
+const PROMISE_RE = /내일[^.!?~]*?(?:할게|해볼게|해 볼게|할 거야|할거야|하려고|갈게|가 볼게|가볼게|먹을게|먹어 볼게|먹어볼게|인증할게|보여 줄게|보여줄게|볼게|해야지|할래)/;
+function notePromise(c, text) {
+  const m = text.match(PROMISE_RE); if (!m) return;
+  const q = m[0].replace(/[ㅋㅎㅠㅜ]+/g, '').trim();
+  if (q.length >= 5 && q.length <= 30) c.promise = { q, day: today() };
+}
+const PROMISE_ASK = {
+  serafin: q => [`어제 "${q}"라고 했잖아.`, '…했어? 궁금해서 묻는 거 아니야.'],
+  kaien: q => [`어제 "${q}"라고 했지?`, '했어? 코치가 확인하는 거다.'],
+  noel: q => [`어제 "${q}"라고 하셨잖아요.`, '하, 하셨어요…? 계속 궁금했어요.'],
+  iris: q => [`어제 "${q}"라고 하셨습니다.`, '이행 여부를 보고하십시오.'],
+};
 // 좋아하는 화제를 처음 꺼내면 정보 창에 열리고, 다음 날 아침 메시지의 소재로 기억
 function noteTopic(id, text) {
   const ts = TOPICS[id] || [], i = ts.findIndex(t => t[1].some(k => text.includes(k))); if (i < 0) return;
@@ -517,6 +533,7 @@ async function send(text, quick) {
   if (!quick && !S.freeUsed) { S.freeUsed = true; note(id, 'mana', `직접 입력은 하루 ${CFG.dailyMana || 20}번(계약의 마력)까지 쓸 수 있어요. 빠른 답장은 마력을 쓰지 않아요.`); }
   if (quick) { c.usedQuick = [...(c.usedQuick || []), text].slice(-12); } c.lastQuick = quick ? text : null;
   track('send', { id, quick, len:text.length, stage:c.stage });
+  notePromise(c, text);
   // 장면 초대에 대한 답: 수락하면 그 자리로 가고, 거절하면 오늘은 더 부르지 않음 (C-11)
   if (quick && await bdayAnswer(id, text)) { save(); busy = false; renderFooter(id); setInputs(true); scrollDown(); return; }
   if (quick && c.invite != null && (text === INVITE_ANS.yes || text === INVITE_ANS.no)) {
@@ -713,11 +730,11 @@ async function callLLM(id, text) {
   const history = c.history.filter(m => m.role === 'me' || m.role === 'char').slice(-60).map(m => ({ role: m.role === 'me' ? 'user' : 'char', text: m.text }));
   const headers = { 'Content-Type':'application/json' };
   if (CFG.anonKey) { headers.Authorization = 'Bearer ' + CFG.anonKey; headers.apikey = CFG.anonKey; }
-  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, lastRisk: c.lastRisk || 'none', episodes: bdayMemo(id).concat(storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; })), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {}, away: c.awayDays || 0, scene: c.scene ? { mode: c.scene.mode, time: c.scene.time, place: c.scene.place, text: c.scene.text } : null }) });
+  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, lastRisk: c.lastRisk || 'none', episodes: bdayMemo(id).concat(storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; })), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {}, away: c.awayDays || 0, promise: c.promiseAsk || '', scene: c.scene ? { mode: c.scene.mode, time: c.scene.time, place: c.scene.place, text: c.scene.text } : null }) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   if (!Array.isArray(j.bubbles) || !j.bubbles.length) throw new Error('빈 응답');
-  c.awayDays = 0; // '오랜만' 맥락은 그날 첫 답장에만
+  c.awayDays = 0; c.promiseAsk = null; // '오랜만'·약속 맥락은 그날 첫 답장에만
   return j;
 }
 

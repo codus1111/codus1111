@@ -58,6 +58,7 @@ async function gemini(system: string, msgs: ReturnType<typeof normalize>, onlyFa
   const order = (onlyFallback ? FALLBACKS : [PRIMARY, ...FALLBACKS]).filter((m) => (exhausted.get(m) ?? 0) < now);
   let last: unknown = new Error("Gemini 429: 모든 모델 한도 초과");
   for (const model of order) {
+    if (Date.now() - now > 20_000) break; // 다음 모델을 더 기다리기엔 이미 오래 걸림
     try {
       const r = await geminiCall(model, system, msgs);
       lastModel = model;
@@ -67,7 +68,7 @@ async function gemini(system: string, msgs: ReturnType<typeof normalize>, onlyFa
       const code = Number(String((e as Error)?.message).match(/Gemini (\d+)/)?.[1]);
       if (code === 429) exhausted.set(model, now + 30 * 60 * 1000);
       // 한도 초과(429), 없는 모델(404), 서버 과부하·일시 오류(500·503)일 때 다음 모델로. 과부하는 잠깐이라 건너뛰기 기억은 하지 않음
-      if (![429, 404, 500, 503].includes(code)) throw e;
+      if (![429, 404, 500, 503, 504].includes(code)) throw e;
     }
   }
   throw last;
@@ -83,6 +84,7 @@ async function geminiCall(model: string, system: string, msgs: ReturnType<typeof
       systemInstruction: { parts: [{ text: system }] },
       contents: msgs.map((m) => ({ role: m.role === "user" ? "user" : "model", parts: [{ text: m.text }] })),
       generationConfig: {
+        maxOutputTokens: 1024, // 같은 글자를 끝없이 늘어놓는 응답(예: "아"만 300자 입력)에 막히지 않게
         responseMimeType: "application/json",
         responseSchema: {
           type: "OBJECT",
@@ -100,7 +102,8 @@ async function geminiCall(model: string, system: string, msgs: ReturnType<typeof
         },
       },
     }),
-  });
+    signal: AbortSignal.timeout(15_000), // 한 모델이 15초 넘게 답이 없으면 끊고 다음 모델로
+  }).catch((e) => { throw new Error(`Gemini 504: ${(e as Error).name}`); });
   if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 1500)}`);
   const data = await res.json();
   const raw = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";

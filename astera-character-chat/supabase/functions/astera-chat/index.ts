@@ -149,7 +149,12 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error(e);
     if (ctx.risk === "crisis" || ctx.risk === "check") return careFallback(); // 모델이 실패해도 위기 대응은 나간다
-    return json({ error: "모델 호출 실패" }, 502);
+    // 원인 파악용: 모델 쪽 상태 코드와 메시지 앞부분만 함께 보낸다 (키 등 비밀 값은 메시지에 없다)
+    const msg = String((e as Error)?.message ?? e);
+    const m = msg.match(/Gemini (\d+):/);
+    const quota = [...msg.matchAll(/"quotaId":\s*"([^"]+)"/g)].map((x) => x[1]);
+    const retry = msg.match(/"retryDelay":\s*"([^"]+)"/)?.[1] ?? null;
+    return json({ error: "모델 호출 실패", code: m ? Number(m[1]) : null, quota, retry }, 502);
   }
 });
 

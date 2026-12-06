@@ -75,7 +75,7 @@ async function gemini(system: string, msgs: ReturnType<typeof normalize>): Promi
       },
     }),
   });
-  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (!res.ok) throw new Error(`Gemini ${res.status}: ${(await res.text()).slice(0, 1500)}`);
   const data = await res.json();
   const raw = data?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? "").join("") ?? "";
   return clean(ReplySchema.parse(JSON.parse(raw)));

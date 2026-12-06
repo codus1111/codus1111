@@ -128,7 +128,13 @@ Deno.serve(async (req) => {
       const kept = reply.bubbles.filter((b) => !META.test(b) && !badPast(b) && !badMeet(b));
       if (kept.length) reply.bubbles = kept;
     }
-    // 그래도 남은 이름은 이번 단계 호칭으로 바꾼다
+    // 그래도 남은 이름은 이번 단계 호칭으로 바꾼다. 다만 "하린 님이라고 불러 달라는…"처럼 호칭 자체를 말하는 문장은
+    // 바꾸면 말이 어색해지므로 그 말풍선을 뺀다 (다 빠지면 그대로 두고 바꾼다)
+    if (names.length) {
+      const meta = (b: string) => names.some((n) => callRe(n).test(b)) && /불러|부르|부를/.test(b);
+      const kept = reply.bubbles.filter((b) => !meta(b));
+      if (kept.length) reply.bubbles = kept;
+    }
     if (names.length) reply.bubbles = reply.bubbles.map((b) => names.reduce((s, n) => s.replace(callRe(n), (m) => addrWord + (/,\s*$/.test(m) ? "," : "")), b));
     // 유저가 보낼 추천 답장은 반말만 남긴다
     if (Array.isArray(reply.suggestions)) reply.suggestions = reply.suggestions.filter((q) => !/(요|니까|세요)[?!.…~]*$/.test(q.trim()) && ((sc && sc.mode === "meet") || !/지금 갈게|바로 갈게|금방 갈게|사 갈|사다 줄게|갖다 줄게|기다려|기다릴게|기다리고 있을게|나와 ?봐|잠깐 나와/.test(q)));

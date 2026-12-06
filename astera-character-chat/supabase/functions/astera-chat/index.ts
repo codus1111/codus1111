@@ -89,6 +89,9 @@ Deno.serve(async (req) => {
     const away = Math.min(365, Math.max(0, Math.floor(Number(body.away) || 0)));
     const promise = typeof body.promise === "string" ? body.promise.replace(/["\n]/g, "").slice(0, 30) : "";
     const promiseNote = promise ? `\n\n[약속 확인] 계약자는 어제 "${promise}"라고 말했고, 너는 오늘 아침 그 약속을 했는지 먼저 물었다. 지금 계약자의 말은 그 질문에 대한 답일 가능성이 크다. 했다면 캐릭터답게 칭찬하거나 반가워하고 어땠는지 묻는다. 못 했다면 탓하지 말고 가볍게 넘기거나 다음을 기약한다. 같은 질문을 다시 하지 않는다.` : "";
+    // 오늘 대화를 연 장면 (예: "저녁 8시, 동네 체육관…"). 장소·시간대를 거기에 맞춘다
+    const now = !sc && typeof body.now === "string" ? body.now.replace(/["\n]/g, "").slice(0, 80) : "";
+    const nowNote = now ? `\n\n[오늘 장면] ${now} 너는 지금 이 장면 속에서 메신저로 이야기하고 있다. 시간대와 장소를 이에 맞추되, 장면을 매번 다시 설명하지는 않는다.` : "";
     const awayNote = away >= 2 ? `\n\n[상황] 계약자가 ${away}일 만에 연락했다. 너는 방금 오랜만이라는 인사를 이미 보냈다. 같은 인사를 반복하지 말고, 그동안 어떻게 지냈는지 궁금해하거나 네 쪽에서 있었던 일을 짧게 전하며 자연스럽게 잇는다. 비운 걸 탓하지 않는다.` : "";
     // 대화 기록·기억이 없으면 첫 대화임을 맨 끝에 적어, "몇 번이나 말했잖아" 같은 없던 일을 막는다 (규칙의 위치 원칙)
     const firstNote = !history.length && !memory.length ? `
@@ -101,7 +104,7 @@ Deno.serve(async (req) => {
     const told = text.match(/(?:^|\s)(?:나|난|저|전|저는|제 이름은|내 이름은)\s*([가-힣]{2,4}?)(?:이야|야|이에요|예요|입니다|이라고|라고)/);
     const names = nameStage ? [] : [user.name, /안녕|반가|이름|처음/.test(text) ? told?.[1] ?? "" : ""].filter((n) => n.length >= 2);
     const nameNote = names.length ? `\n\n[호칭 주의] 유저가 알려 준 이름(${names.join(", ")})은 들었다는 반응을 캐릭터답게 짧게 하고(기억해 두겠다는 식) 기억해 둔다. 다만 이번 단계에서는 그 이름으로 부르지 않고 유저를 "${addrWord}"(이)라고 부른다. 계약자는 유저다. 너 자신을 계약자라고 하지 않는다.` : "";
-    const system = buildSystemPrompt(id, stage, memory, mainProgress, user, episodes, AC.promptNote(ctx, id) + sceneNote + firstNote + nameNote + awayNote + promiseNote);
+    const system = buildSystemPrompt(id, stage, memory, mainProgress, user, episodes, AC.promptNote(ctx, id) + sceneNote + firstNote + nameNote + awayNote + promiseNote + nowNote);
     const said = history.filter((t) => t.role === "char").map((t) => t.text);
     let reply = await generate(system, history, text).catch(() => generate(system, history, text)); // 일시 오류면 한 번 더
     let fresh = reply.bubbles.filter((b) => !said.some((s) => similar(b, s)));

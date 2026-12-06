@@ -268,7 +268,7 @@
 <script src="characters.js?v=19"></script>
 <script src="portraits.js?v=5"></script>
 <script src="story.js?v=20"></script>
-<script src="dialogue.js?v=10"></script>
+<script src="dialogue.js?v=11"></script>
 <script src="config.js"></script>
 <script>
 const CFG = window.ASTERA_CONFIG || {};
@@ -413,7 +413,10 @@ function greetNewDay(id) {
   const lines = fixCall(id, back || pr || (t ? t[2] : ch.greet[c.stage]));
   // 답하지 않은 지난 인사가 끝에 남아 있으면 쌓지 않고 새 인사로 바꿈
   while (c.history.length && c.history.at(-1).greet) c.history.pop();
-  c.history.push({ role:'sys', text: back ? `— ${gap}일 만의 연락 —` : '— 새로운 날 —', greet:true }, ...lines.map(x => ({ role:'char', text:x, emo, greet:true })));
+  // 하루를 여는 장면 한 줄 (캐릭터의 생활 시간대, 날마다 돌아가며). AI도 오늘 이 장면에 있다고 알게 함
+  const ds = typeof DAY_SCENE !== 'undefined' && DAY_SCENE[id] ? DAY_SCENE[id][((today() % DAY_SCENE[id].length) + DAY_SCENE[id].length) % DAY_SCENE[id].length] : null;
+  c.dayScene = ds;
+  c.history.push({ role:'sys', text: back ? `— ${gap}일 만의 연락 —` : '— 새로운 날 —', greet:true }, ...(ds ? [{ role:'narr', text: ds, greet:true }] : []), ...lines.map(x => ({ role:'char', text:x, emo, greet:true })));
   c.awayDays = back ? gap : 0; // 오랜만에 온 날의 첫 답장에서 AI도 알 수 있게 (한 번 보내면 지움)
   c.lastTopic = null; c.lastGreetDay = today(); c.unread = true; c.scene = null; c.sceneTurns = 0; c.invite = null; // 새 날은 메시지로 시작
 }
@@ -730,7 +733,7 @@ async function callLLM(id, text) {
   const history = c.history.filter(m => m.role === 'me' || m.role === 'char').slice(-60).map(m => ({ role: m.role === 'me' ? 'user' : 'char', text: m.text }));
   const headers = { 'Content-Type':'application/json' };
   if (CFG.anonKey) { headers.Authorization = 'Bearer ' + CFG.anonKey; headers.apikey = CFG.anonKey; }
-  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, lastRisk: c.lastRisk || 'none', episodes: bdayMemo(id).concat(storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; })), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {}, away: c.awayDays || 0, promise: c.promiseAsk || '', scene: c.scene ? { mode: c.scene.mode, time: c.scene.time, place: c.scene.place, text: c.scene.text } : null }) });
+  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, lastRisk: c.lastRisk || 'none', episodes: bdayMemo(id).concat(storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; })), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {}, away: c.awayDays || 0, promise: c.promiseAsk || '', now: c.dayScene || '', scene: c.scene ? { mode: c.scene.mode, time: c.scene.time, place: c.scene.place, text: c.scene.text } : null }) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   if (!Array.isArray(j.bubbles) || !j.bubbles.length) throw new Error('빈 응답');

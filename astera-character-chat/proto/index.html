@@ -289,7 +289,7 @@ function fresh() {
 let S = load();
 // 시연 버튼은 주소에 ?dev를 붙였거나 이미 시연 모드일 때만 보임 (테스터가 단계를 건너뛰거나 로그가 개발자용으로 빠지지 않게)
 const SHOW_DEV = /[?&]dev(=|&|$)/.test(location.search) || !!S.dev;
-function load() { try { const s = JSON.parse(localStorage.getItem(KEY)) || fresh(); for (const id in s.chars || {}) { const c = s.chars[id]; if (STAGES[c.stage] && c.aff < STAGES[c.stage].min) c.aff = STAGES[c.stage].min; } return s; } catch { return fresh(); } }  // 단계 점수를 바꿔도 이미 오른 단계는 내려가지 않게
+function load() { try { const s = JSON.parse(localStorage.getItem(KEY)) || fresh(); if (!Array.isArray(s.log)) s.log = []; for (const id in s.chars || {}) { const c = s.chars[id]; if (STAGES[c.stage] && c.aff < STAGES[c.stage].min) c.aff = STAGES[c.stage].min; } return s; } catch { return fresh(); } }  // 단계 점수를 바꿔도 이미 오른 단계는 내려가지 않게
 function save() { localStorage.setItem(KEY, JSON.stringify(S)); }
 function today() { return Math.floor((Date.now() + 9*3600000) / DAY_MS) + S.dayOffset; }
 function refreshMana() { if (S.manaDay !== today()) { S.manaDay = today(); S.mana = CFG.dailyMana || 20; } }

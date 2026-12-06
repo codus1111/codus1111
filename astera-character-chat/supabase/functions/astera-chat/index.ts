@@ -112,7 +112,7 @@ Deno.serve(async (req) => {
     if (fresh.length) reply.bubbles = fresh;
     if (!reply.bubbles.length) throw new Error("빈 응답");
     // 정체를 드러내는 말(AI 등)이나 아직 부르면 안 되는 이름이 나오면 한 번만 다시 생성
-    const META = /AI|인공지능|프롬프트|언어\s?모델/i;
+    const META = /AI|인공지능|프롬프트|언어\s?모델|(이번|다음|지금|[1-5])\s?단계|규칙상|규칙이라|호칭 규칙/i;
     // 이름을 '부르는' 꼴만 막는다 (하린 님, 하린 씨, 하린아, 하린, …). "하린이라는 이름" 같은 언급은 둔다
     const callRe = (n: string) => new RegExp(n + "(?:\\s*(?:님|씨)|아(?![가-힣])|야(?![가-힣])|\\s*,)(?!\\s*이?라(?:고|는|니|구))", "g");
     // "하린 님이라고 불러야겠네", "하린이라고 부를게"처럼 이름으로 부르겠다고 하는 말도 막는다 (단순히 이름을 확인하는 말은 둔다)
@@ -126,7 +126,7 @@ Deno.serve(async (req) => {
     // 되묻기 한마디로 끝나는 답 ("버스를 놓쳤다고?")
     const echoOnly = (bs: string[]) => bs.every((b) => /\?[!?.…]*\s*$/.test(b)) && bs.join("").length < 32;
     const why: string[] = [];
-    if (reply.bubbles.some((b) => META.test(b) || badName(b) || badPast(b))) why.push("쓰면 안 되는 말(AI 같은 말, 유저 이름, 또는 첫 대화인데 전에 대화한 것처럼 구는 말)이 들어갔다");
+    if (reply.bubbles.some((b) => META.test(b) || badName(b) || badPast(b))) why.push("쓰면 안 되는 말(AI 같은 말, '단계'·'규칙' 같은 시스템 말, 유저 이름, 또는 첫 대화인데 전에 대화한 것처럼 구는 말)이 들어갔다");
     if (reply.bubbles.some(badMeet)) why.push("지금은 만날 수 없는데 곧 만날 것처럼 받았다. 기대나 고마움만 남기고 언제 오라거나 기다린다고 하지 마라");
     if (echoOnly(reply.bubbles)) why.push("되묻기만 하고 끝났다. 네 반응(공감, 생각, 짧은 네 이야기)을 먼저 말풍선 하나로 하고, 필요하면 그다음에 묻는다");
     if (why.length) {

@@ -561,7 +561,8 @@ async function send(text, quick) {
   }
   let firstB = true; for (const b of res.bubbles) { pushMsg(id, 'char', b, emo); if (firstB) { sfx('recv'); firstB = false; } await wait(350); }
   setBg(id, emo, c.stage);
-  if (res.memory && res.memory.length) { c.memory.push(...res.memory); c.memory = c.memory.slice(-10); }
+  // 같은 사실을 다른 말로 또 적은 기억("3년 동안 운동 안 함" / "운동을 3년 동안 안 함")은 건너뜀
+  if (res.memory && res.memory.length) { for (const m of res.memory) if (typeof m === 'string' && !c.memory.some(o => sameFact(o, m))) c.memory.push(m); c.memory = c.memory.slice(-10); }
   if (risk === 'crisis') { pushMsg(id, 'sys', AsteraContext.CARE_CARD); } // 위기: 상담 안내만. 경고도, 호감도 계산도 하지 않음
   else if (risk === 'check') { /* 확인 중인 대화는 점수로 만들지 않음 */ }
   else if (res.flagged) { c.warnings++; track('flagged', { id }); pushMsg(id, 'sys', '이 대화에서는 호감도가 오르지 않았어요.'); }
@@ -577,7 +578,8 @@ async function send(text, quick) {
   if (hooking) { S.hooked = { ...(S.hooked || {}), [hk.ep]: true }; track('hook', { ep: hk.ep }); pushMsg(id, 'sys', `✦ 이야기 「${hk.title}」가 열렸어요`); }
   const calm = risk === 'none' && !res.flagged && !res.error && !hooking;
   // 마력이 끝날 때: 시스템 문구 대신 캐릭터가 장면을 닫고 내일을 약속 (S-08)
-  if (!quick && S.mana <= 0 && calm) { await wait(600); for (const b of MANA_END[id] || []) { pushMsg(id, 'char', b, 'happy'); await wait(350); } pushMsg(id, 'sys', '✦ 오늘 마력을 다 썼어요'); track('manaEnd', { id }); }
+  // 방금 답장이 이미 작별 인사면 마무리 대사를 덧붙이지 않음 (인사가 두 번 되지 않게)
+  if (!quick && S.mana <= 0 && calm) { await wait(600); const bye = /잘 자|좋은 꿈|내일 봐|내일 보|푹 쉬|들어가|주무세요|안녕히/.test(res.bubbles.join(' ')); for (const b of bye ? [] : MANA_END[id] || []) { pushMsg(id, 'char', b, 'happy'); await wait(350); } pushMsg(id, 'sys', '✦ 오늘 마력을 다 썼어요'); track('manaEnd', { id }); }
   // 장면 전환 (C-11): 3단계부터. 턴 수가 아니라 이야기로: 캐릭터가 부르고 유저가 가겠다고 해야 함께 있는 장면이 열림.
   // 부르는 건 하루 한 번, 메시지 장면은 함께 있다가 헤어진 뒤에만
   // 흐름을 끊지 않게: 캐릭터가 방금 물었거나 유저가 쉬겠다·피곤하다고 하면 초대는 다음 턴으로 미룸
@@ -692,6 +694,13 @@ function fixCall(id, bubbles) {
   const end = '(?=[\\s,.!?…~)]|$)';
   const re = new RegExp(from + '(?! ?님)(?:(이야|은|는|이|가|을|를|야|과|와|의|한테|에게|께)' + end + '|(도)|' + end + ')', 'g');
   return bubbles.map(b => b.replace(re, (_, j, d) => to + (j ? J[j] || j : d || '')));
+}
+// 두 기억이 같은 사실인지: 띄어쓰기를 빼고 두 글자 묶음이 대부분 겹치면 같은 것으로 봄
+function sameFact(a, b) {
+  const g = s => { s = s.replace(/[\s.,!?~…]/g, ''); const o = new Set(); for (let i = 0; i < s.length - 1; i++) o.add(s.slice(i, i + 2)); return o; };
+  const A = g(a), B = g(b); if (!A.size || !B.size) return a === b;
+  let n = 0; for (const x of A) if (B.has(x)) n++;
+  return n / Math.min(A.size, B.size) >= 0.7;
 }
 async function callLLM(id, text) {
   const c = S.chars[id];

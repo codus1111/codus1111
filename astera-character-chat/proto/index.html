@@ -542,6 +542,11 @@ async function send(text, quick) {
   await wait(500 + Math.random()*500); (t.closest('.crow') || t).remove(); { const lc = msgs.lastElementChild; if (lc && lc.classList.contains('cname')) lc.remove(); }
   const emo = res.emotion || 'normal';
   c.suggest = Array.isArray(res.suggestions) ? res.suggestions.filter(x => typeof x === 'string' && x.trim()).slice(0, 3) : null;
+  // 고정 대사(위기 확인·위기)에는 추천 답장이 없어 첫 화면 추천이 다시 뜨므로, 그 질문에 맞는 답을 넣는다
+  if (!(c.suggest && c.suggest.length)) {
+    if (res.risk === 'check') c.suggest = ['응… 좀 힘들어', '아니, 그냥 한 말이야', '조금 걱정돼서 그래'];
+    else if (res.risk === 'crisis') c.suggest = ['응, 많이 힘들어', '얘기 좀 들어줄래?', '조금 나아졌어'];
+  }
   let firstB = true; for (const b of res.bubbles) { pushMsg(id, 'char', b, emo); if (firstB) { sfx('recv'); firstB = false; } await wait(350); }
   setBg(id, emo, c.stage);
   if (res.memory && res.memory.length) { c.memory.push(...res.memory); c.memory = c.memory.slice(-10); }

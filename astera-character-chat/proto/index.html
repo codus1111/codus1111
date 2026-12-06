@@ -20,12 +20,13 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://codus1111.github.io/codus1111/astera-character-chat/proto/img/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Diphylleia&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Diphylleia&family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <style>
   :root { --bg:#07080c; --phone:#0e0f15; --card:#171821; --card2:#1f2130; --text:#ecebf3; --muted:#9592a8; --line:#262838; --accent:#9d8cff; --accent2:#c9b8ff; --mine:#6c5ce7; --sys:rgba(157,140,255,.14); --glass:rgba(16,17,25,.72); }
   * { box-sizing:border-box; }
   html,body { margin:0; height:100%; }
-  body { background:var(--bg); color:var(--text); font-family:"Pretendard",-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; display:flex; justify-content:center; }
+  body { background:var(--bg); color:var(--text); font-family:"Pretendard Variable","Pretendard",-apple-system,"Malgun Gothic","Apple SD Gothic Neo",sans-serif; display:flex; justify-content:center; }
   #phone { width:100%; max-width:420px; height:100dvh; background:var(--phone); display:flex; flex-direction:column; position:relative; overflow:hidden; }
   /* 채팅 배경: 캐릭터 일러스트 + 아래로 갈수록 어둡게 */
   #bg { position:absolute; inset:0; z-index:0; opacity:0; transition:opacity .5s; pointer-events:none; }
@@ -64,10 +65,11 @@
   /* 채팅 */
   #msgs { padding:14px 14px 10px; display:flex; flex-direction:column; gap:7px; min-height:100%; justify-content:flex-end; }
   #phone.chat #msgs { padding-top:14px; }
-  .msg { max-width:82%; padding:10px 14px; border-radius:18px; font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:break-word; }
+  /* 글꼴: 대화는 둥글고 다정한 고운돋움, 서술(장면·프롤로그·이야기 카드)은 동화책 같은 고운바탕, 버튼·안내는 또렷한 Pretendard */
+  .msg { max-width:82%; padding:10px 14px; border-radius:18px; font-family:"Gowun Dodum","Pretendard Variable","Malgun Gothic",sans-serif; font-size:15.5px; line-height:1.6; letter-spacing:-.1px; white-space:pre-wrap; word-break:break-word; }
   .them { background:var(--glass); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,.07); align-self:flex-start; border-top-left-radius:6px; }
   .me { background:var(--mine); color:#fff; align-self:flex-end; border-top-right-radius:6px; }
-  .msg.narr { align-self:flex-start; color:#bdb9d0; font-style:italic; font-size:14px; padding:2px 6px; background:none; border:0; backdrop-filter:none; -webkit-backdrop-filter:none; text-shadow:0 1px 6px rgba(0,0,0,.9); }
+  .msg.narr { align-self:flex-start; color:#bdb9d0; font-family:"Gowun Batang",serif; font-style:normal; font-size:14px; padding:2px 6px; background:none; border:0; backdrop-filter:none; -webkit-backdrop-filter:none; text-shadow:0 1px 6px rgba(0,0,0,.9); }
   .act { color:#bdb9d0; font-style:italic; }
   .msg.me .act { color:#e6e1ff; }
   /* 장면 카드 (C-11) */
@@ -75,7 +77,7 @@
   .scene .sh { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:12px; color:var(--accent2); }
   .scene .sh span { font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid rgba(201,184,255,.35); color:var(--muted); white-space:nowrap; }
   .scene.meet .sh span { color:#f1d9a6; border-color:rgba(241,217,166,.5); }
-  .scene p { margin:6px 0 0; font-size:13.5px; line-height:1.6; color:#d9d4ea; font-style:italic; }
+  .scene p { margin:6px 0 0; font-family:"Gowun Batang",serif; font-size:13.5px; line-height:1.7; color:#d9d4ea; font-style:normal; }
   .quick button.swap::before { content:'↪ '; color:var(--accent); font-weight:700; }
   .quick button.sugg { border-style:dashed; color:#f1d9a6; border-color:rgba(241,217,166,.5); background:none; }
   .actchip { flex:none; height:30px; border:1px solid rgba(241,217,166,.5); color:#f1d9a6; background:rgba(201,164,106,.15); border-radius:999px; padding:0 12px; font-size:13px; cursor:pointer; }
@@ -90,7 +92,7 @@
   .quick { display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; scrollbar-width:none; }
   .quick button.hook { border-color:#f1d9a6; color:#fff3dc; background:linear-gradient(90deg, rgba(201,164,106,.35), rgba(157,140,255,.25)); box-shadow:0 0 10px rgba(241,217,166,.35); }
   .quick button.hook::before { content:'✦ '; color:#f1d9a6; }
-  .quick button { flex:none; border:1px solid rgba(201,184,255,.35); color:var(--accent2); background:rgba(157,140,255,.12); border-radius:999px; padding:7px 13px; font-size:13px; cursor:pointer; }
+  .quick button { flex:none; border:1px solid rgba(201,184,255,.35); color:var(--accent2); background:rgba(157,140,255,.12); border-radius:999px; padding:7px 13px; font-size:13px; cursor:pointer; font-family:inherit; }
   .inputrow { display:flex; gap:6px; align-items:center; background:var(--card); border:1px solid var(--line); border-radius:999px; padding:4px 4px 4px 14px; }
   .inputrow input { flex:1; border:0; background:none; color:var(--text); padding:8px 0; font-size:15px; outline:none; }
   .inputrow input::placeholder { color:#6d6a80; }
@@ -102,7 +104,7 @@
   .overlay { position:absolute; inset:0; background:rgba(4,4,8,.72); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10; }
   .modal { background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; width:100%; max-width:360px; max-height:90%; overflow:auto; }
   .modal h2 { margin:0 0 6px; font-size:19px; }
-  .modal p { line-height:1.65; margin:8px 0; color:#d6d3e4; }
+  .modal p { font-family:"Gowun Batang",serif; line-height:1.75; margin:8px 0; color:#d6d3e4; }
   .modal .kicker { font-size:12px; color:var(--accent2); font-weight:700; }
   .btn { width:100%; border:0; background:var(--mine); color:#fff; border-radius:12px; padding:12px; font-size:15px; cursor:pointer; margin-top:10px; }
   .btn.ghost { background:var(--sys); color:var(--accent2); }
@@ -249,7 +251,7 @@
   .steps { display:flex; gap:5px; margin-bottom:12px; }
   .steps i { flex:1; height:3px; border-radius:2px; background:var(--line); }
   .steps i.on { background:var(--accent); }
-  .prolog { font-size:15px; line-height:1.8; color:#d6d3e4; }
+  .prolog { font-family:"Gowun Batang",serif; font-size:15px; line-height:1.85; color:#d6d3e4; }
 </style>
 </head>
 <body>

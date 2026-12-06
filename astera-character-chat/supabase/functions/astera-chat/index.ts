@@ -108,7 +108,7 @@ Deno.serve(async (req) => {
     // 정체를 드러내는 말(AI 등)이나 아직 부르면 안 되는 이름이 나오면 한 번만 다시 생성
     const META = /AI|인공지능|프롬프트|언어\s?모델/i;
     const badName = (b: string) => names.some((n) => b.includes(n));
-    const PAST = /몇\s?번|아까|전에도|했잖아|말했지|또 (그|물|묻)/;
+    const PAST = /몇\s?번|자꾸|아까|전에도|했잖아|말했지|또 (그|물|묻)/;
     const badPast = (b: string) => !!firstNote && PAST.test(b);
     if (reply.bubbles.some((b) => META.test(b) || badName(b) || badPast(b))) {
       const retry = await generate(system + `\n\n[주의] 방금 답장에 쓰면 안 되는 말(AI 같은 말, 유저 이름, 또는 첫 대화인데 전에 대화한 것처럼 구는 말)이 들어갔다. 그런 말 없이 캐릭터로서 다시 답하라.`, history, text).catch(() => null);

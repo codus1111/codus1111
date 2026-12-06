@@ -105,6 +105,10 @@
   .overlay { position:absolute; inset:0; background:rgba(4,4,8,.72); backdrop-filter:blur(4px); display:flex; align-items:center; justify-content:center; padding:20px; z-index:10; }
   .mback { position:absolute; top:30px; left:30px; z-index:2; width:36px; height:36px; border-radius:50%; border:1px solid rgba(255,255,255,.18); background:rgba(8,9,14,.62); color:#fff; font-size:22px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; backdrop-filter:blur(6px); padding:0 2px 2px 0; }
   .mback:hover { background:rgba(8,9,14,.85); }
+  .modal.noimg { padding-top:58px; }
+  .modal { scrollbar-width:thin; scrollbar-color:#3d3856 transparent; }
+  .modal::-webkit-scrollbar { width:6px; } .modal::-webkit-scrollbar-thumb { background:#3d3856; border-radius:3px; } .modal::-webkit-scrollbar-track { background:transparent; }
+  .modal.noimg .mback { top:14px; left:14px; background:var(--card2); }
   .modal { position:relative; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:22px; width:100%; max-width:360px; max-height:90%; overflow:auto; }
   .modal h2 { margin:0 0 6px; font-size:19px; }
   .modal p { font-family:"Gowun Batang",serif; line-height:1.75; margin:8px 0; color:#d6d3e4; }
@@ -972,7 +976,7 @@ function showMemory(id, i) {
 }
 function showPair(pk) {
   const P2 = PAIRS[pk];
-  modal(`<button class="mback" onclick="closeModal()" aria-label="이전으로">‹</button><img class="bigimg" src="img/pair_${pk}_v.jpg" alt="" onerror="this.remove()"><div class="kicker">공식 페어</div><h2>${P2.name}</h2><p>${P2.desc}</p>
+  modal(`<img class="bigimg" src="img/pair_${pk}_v.jpg" alt="" onerror="this.remove()"><div class="kicker">공식 페어</div><h2>${P2.name}</h2><p>${P2.desc}</p>
     <div class="storybar">${P2.members.map(m => `<button class="btn" onclick="closeModal();openChat('${m}')">${CHARACTERS[m].name}에게 말 걸기</button>`).join('')}</div>
     <button class="btn ghost" onclick="closeModal();S.tab='story';renderList()">이 조의 이야기 보기</button>`);
 }
@@ -1224,7 +1228,14 @@ function setBg(id, emo, stage) {
 function scrollDown() { main.scrollTop = main.scrollHeight; }
 function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
-function modal(html) { const special = ['level', 'unlock'].includes(SFX_LAST.kind) && performance.now() - SFX_LAST.t < 400; if (!special && ovl.classList.contains('hidden')) sfx('open'); mdl.innerHTML = html; ovl.classList.remove('hidden'); }
+function modal(html) { const special = ['level', 'unlock'].includes(SFX_LAST.kind) && performance.now() - SFX_LAST.t < 400; if (!special && ovl.classList.contains('hidden')) sfx('open'); mdl.innerHTML = html; addBack(); ovl.classList.remove('hidden'); }
+// 모든 팝업 왼쪽 위에 '이전으로' 버튼 (첫 방문 설정 단계는 끝까지 진행해야 해서 제외). 그림이 맨 위면 그림 위에, 아니면 제목 위 여백에
+function addBack() {
+  mdl.classList.remove('noimg'); if (!S.onboarded) return;
+  const b = document.createElement('button'); b.className = 'mback'; b.setAttribute('aria-label', '이전으로'); b.textContent = '‹'; b.onclick = closeModal;
+  const first = mdl.firstElementChild; mdl.prepend(b);
+  if (!(first && first.classList.contains('bigimg'))) mdl.classList.add('noimg');
+}
 function closeModal() { if (!ovl.classList.contains('hidden')) sfx('close'); ovl.classList.add('hidden'); }
 function toggleDev() { S.dev = !S.dev; save(); renderList(); }
 function devDay(n = 1) { S.dayOffset += n; save(); renderList(); }

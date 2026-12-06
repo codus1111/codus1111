@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
 
   try {
     const u = (body.user && typeof body.user === "object") ? body.user as Record<string, unknown> : {};
-    const user = { name: String(u.name ?? "").trim().slice(0, 12), about: String(u.about ?? "").trim().slice(0, 40), tone: u.tone === "friend" ? "friend" : "flutter" };
+    const user = { name: String(u.name ?? "").trim().slice(0, 12), about: String(u.about ?? "").trim().slice(0, 40), tone: u.tone === "friend" ? "friend" : "flutter", gender: u.gender === "female" || u.gender === "male" ? u.gender : "" };
     const episodes: string[] = (Array.isArray(body.episodes) ? body.episodes : []).slice(0, 8).map((t) => String(t).slice(0, 30));
     // 장면 카드(C-11)와 유저 행동(C-12): 지금 어디서 어떤 상태로 대화하는지, 괄호는 유저의 행동
     const sc = (body.scene && typeof body.scene === "object") ? body.scene as Record<string, unknown> : null;

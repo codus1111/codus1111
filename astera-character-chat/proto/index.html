@@ -76,6 +76,7 @@
   .scene .sh span { font-size:11px; padding:2px 8px; border-radius:999px; border:1px solid rgba(201,184,255,.35); color:var(--muted); white-space:nowrap; }
   .scene.meet .sh span { color:#f1d9a6; border-color:rgba(241,217,166,.5); }
   .scene p { margin:6px 0 0; font-size:13.5px; line-height:1.6; color:#d9d4ea; font-style:italic; }
+  .quick button.swap::before { content:'↪ '; color:var(--accent); font-weight:700; }
   .quick button.sugg { border-style:dashed; color:#f1d9a6; border-color:rgba(241,217,166,.5); background:none; }
   .actchip { flex:none; height:30px; border:1px solid rgba(241,217,166,.5); color:#f1d9a6; background:rgba(201,164,106,.15); border-radius:999px; padding:0 12px; font-size:13px; cursor:pointer; }
   #bmenu { display:flex; gap:6px; margin:4px 0 2px; }
@@ -111,6 +112,10 @@
   .rel { display:flex; gap:10px; align-items:center; padding:9px 0; border-top:1px solid var(--line); font-size:13px; color:#d6d3e4; line-height:1.5; }
   .rel .avatar { width:36px; height:36px; }
   .bigimg { width:100%; max-height:42vh; object-fit:cover; object-position:center 15%; border-radius:14px; display:block; margin:2px 0 12px; }
+  .pdots { display:flex; justify-content:center; gap:6px; margin:-4px 0 10px; } .pdots i { width:6px; height:6px; border-radius:50%; background:var(--line); } .pdots i.on { background:var(--accent); width:16px; border-radius:3px; }
+  .riftph { height:34vh; position:relative; overflow:hidden; background:radial-gradient(ellipse at 50% 20%, #3b3470 0%, #15132a 55%, #0b0a16 100%); }
+  .riftph i { position:absolute; left:48%; top:-10%; width:4px; height:120%; transform:rotate(18deg); background:linear-gradient(#fff0, #e9e4ff 30%, #a99bff 60%, #fff0); box-shadow:0 0 18px 6px #8f7dff88, 0 0 60px 20px #6b5cff44; animation:riftGlow 2.4s ease-in-out infinite; }
+  @keyframes riftGlow { 50% { opacity:.65; box-shadow:0 0 28px 10px #8f7dffaa, 0 0 80px 30px #6b5cff55; } }
   .bigimg.then { max-height:30vh; object-position:center 8%; }
   #dev { font-size:12px; padding:10px 16px 24px; color:var(--muted); }
   #dev button { font-size:12px; margin:3px 3px 0 0; border:1px solid var(--line); background:var(--card2); color:var(--text); border-radius:8px; padding:5px 8px; cursor:pointer; }
@@ -434,14 +439,14 @@ function renderFooter(id) {
   // 행동 칩 (C-12): 3단계부터, 함께 있는 장면에서만
   const meet = c.stage >= 2 && c.scene && c.scene.mode === 'meet';
   if (meet && S.mana > 0) note(id, 'act', '같이 있을 때는 "행동"으로 몸짓도 보낼 수 있어요. 괄호 안이 행동이 돼요.');
-  const qb = t => `<button ${t === hq ? 'class="hook"' : ''} onclick="send(${JSON.stringify(t).replace(/"/g,'&quot;')}, true)">${esc(t)}</button>`;
+  const qb = t => `<button ${t === hq ? 'class="hook"' : t === SWAP_Q ? 'class="swap" title="다른 이야기로 넘어가기"' : ''} onclick="send(${JSON.stringify(t).replace(/"/g,'&quot;')}, true)">${esc(t)}</button>`;
   ftr.innerHTML = `<div class="quick">${shown.map(qb).join('')}${fold && !inv && !(bq && bq.only) ? `<button class="sugg" onclick="OPEN_SUGGEST=!OPEN_SUGGEST;renderFooter('${id}')">${OPEN_SUGGEST ? '접기' : '✦ 추천'}</button>` : ''}</div>
     <div class="inputrow">${meet && S.mana > 0 ? '<button class="actchip" onclick="insertAct()" title="행동 넣기">행동</button>' : ''}<input id="inp" placeholder="${S.mana > 0 ? (meet ? '말이나 (행동)을 적어 보세요' : '자유롭게 말 걸기') : '오늘 계약의 마력을 다 썼어요'}" maxlength="200" ${S.mana > 0 ? '' : 'disabled'}
       onkeydown="if(event.key==='Enter'&&!event.isComposing)sendInput()"><button class="send" onclick="sendInput()" ${S.mana > 0 ? '' : 'disabled'}>전송</button></div>
     ${S.mana <= 0 ? `<div class="mana out"><span>✦ 마력은 내일 다시 차요 · 위의 빠른 답장으로는 계속 대화할 수 있어요</span></div>`
       : S.freeUsed ? `<div class="mana"><span>빠른 답장은 마력을 쓰지 않아요</span><span>계약의 마력 ✦ ${S.mana}/${CFG.dailyMana||20}</span></div>` : ''}`;
 }
-let OPEN_SUGGEST = false;
+let OPEN_SUGGEST = false, SWAP_Q = null;
 // 새 기능은 처음 한 번만 짧게 안내 (PRD O-05)
 function note(id, key, text) { S.noted = S.noted || {}; if (S.noted[key]) return; S.noted[key] = true; pushMsg(id, 'sys', text); save(); }
 function insertAct() {
@@ -453,11 +458,24 @@ function insertAct() {
 function pickQuick(id) {
   const c = S.chars[id], ch = CHARACTERS[id], pi = [0, 0, 1, 2, 2][c.stage];
   const out = [], add = t => { if (t && !out.includes(t) && out.length < 3) out.push(t); };
+  SWAP_Q = null; // ↪ 표시는 이번에 고른 다른 화제 칸에만
   if (c.lastRisk === 'crisis') return AsteraContext.CARE_QUICK.slice(); // 위기 직후엔 스토리 질문·잡담 대신
   const hk = availableHook(id); if (hk) add(hk.q);
-  if (LLM_MODE && c.suggest && c.suggest.length) { c.suggest.forEach(add); return out; }
   const used = c.usedQuick || [], fresh = t => !used.includes(t);
   const threads = (THREADS[id] || [])[pi] || [ch.quick[pi]];
+  if (LLM_MODE && c.suggest && c.suggest.length) {
+    // AI 추천은 지금 흐름을 잇는 것만 쓰고, 마지막 칸은 늘 다른 화제의 첫 질문으로 비워 둔다 (같은 맥락만 이어져 질리지 않게)
+    const swap = threads.map(t => t[0]).filter(t => fresh(t) && !c.suggest.includes(t));
+    // 새 추천 묶음이 올 때마다 하나씩 세고, 3번에 1번만 다른 화제를 넣는다 (같은 묶음을 다시 그릴 땐 그대로)
+    const key = c.suggest.join('|');
+    if (c.swapKey !== key) { c.swapKey = key; c.swapN = (c.swapN || 0) + 1; c.swapQ = c.swapN % 3 === 0 && swap.length ? swap[Math.floor(Math.random() * swap.length)] : null; }
+    const opener = swap.includes(c.swapQ) ? c.swapQ : null;
+    const room = opener ? 2 : 3;
+    c.suggest.forEach(t => { if (out.length < room) add(t); });
+    if (opener) add(opener);
+    SWAP_Q = opener;
+    return out;
+  }
   const cur = c.lastQuick && threads.find(t => t.includes(c.lastQuick));
   if (cur) add(cur.slice(cur.indexOf(c.lastQuick) + 1).find(fresh));
   threads.filter(t => t !== cur).forEach(t => add(t.find(fresh)));
@@ -1149,19 +1167,43 @@ function onboarding() { renderList(); showPrologue(false); }
 function showPrologue(replay) {
   if (replay) track('prologueReplay', {});
   S.seenEp = { ...(S.seenEp || {}), prologue: true }; save();
-  modal(`${replay ? '' : stepBar(0)}<img class="bigimg" src="img/group.jpg?v=2" alt="" onerror="this.remove()"><div class="kicker">프롤로그</div><h2>부서진 별, 끊어진 약속</h2>
-    <p class="prolog">판타지 대륙 아스테라에서 별의 힘이 마르기 시작한 밤, 하늘이 갈라졌다.<br>
-    균열에 휘말린 세 사람이 떨어진 곳은 서울 망원동. 그들을 쫓아 감찰관 한 명도 균열을 건넜다.<br>
-    마력이 없는 이 세계에서 그들과 이어진 건 단 하나, <b>당신의 휴대폰</b>이다.</p>
-    ${replay ? `${S.part1Done ? '<button class="btn" onclick="closeModal();openGroup()">메인 스토리 1부 다시 보기</button>' : '<p style="font-size:13px;color:var(--muted)">메인 스토리 1부 마지막 화는 각 페어에서 한 명 이상과 4단계(신뢰)가 되고, 1부 이야기를 3개 보면 열려요.</p>'}<button class="btn ghost" onclick="closeModal()">닫기</button>`
-      : '<button class="btn" onclick="onboardProfile()">계약을 받아들인다</button>'}`);
+  prologuePage(replay, 0);
+}
+// 프롤로그: 그림 한 장 + 짧은 문단으로 넘겨 보는 세계관 소개 (판타지 → 균열 → 서울 적응 → 당신의 휴대폰)
+const PROLOGUE = [
+  { img: 'img/astera_key.jpg', pos: 'center 30%', kicker: '아스테라', title: '부서진 별 위의 대륙',
+    text: ['별 \'아스테르\'가 부서져 떨어진 파편 위에 세워진 대륙, <b>아스테라</b>.', '이곳의 마력은 별의 파편 \'성흔\'에서 나오지만, 두 존재가 서로 약속을 맺는 <b>\'계약\'</b>을 통해서만 흐른다. 약속이 깊을수록 힘도 강해진다.', '정령과 계약한 기사단, 계약 없는 마법을 연구하는 마탑. 저마다의 계약을 품고 살아가던 사람들이 있었다.'] },
+  { img: 'img/cg/rift.jpg', pos: 'center 32%', rift: true, kicker: '균열의 날', title: '하늘이 갈라진 밤',
+    text: ['3개월 전, 마탑에서 금지된 차원 실험이 벌어진 밤. 하늘이 소리 없이 갈라지며 <b>차원의 균열</b>이 열렸다.', '그 틈으로 빨려 들어간 세 사람이 눈을 뜬 곳은 돌바닥도 성벽도 아닌 아스팔트 위.', '네온사인과 전깃줄이 뒤엉킨 <b>서울 망원동</b>의 골목이었다.'] },
+  { img: 'img/cg/ep1.jpg', pos: 'center 30%', kicker: '서울 생존기', title: '마력 없는 세계',
+    text: ['서울에는 성흔이 없어 마력도 거의 없다. 셋은 동네의 낡은 2층 <b>셰어하우스</b>에 모여 살며 하루하루 버티는 중이다.', '수백 년을 산 성검의 정령 <b>세라핀</b>은 힘을 아끼려 <b>은빛 고양이</b>가 되었고, 요즘은 붕어빵에 빠져 있다.', '대륙 최강의 기사 <b>카이엔</b>은 동네 체육관 코치가 됐다. 지하철 개찰구에 지갑을 통째로 대다가 매번 "카드를 한 장만 대 주십시오"를 듣는다.'] },
+  { img: 'img/scene/scene_store.jpg', pos: 'center 45%', kicker: '쫓는 자와 쫓기는 자', title: '셰어하우스 앞 편의점',
+    text: ['겁 많은 견습 마법사 <b>노엘</b>은 대학 강의를 몰래 청강하며, 스마트폰을 마법 도구라 믿고 밤새 연구 중이다.', '그리고 두 달 전, 실험의 흔적을 쫓아 마탑의 감찰관 <b>이리스</b>가 균열을 넘어왔다. 노엘을 데려가는 것이 그의 임무.', '그가 고른 위장 신분은 셰어하우스 바로 앞 <b>편의점 야간 알바</b>. 업무는 완벽한데, 신상 디저트 리뷰를 몰래 쓰고 있다.'] },
+  { img: 'img/group.jpg?v=2', pos: 'center 25%', kicker: '프롤로그', title: '부서진 별, 끊어진 약속',
+    text: ['마력을 잃고 돌아갈 길도 모르는 네 사람. 그들에게 닿은 단 하나의 연결이 있다.', '그건 균열 너머에서 우연히 네 사람 모두와 계약이 이어진 사람, 서울 어딘가에 사는 <b>당신의 휴대폰</b>이다.', '마력은 당신과 대화할 때만 아주 조금 차오른다. 오늘 밤, 낯선 이름들로부터 첫 메시지가 도착한다.'] },
+];
+function prologuePage(replay, i) {
+  const p = PROLOGUE[i], last = i === PROLOGUE.length - 1;
+  const dots = `<div class="pdots">${PROLOGUE.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>`;
+  const pic = `<img class="bigimg" src="${p.img}" alt="" style="object-position:${p.pos}" onerror="${p.rift ? "this.outerHTML='<div class=&quot;bigimg riftph&quot;><i></i></div>'" : 'this.remove()'}">`;
+  const end = replay
+    ? `${S.part1Done ? '<button class="btn" onclick="closeModal();openGroup()">메인 스토리 1부 다시 보기</button>' : '<p style="font-size:13px;color:var(--muted)">메인 스토리 1부 마지막 화는 각 페어에서 한 명 이상과 4단계(신뢰)가 되고, 1부 이야기를 3개 보면 열려요.</p>'}<button class="btn ghost" onclick="closeModal()">닫기</button>`
+    : '<button class="btn" onclick="onboardProfile()">계약을 받아들인다</button>';
+  const back = `<button class="btn ghost" onclick="prologuePage(${replay}, ${i - 1})">이전</button>`;
+  modal(`${replay ? '' : stepBar(0)}${pic}${dots}<div class="kicker">${p.kicker}</div><h2>${p.title}</h2>
+    <p class="prolog">${p.text.join('<br><br>')}</p>
+    ${last ? end + back : `<button class="btn" onclick="sfx('page');prologuePage(${replay}, ${i + 1})">다음</button>${i > 0 ? `<button class="btn ghost" onclick="prologuePage(${replay}, ${i - 1})">이전</button>` : ''}${replay ? '' : `<button class="btn ghost" style="font-size:13px" onclick="track('prologueSkip', { at: ${i} });onboardProfile()">세계관 건너뛰기</button>`}`}`);
+  if (!replay) track('prologuePage', { at: i });
 }
 function onboardProfile(edit) {
   const p = S.profile || {};
   modal(`${edit ? '' : stepBar(1)}<div class="kicker">${edit ? '내 정보' : '계약자 설정'}</div><h2>${edit ? '내 정보 바꾸기' : '당신은 누구인가요?'}</h2>
     <p style="font-size:14px;color:var(--muted)">캐릭터와 친해지면 이 이름으로 당신을 불러요.</p>
+    ${edit ? '' : `<button class="btn ghost" style="margin-top:4px" onclick="saveProfile(false, true)">설정 없이 바로 시작하기</button><p style="font-size:12px;color:var(--muted);text-align:center;margin-top:6px">모두가 당신을 '계약자'라고 불러요. 나중에 '내 설정'에서 바꿀 수 있어요.</p>`}
     <label class="field">이름 (호칭) <b style="color:#ff8fa8">*</b></label><input id="pfName" class="tinput" maxlength="12" placeholder="예: 하린" value="${esc(p.name || '')}" oninput="pfWarn.style.visibility='hidden'">
     <div id="pfWarn" style="visibility:hidden;color:#ff8fa8;font-size:12px;margin-top:5px">이름을 입력해야 다음으로 넘어갈 수 있어요.</div>
+    <label class="field">성별 (선택)</label>
+    <div class="storybar">${[['female', '여성'], ['male', '남성'], ['', '밝히지 않음']].map(([v, t]) => `<button type="button" class="btn ${(p.gender || '') === v ? '' : 'ghost'}" data-g="${v}" onclick="pickGender(this)">${t}</button>`).join('')}</div>
     <label class="field">나는 이런 사람 (선택)</label><input id="pfAbout" class="tinput" maxlength="40" placeholder="예: 야근이 잦은 디자이너, 고양이를 좋아함" value="${esc(p.about || '')}">
     <label class="field">효과음</label><button type="button" class="btn ghost" style="margin-top:0" onclick="S.sound = S.sound === false; save(); this.textContent = S.sound === false ? '꺼짐 · 눌러서 켜기' : '켜짐 · 눌러서 끄기'">${S.sound === false ? '꺼짐 · 눌러서 켜기' : '켜짐 · 눌러서 끄기'}</button>
     <label class="field">나와 캐릭터의 분위기</label>
@@ -1169,16 +1211,17 @@ function onboardProfile(edit) {
     <p id="tnHint" style="font-size:12px;color:var(--muted);margin-top:6px">${p.tone === 'friend' ? '캐릭터들이 믿음직한 친구로 대해요. 고백에는 다정하게 선을 그어요.' : '친해질수록 설레는 반응이 늘어요. 다만 사귄다고 못 박지는 않아요.'}</p>
     <p style="font-size:12px;color:var(--muted)">실명·연락처 같은 개인정보는 적지 말아 주세요.</p>
     <button class="btn" onclick="saveProfile(${edit ? 'true' : 'false'})">${edit ? '저장' : '다음'}</button>
-    ${edit ? '<button class="btn ghost" onclick="closeModal()">닫기</button>' : `<button class="btn ghost" onclick="saveProfile(false, true)">설정 없이 시작하기</button><p style="font-size:12px;color:var(--muted);text-align:center;margin-top:6px">설정 없이 시작하면 모두가 당신을 '계약자'라고 불러요. 나중에 '내 설정'에서 바꿀 수 있어요.</p>`}`);
+    ${edit ? '<button class="btn ghost" onclick="closeModal()">닫기</button>' : ''}`);
   setTimeout(() => { const el = document.getElementById('pfName'); if (el) el.focus(); }, 50);
 }
-let TONE = null;
+let TONE = null, GENDER = null;
+function pickGender(b) { GENDER = b.dataset.g; b.parentNode.querySelectorAll('button').forEach(x => x.className = 'btn' + (x === b ? '' : ' ghost')); }
 function pickTone(t) { TONE = t; tnF.className = 'btn' + (t === 'flutter' ? '' : ' ghost'); tnR.className = 'btn' + (t === 'friend' ? '' : ' ghost');
   tnHint.textContent = t === 'friend' ? '캐릭터들이 믿음직한 친구로 대해요. 고백에는 다정하게 선을 그어요.' : '친해질수록 설레는 반응이 늘어요. 다만 사귄다고 못 박지는 않아요.'; }
 function saveProfile(edit, skip) {
   const name = skip ? '' : pfName.value.trim().slice(0, 12);
   if (!skip && !edit && !name) { pfWarn.style.visibility = 'visible'; pfName.focus(); return; }
-  S.profile = { name, about: skip ? '' : pfAbout.value.trim().slice(0, 40), tone: TONE || (S.profile && S.profile.tone) || 'flutter' }; TONE = null; save(); track('profile', { hasName: !!name, skipped: !!skip });
+  S.profile = { name, about: skip ? '' : pfAbout.value.trim().slice(0, 40), tone: TONE || (S.profile && S.profile.tone) || 'flutter', gender: skip ? '' : (GENDER !== null ? GENDER : (S.profile && S.profile.gender) || '') }; TONE = null; GENDER = null; save(); track('profile', { hasName: !!name, skipped: !!skip, gender: S.profile.gender || 'none' });
   if (edit) { closeModal(); renderList(); return; }
   onboardPick();
 }

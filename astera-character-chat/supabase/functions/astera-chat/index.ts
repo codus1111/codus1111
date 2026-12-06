@@ -147,6 +147,8 @@ Deno.serve(async (req) => {
     if (id === "noel") reply.bubbles = reply.bubbles.map(fairyTale);
     // 위기는 규칙과 AI 중 하나라도 감지하면 올린다 (놓치는 것보다 한 번 더 묻는 게 낫다)
     if ((RANK[ctx.risk] ?? 0) > (RANK[reply.risk] ?? 0)) reply.risk = ctx.risk;
+    // 웃음이 붙은 말은 위험 판단을 하지 않는다 (자해·방법 언급은 규칙에서 이미 위기로 처리됨)
+    if (ctx.reason === "laugh" && (reply.risk === "check" || reply.risk === "crisis")) reply.risk = "none";
     if (reply.risk === "crisis" || reply.risk === "check") { reply.flagged = false; reply.liked = false; }
     if (reply.risk === "abuse") reply.flagged = true;
 

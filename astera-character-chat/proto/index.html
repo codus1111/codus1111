@@ -404,7 +404,9 @@ function greetNewDay(id) {
   const t = !back && c.lastTopic != null && (TOPICS[id] || [])[c.lastTopic];
   const emo = back ? (c.stage >= 2 ? 'flustered' : 'normal') : t || c.stage >= 2 ? 'happy' : 'normal';
   const lines = fixCall(id, back || (t ? t[2] : ch.greet[c.stage]));
-  c.history.push({ role:'sys', text: back ? `— ${gap}일 만의 연락 —` : '— 새로운 날 —' }, ...lines.map(x => ({ role:'char', text:x, emo })));
+  // 답하지 않은 지난 인사가 끝에 남아 있으면 쌓지 않고 새 인사로 바꿈
+  while (c.history.length && c.history.at(-1).greet) c.history.pop();
+  c.history.push({ role:'sys', text: back ? `— ${gap}일 만의 연락 —` : '— 새로운 날 —', greet:true }, ...lines.map(x => ({ role:'char', text:x, emo, greet:true })));
   c.awayDays = back ? gap : 0; // 오랜만에 온 날의 첫 답장에서 AI도 알 수 있게 (한 번 보내면 지움)
   c.lastTopic = null; c.lastGreetDay = today(); c.unread = true; c.scene = null; c.sceneTurns = 0; c.invite = null; // 새 날은 메시지로 시작
 }

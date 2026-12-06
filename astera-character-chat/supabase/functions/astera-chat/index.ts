@@ -113,6 +113,9 @@ Deno.serve(async (req) => {
     if (reply.bubbles.some((b) => META.test(b) || badName(b) || badPast(b))) {
       const retry = await generate(system + `\n\n[주의] 방금 답장에 쓰면 안 되는 말(AI 같은 말, 유저 이름, 또는 첫 대화인데 전에 대화한 것처럼 구는 말)이 들어갔다. 그런 말 없이 캐릭터로서 다시 답하라.`, history, text).catch(() => null);
       if (retry?.bubbles?.length) reply = retry;
+      // 다시 만들어도 정체를 드러내는 말이나 '전에 말했잖아'류가 남으면 그 말풍선만 뺀다 (다 빠지면 그대로 둔다)
+      const kept = reply.bubbles.filter((b) => !META.test(b) && !badPast(b));
+      if (kept.length) reply.bubbles = kept;
     }
     // 그래도 남은 이름은 이번 단계 호칭으로 바꾼다
     if (names.length) reply.bubbles = reply.bubbles.map((b) => names.reduce((s, n) => s.replace(new RegExp(n + "\\s*(님|씨)?", "g"), addrWord), b));

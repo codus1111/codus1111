@@ -475,8 +475,8 @@ function renderFooter(id) {
   const bq = !inv && bdayQuick(id); // 기간 한정 이벤트의 답
   let shown = inv ? [INVITE_ANS.yes, INVITE_ANS.no] : fold && !OPEN_SUGGEST ? q.filter(t => t === hq) : q;
   if (bq) shown = bq.only ? bq.list : [...bq.list, ...shown.filter(t => !bq.list.includes(t))];
-  // 행동 칩 (C-12): 3단계부터, 함께 있는 장면에서만
-  const meet = c.stage >= 2 && c.scene && c.scene.mode === 'meet';
+  // 행동 칩 (C-12): 2단계부터, 함께 있는 장면에서만
+  const meet = c.stage >= 1 && c.scene && c.scene.mode === 'meet';
   if (meet && S.mana > 0) note(id, 'act', '같이 있을 때는 "행동"으로 몸짓도 보낼 수 있어요. 괄호 안이 행동이 돼요.');
   const qb = t => `<button ${t === hq ? 'class="hook"' : t === SWAP_Q ? 'class="swap" title="다른 이야기로 넘어가기"' : ''} onclick="send(${JSON.stringify(t).replace(/"/g,'&quot;')}, true)">${esc(t)}</button>`;
   ftr.innerHTML = `<div class="quick">${shown.map(qb).join('')}${fold && !inv && !(bq && bq.only) ? `<button class="sugg" onclick="OPEN_SUGGEST=!OPEN_SUGGEST;renderFooter('${id}')">${OPEN_SUGGEST ? '접기' : '✦ 추천'}</button>` : ''}</div>
@@ -610,10 +610,10 @@ async function send(text, quick) {
   // 마력이 끝날 때: 시스템 문구 대신 캐릭터가 장면을 닫고 내일을 약속 (S-08)
   // 방금 답장이 이미 작별 인사면 마무리 대사를 덧붙이지 않음 (인사가 두 번 되지 않게)
   if (!quick && S.mana <= 0 && calm) { await wait(600); const bye = /잘 자|좋은 꿈|내일 봐|내일 보|푹 쉬|들어가|주무세요|안녕히/.test(res.bubbles.join(' ')); for (const b of bye ? [] : MANA_END[id] || []) { pushMsg(id, 'char', b, 'happy'); await wait(350); } pushMsg(id, 'sys', '✦ 오늘 마력을 다 썼어요'); track('manaEnd', { id }); }
-  // 장면 전환 (C-11): 3단계부터. 턴 수가 아니라 이야기로: 캐릭터가 부르고 유저가 가겠다고 해야 함께 있는 장면이 열림.
+  // 장면 전환 (C-11): 2단계부터. 턴 수가 아니라 이야기로: 캐릭터가 부르고 유저가 가겠다고 해야 함께 있는 장면이 열림.
   // 부르는 건 하루 한 번, 메시지 장면은 함께 있다가 헤어진 뒤에만
   // 흐름을 끊지 않게: 캐릭터가 방금 물었거나 유저가 쉬겠다·피곤하다고 하면 초대는 다음 턴으로 미룸
-  else if (calm && c.stage >= 2 && c.sceneTurns >= 6 && !/\?[!?.…]*\s*$/.test(res.bubbles.at(-1) || '') && !/쉬|피곤|졸려|자야|잘게|바빠|바쁘|힘들/.test(text) && c.invite == null && (SCENES[id] || []).length) {
+  else if (calm && c.stage >= 1 && c.sceneTurns >= 6 && !/\?[!?.…]*\s*$/.test(res.bubbles.at(-1) || '') && !/쉬|피곤|졸려|자야|잘게|바빠|바쁘|힘들/.test(text) && c.invite == null && (SCENES[id] || []).length) {
     const list = SCENES[id]; let i = (c.sceneIdx || 0) % list.length;
     if (list[i].mode === 'msg' && !(c.scene && c.scene.mode === 'meet')) { i = (i + 1) % list.length; c.sceneIdx = i; }
     const sc = list[i];

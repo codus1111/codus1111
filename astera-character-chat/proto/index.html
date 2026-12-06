@@ -305,7 +305,7 @@ function flushEvents() {
   clearTimeout(FLUSH_T);
   if (!OUTBOX.length || !CFG.eventsUrl) return;
   if (!S.uid) { S.uid = uuid(); save(); }
-  const body = JSON.stringify({ uid:S.uid, session:SESSION, mode: LLM_MODE ? 'llm' : 'demo', dev: !!S.dev, events: OUTBOX.splice(0, 50) });
+  const body = JSON.stringify({ uid:S.uid, session:SESSION, mode: LLM_MODE ? 'llm' : 'demo', dev: !!S.dev || SHOW_DEV, events: OUTBOX.splice(0, 50) });
   try { if (!(navigator.sendBeacon && navigator.sendBeacon(CFG.eventsUrl, new Blob([body], { type:'text/plain' })))) fetch(CFG.eventsUrl, { method:'POST', body, keepalive:true }).catch(() => {}); } catch {}
   if (OUTBOX.length) FLUSH_T = setTimeout(flushEvents, 500);
 }

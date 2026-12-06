@@ -1,6 +1,6 @@
 // 아스테라 서버 함수: 입력 검사 → 안전 검사 → 프롬프트 조립 → 모델 호출
 import { buildSystemPrompt, SHEETS } from "./prompt.ts";
-import { generate, type Turn } from "./providers.ts";
+import { generate as gen, lastModel, type Turn } from "./providers.ts";
 
 const CORS = {
   "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") ?? "*",
@@ -54,6 +54,9 @@ Deno.serve(async (req) => {
   const mainProgress = Number(body.mainProgress) === 1 ? 1 : 0;
   if (!SHEETS[id] || !Number.isInteger(stage) || stage < 0 || stage > 4 || !text) return json({ error: "잘못된 요청" }, 400);
 
+  // 점검용: dev 요청에 probe:"fallback"이면 대체 모델만 써 본다
+  const onlyFallback = !!body.dev && body.probe === "fallback";
+  const generate = (sys: string, h: Turn[], t: string) => gen(sys, h, t, onlyFallback);
   const history: Turn[] = (Array.isArray(body.history) ? body.history : []).slice(-60)
     .filter((t: { role?: string; text?: string }) => (t.role === "user" || t.role === "char") && typeof t.text === "string")
     .map((t: { role: "user" | "char"; text: string }) => ({ role: t.role, text: t.text.slice(0, 300) }));
@@ -109,7 +112,9 @@ Deno.serve(async (req) => {
     const META = /AI|인공지능|프롬프트|언어\s?모델/i;
     // 이름을 '부르는' 꼴만 막는다 (하린 님, 하린 씨, 하린아, 하린, …). "하린이라는 이름" 같은 언급은 둔다
     const callRe = (n: string) => new RegExp(n + "(?:\\s*(?:님|씨)|아(?![가-힣])|야(?![가-힣])|\\s*,)(?!\\s*이?라(?:고|는|니|구))", "g");
-    const badName = (b: string) => names.some((n) => callRe(n).test(b));
+    // "하린 님이라고 불러야겠네", "하린이라고 부를게"처럼 이름으로 부르겠다고 하는 말도 막는다 (단순히 이름을 확인하는 말은 둔다)
+    const willCall = (n: string) => new RegExp(n + "[^.?!]{0,8}(?:불러야|불러야겠|부를게|부를래|부르면 되|불러도 되|불러 줄게|부르기로)");
+    const badName = (b: string) => names.some((n) => callRe(n).test(b) || willCall(n).test(b));
     const PAST = /몇\s?번|자꾸|아까|전에도|했잖아|말했지|또 (그|물|묻)/;
     const badPast = (b: string) => !!firstNote && PAST.test(b);
     // 만날 수 없는 상황에서 곧 만날 것처럼 받는 말 ("기다릴 테니까 빨리 와")
@@ -131,13 +136,13 @@ Deno.serve(async (req) => {
     // 그래도 남은 이름은 이번 단계 호칭으로 바꾼다. 다만 "하린 님이라고 불러 달라는…"처럼 호칭 자체를 말하는 문장은
     // 바꾸면 말이 어색해지므로 그 말풍선을 뺀다 (다 빠지면 그대로 두고 바꾼다)
     if (names.length) {
-      const meta = (b: string) => names.some((n) => callRe(n).test(b)) && /불러|부르|부를/.test(b);
+      const meta = (b: string) => names.some((n) => (callRe(n).test(b) && /불러|부르|부를/.test(b)) || willCall(n).test(b));
       const kept = reply.bubbles.filter((b) => !meta(b));
       if (kept.length) reply.bubbles = kept;
     }
     if (names.length) reply.bubbles = reply.bubbles.map((b) => names.reduce((s, n) => s.replace(callRe(n), (m) => addrWord + (/,\s*$/.test(m) ? "," : "")), b));
     // 유저가 보낼 추천 답장은 반말만 남긴다
-    if (Array.isArray(reply.suggestions)) reply.suggestions = reply.suggestions.filter((q) => !/(요|니까|세요)[?!.…~]*$/.test(q.trim()) && ((sc && sc.mode === "meet") || !/지금 갈게|바로 갈게|금방 갈게|사 갈|사다 줄게|갖다 줄게|기다려|기다릴게|기다리고 있을게|나와 ?봐|잠깐 나와|이따 (?:볼|만나)|좀 있다 (?:볼|만나)/.test(q)));
+    if (Array.isArray(reply.suggestions)) reply.suggestions = reply.suggestions.filter((q) => !/(요|니까|세요)[?!.…~]*$/.test(q.trim()) && ((sc && sc.mode === "meet") || !/지금 갈게|바로 갈게|금방 갈게|사\s?갈|사다 줄게|갖다 줄게|기다려|기다릴게|기다리고 있을게|나와 ?봐|잠깐 나와|이따 (?:볼|만나)|좀 있다 (?:볼|만나)/.test(q)));
     // 노엘이 규칙을 어기고 쓰는 동화책 말투(~답니다)를 해요체(~거든요)로 바꾼다
     if (id === "noel") reply.bubbles = reply.bubbles.map(fairyTale);
     // 위기는 규칙과 AI 중 하나라도 감지하면 올린다 (놓치는 것보다 한 번 더 묻는 게 낫다)
@@ -145,7 +150,8 @@ Deno.serve(async (req) => {
     if (reply.risk === "crisis" || reply.risk === "check") { reply.flagged = false; reply.liked = false; }
     if (reply.risk === "abuse") reply.flagged = true;
 
-    return json(reply);
+    // 시연·점검용(dev): 어떤 모델이 답했는지 함께 보낸다
+    return json(body.dev ? { ...reply, model: lastModel } : reply);
   } catch (e) {
     console.error(e);
     if (ctx.risk === "crisis" || ctx.risk === "check") return careFallback(); // 모델이 실패해도 위기 대응은 나간다

@@ -46,10 +46,35 @@ function clean(r: Reply): Reply {
   };
 }
 
-async function gemini(system: string, msgs: ReturnType<typeof normalize>): Promise<Reply> {
+// 무료 등급의 하루 한도는 모델마다 따로 잡힌다. 기본 모델이 429(한도 초과)면 대체 모델로 넘긴다.
+// 한도가 찬 모델은 30분 동안 건너뛰어 헛된 호출을 줄인다 (인스턴스별 기억).
+const PRIMARY = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
+const FALLBACKS = (Deno.env.get("GEMINI_FALLBACK_MODELS") ?? "gemini-3.5-flash,gemini-3-flash-lite,gemini-3-flash").split(",").map((s) => s.trim()).filter(Boolean);
+const exhausted = new Map<string, number>();
+export let lastModel = PRIMARY;
+
+async function gemini(system: string, msgs: ReturnType<typeof normalize>, onlyFallback = false): Promise<Reply> {
+  const now = Date.now();
+  const order = (onlyFallback ? FALLBACKS : [PRIMARY, ...FALLBACKS]).filter((m) => (exhausted.get(m) ?? 0) < now);
+  let last: unknown = new Error("Gemini 429: 모든 모델 한도 초과");
+  for (const model of order) {
+    try {
+      const r = await geminiCall(model, system, msgs);
+      lastModel = model;
+      return r;
+    } catch (e) {
+      last = e;
+      const code = Number(String((e as Error)?.message).match(/Gemini (\d+)/)?.[1]);
+      if (code === 429) exhausted.set(model, now + 30 * 60 * 1000);
+      if (code !== 429 && code !== 404) throw e; // 한도 초과나 없는 모델일 때만 다음 모델로
+    }
+  }
+  throw last;
+}
+
+async function geminiCall(model: string, system: string, msgs: ReturnType<typeof normalize>): Promise<Reply> {
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) throw new Error("GEMINI_API_KEY 없음");
-  const model = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
   const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "x-goog-api-key": key },
@@ -97,8 +122,8 @@ async function claude(system: string, msgs: ReturnType<typeof normalize>): Promi
   return clean(response.parsed_output);
 }
 
-export async function generate(system: string, history: Turn[], text: string): Promise<Reply> {
+export async function generate(system: string, history: Turn[], text: string, onlyFallback = false): Promise<Reply> {
   const msgs = normalize(history, text);
   const provider = (Deno.env.get("LLM_PROVIDER") ?? "gemini").toLowerCase();
-  return provider === "claude" ? claude(system, msgs) : gemini(system, msgs);
+  return provider === "claude" ? claude(system, msgs) : gemini(system, msgs, onlyFallback);
 }

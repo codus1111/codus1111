@@ -116,6 +116,11 @@ Deno.serve(async (req) => {
     }
     if (fresh.length) reply.bubbles = fresh;
     if (!reply.bubbles.length) throw new Error("빈 응답");
+    // 메신저에서는 괄호 행동이 상대에게 안 보이므로 지움 (괄호만 있던 말풍선은 빠짐, 다 빠지면 그대로)
+    if (!(sc && sc.mode === "meet")) {
+      const noAct = reply.bubbles.map((b) => b.replace(/\s*\([^()]{1,30}\)\s*/g, " ").trim()).filter((b) => b.replace(/[.…\s]/g, "").length > 0);
+      if (noAct.length) reply.bubbles = noAct;
+    }
     // 정체를 드러내는 말(AI 등)이나 아직 부르면 안 되는 이름이 나오면 한 번만 다시 생성
     const META = /AI|인공지능|프롬프트|언어\s?모델|(이번|다음|지금|[1-5])\s?단계|규칙상|규칙이라|호칭 규칙/i;
     // 이름을 '부르는' 꼴만 막는다 (하린 님, 하린 씨, 하린아, 하린, …). "하린이라는 이름" 같은 언급은 둔다

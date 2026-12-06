@@ -475,12 +475,13 @@ function renderFooter(id) {
   const bq = !inv && bdayQuick(id); // 기간 한정 이벤트의 답
   let shown = inv ? [INVITE_ANS.yes, INVITE_ANS.no] : fold && !OPEN_SUGGEST ? q.filter(t => t === hq) : q;
   if (bq) shown = bq.only ? bq.list : [...bq.list, ...shown.filter(t => !bq.list.includes(t))];
-  // 행동 칩 (C-12): 2단계부터, 함께 있는 장면에서만
-  const meet = c.stage >= 1 && c.scene && c.scene.mode === 'meet';
-  if (meet && S.mana > 0) note(id, 'act', '같이 있을 때는 "행동"으로 몸짓도 보낼 수 있어요. 괄호 안이 행동이 돼요.');
+  // 행동 칩 (C-12): 2단계부터. 함께 있는 장면에선 몸짓, 메신저에선 글로 보내는 몸짓 표현((끄덕), (한숨))
+  const actOn = c.stage >= 1 && S.mana > 0, meet = actOn && c.scene && c.scene.mode === 'meet';
+  if (meet) note(id, 'act', '같이 있을 때는 "행동"으로 몸짓도 보낼 수 있어요. 괄호 안이 행동이 돼요.');
+  else if (actOn) note(id, 'actMsg', '"행동"으로 (끄덕), (한숨)처럼 몸짓을 글로 보낼 수 있어요. 괄호 안이 행동이 돼요.');
   const qb = t => `<button ${t === hq ? 'class="hook"' : t === SWAP_Q ? 'class="swap" title="다른 이야기로 넘어가기"' : ''} onclick="send(${JSON.stringify(t).replace(/"/g,'&quot;')}, true)">${esc(t)}</button>`;
   ftr.innerHTML = `<div class="quick">${shown.map(qb).join('')}${fold && !inv && !(bq && bq.only) ? `<button class="sugg" onclick="OPEN_SUGGEST=!OPEN_SUGGEST;renderFooter('${id}')">${OPEN_SUGGEST ? '접기' : '✦ 추천'}</button>` : ''}</div>
-    <div class="inputrow">${meet && S.mana > 0 ? '<button class="actchip" onclick="insertAct()" title="행동 넣기">행동</button>' : ''}<input id="inp" placeholder="${S.mana > 0 ? (meet ? '말이나 (행동)을 적어 보세요' : '자유롭게 말 걸기') : '오늘 계약의 마력을 다 썼어요'}" maxlength="200" ${S.mana > 0 ? '' : 'disabled'}
+    <div class="inputrow">${actOn ? '<button class="actchip" onclick="insertAct()" title="행동 넣기">행동</button>' : ''}<input id="inp" placeholder="${S.mana > 0 ? (actOn ? '말이나 (행동)을 적어 보세요' : '자유롭게 말 걸기') : '오늘 계약의 마력을 다 썼어요'}" maxlength="200" ${S.mana > 0 ? '' : 'disabled'}
       onkeydown="if(event.key==='Enter'&&!event.isComposing)sendInput()"><button class="send" onclick="sendInput()" ${S.mana > 0 ? '' : 'disabled'}>전송</button></div>
     ${S.mana <= 0 ? `<div class="mana out"><span>✦ 마력은 내일 다시 차요 · 위의 빠른 답장으로는 계속 대화할 수 있어요</span></div>`
       : S.freeUsed ? `<div class="mana"><span>빠른 답장은 마력을 쓰지 않아요</span><span>계약의 마력 ✦ ${S.mana}/${CFG.dailyMana||20}</span></div>` : ''}`;

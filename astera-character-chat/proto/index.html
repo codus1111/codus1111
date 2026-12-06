@@ -265,7 +265,7 @@
 <script src="characters.js?v=18"></script>
 <script src="portraits.js?v=5"></script>
 <script src="story.js?v=20"></script>
-<script src="dialogue.js?v=8"></script>
+<script src="dialogue.js?v=9"></script>
 <script src="config.js"></script>
 <script>
 const CFG = window.ASTERA_CONFIG || {};
@@ -465,7 +465,11 @@ function pickQuick(id) {
   const threads = (THREADS[id] || [])[pi] || [ch.quick[pi]];
   if (LLM_MODE && c.suggest && c.suggest.length) {
     // AI 추천은 지금 흐름을 잇는 것만 쓰고, 마지막 칸은 늘 다른 화제의 첫 질문으로 비워 둔다 (같은 맥락만 이어져 질리지 않게)
-    const swap = threads.map(t => t[0]).filter(t => fresh(t) && !c.suggest.includes(t));
+    // 후보: 일상 화제(SWITCH) + 지금 단계의 다른 주제 첫 질문. 최근 대화·추천에 이미 나온 열쇠말이 있으면 뺀다
+    const recent = c.history.filter(m => m.role === 'me' || m.role === 'char').slice(-6).map(m => m.text).concat(c.suggest).join(' ');
+    const ok = o => fresh(o.t) && !c.suggest.includes(o.t) && !recent.includes(o.t) && !o.k.some(w => recent.includes(w));
+    let swap = [...SWITCH_COMMON, ...(SWITCH[id] || [])].filter(ok).map(o => o.t);
+    if (swap.length < 3) swap = swap.concat(threads.map(t => t[0]).filter(t => ok({ t, k: [] }))); // 일상 화제가 바닥나면 주제 목록으로
     // 새 추천 묶음이 올 때마다 하나씩 세고, 3번에 1번만 다른 화제를 넣는다 (같은 묶음을 다시 그릴 땐 그대로)
     const key = c.suggest.join('|');
     if (c.swapKey !== key) { c.swapKey = key; c.swapN = (c.swapN || 0) + 1; c.swapQ = c.swapN % 3 === 0 && swap.length ? swap[Math.floor(Math.random() * swap.length)] : null; }

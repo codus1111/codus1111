@@ -578,7 +578,8 @@ async function send(text, quick) {
   if (!quick && S.mana <= 0 && calm) { await wait(600); for (const b of MANA_END[id] || []) { pushMsg(id, 'char', b, 'happy'); await wait(350); } pushMsg(id, 'sys', '✦ 오늘 마력을 다 썼어요'); track('manaEnd', { id }); }
   // 장면 전환 (C-11): 3단계부터. 턴 수가 아니라 이야기로: 캐릭터가 부르고 유저가 가겠다고 해야 함께 있는 장면이 열림.
   // 부르는 건 하루 한 번, 메시지 장면은 함께 있다가 헤어진 뒤에만
-  else if (calm && c.stage >= 2 && c.sceneTurns >= 6 && c.invite == null && (SCENES[id] || []).length) {
+  // 흐름을 끊지 않게: 캐릭터가 방금 물었거나 유저가 쉬겠다·피곤하다고 하면 초대는 다음 턴으로 미룸
+  else if (calm && c.stage >= 2 && c.sceneTurns >= 6 && !/\?[!?.…]*\s*$/.test(res.bubbles.at(-1) || '') && !/쉬|피곤|졸려|자야|잘게|바빠|바쁘|힘들/.test(text) && c.invite == null && (SCENES[id] || []).length) {
     const list = SCENES[id]; let i = (c.sceneIdx || 0) % list.length;
     if (list[i].mode === 'msg' && !(c.scene && c.scene.mode === 'meet')) { i = (i + 1) % list.length; c.sceneIdx = i; }
     const sc = list[i];

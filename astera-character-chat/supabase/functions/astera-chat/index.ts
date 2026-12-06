@@ -124,7 +124,7 @@ Deno.serve(async (req) => {
     const MEET = /기다릴게|기다릴 테니|기다리고 있을게|빨리 와|얼른 와|어서 와|지금 나갈게|바로 나갈게|문 앞으로/;
     const badMeet = (b: string) => !(sc && sc.mode === "meet") && MEET.test(b);
     // 되묻기 한마디로 끝나는 답 ("버스를 놓쳤다고?")
-    const echoOnly = (bs: string[]) => bs.every((b) => /\?\s*$/.test(b)) && bs.join("").length < 25;
+    const echoOnly = (bs: string[]) => bs.every((b) => /\?[!?.…]*\s*$/.test(b)) && bs.join("").length < 32;
     const why: string[] = [];
     if (reply.bubbles.some((b) => META.test(b) || badName(b) || badPast(b))) why.push("쓰면 안 되는 말(AI 같은 말, 유저 이름, 또는 첫 대화인데 전에 대화한 것처럼 구는 말)이 들어갔다");
     if (reply.bubbles.some(badMeet)) why.push("지금은 만날 수 없는데 곧 만날 것처럼 받았다. 기대나 고마움만 남기고 언제 오라거나 기다린다고 하지 마라");

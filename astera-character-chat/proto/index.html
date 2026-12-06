@@ -368,7 +368,7 @@ function renderList() {
   document.getElementById('tour')?.remove();
   if (S.onboarded && !(S.tourDone || {}).list) setTimeout(() => { if (!S.current && ovl.classList.contains('hidden') && (S.tab || 'chat') === 'chat') startTour('list'); }, 700);
   // 대화 중에 미뤄 둔 단계 카드는 목록으로 돌아왔을 때 보여 줌
-  else if ((S.pendingCards || []).length) setTimeout(() => { if (!S.current && ovl.classList.contains('hidden')) showPending(); }, 400);
+  if ((S.pendingCards || []).length) setTimeout(() => { if (!S.current && ovl.classList.contains('hidden') && !document.getElementById('tour')) showPending(); }, 900);
 }
 // 다음 단계까지 진행률 (유대 단계부터는 다음 유대 레벨까지)
 function stagePct(c) {
@@ -1179,7 +1179,7 @@ function startTour(kind, force) {
     const box = t.querySelector('.tipbox'), below = r.bottom - pr.top + 14, bh = box.offsetHeight || 140;
     box.style.top = (below + bh < pr.height ? below : Math.max(12, r.top - pr.top - bh - 14)) + 'px';
   };
-  const end = () => { t.remove(); sfx('close'); };
+  const end = () => { t.remove(); sfx('close'); if (!S.current && (S.pendingCards || []).length) setTimeout(showPending, 300); }; // 안내가 끝나면 미뤄 둔 단계 카드
   t.querySelector('.next').onclick = e => { e.stopPropagation(); sfx('tap'); if (++i >= steps.length) end(); else show(); };
   t.querySelector('.skip').onclick = e => { e.stopPropagation(); end(); };
   sfx('open'); show();

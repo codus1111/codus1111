@@ -267,7 +267,7 @@
 <script src="characters.js?v=18"></script>
 <script src="portraits.js?v=5"></script>
 <script src="story.js?v=20"></script>
-<script src="dialogue.js?v=9"></script>
+<script src="dialogue.js?v=10"></script>
 <script src="config.js"></script>
 <script>
 const CFG = window.ASTERA_CONFIG || {};
@@ -355,6 +355,8 @@ function renderList() {
   html += `<div id="dev" class="${S.dev ? '' : 'hidden'}">
     <b>개발·시연 도구</b><br>
     <button onclick="devDay()">다음 날로 넘기기</button>
+    <button onclick="devDay(7)">일주일 뒤로</button>
+    <button onclick="devDay(30)">한 달 뒤로</button>
     <button onclick="devAff(50)">모든 캐릭터 호감도 +50</button>
     <button onclick="devNextStage()">모든 캐릭터 다음 단계로</button>
     <button onclick="devExport()">플레이 로그 내보내기</button>
@@ -395,9 +397,15 @@ function rowGroup() {
 function greetNewDay(id) {
   const ch = CHARACTERS[id], c = S.chars[id];
   if (c.lastGreetDay == null || c.lastGreetDay === today() || !c.history.some(m => m.role === 'me')) return;
-  const t = c.lastTopic != null && (TOPICS[id] || [])[c.lastTopic];
-  const emo = t || c.stage >= 2 ? 'happy' : 'normal';
-  c.history.push({ role:'sys', text:'— 새로운 날 —' }, ...(t ? t[2] : ch.greet[c.stage]).map(x => ({ role:'char', text:x, emo })));
+  // 마지막으로 대화한 날부터 며칠 비웠는지: 2일+ / 7일+ / 30일+ 이면 '오랜만' 인사가 먼저 (기간이 길수록 반응이 큼)
+  const gap = today() - (c.lastDay ?? c.lastGreetDay);
+  const tier = gap >= 30 ? 'month' : gap >= 7 ? 'week' : gap >= 2 ? 'days' : null;
+  const back = tier && typeof RETURN !== 'undefined' && RETURN[id] ? RETURN[id][tier][c.stage >= 2 ? 1 : 0] : null;
+  const t = !back && c.lastTopic != null && (TOPICS[id] || [])[c.lastTopic];
+  const emo = back ? (c.stage >= 2 ? 'flustered' : 'normal') : t || c.stage >= 2 ? 'happy' : 'normal';
+  const lines = fixCall(id, back || (t ? t[2] : ch.greet[c.stage]));
+  c.history.push({ role:'sys', text: back ? `— ${gap}일 만의 연락 —` : '— 새로운 날 —' }, ...lines.map(x => ({ role:'char', text:x, emo })));
+  c.awayDays = back ? gap : 0; // 오랜만에 온 날의 첫 답장에서 AI도 알 수 있게 (한 번 보내면 지움)
   c.lastTopic = null; c.lastGreetDay = today(); c.unread = true; c.scene = null; c.sceneTurns = 0; c.invite = null; // 새 날은 메시지로 시작
 }
 // 좋아하는 화제를 처음 꺼내면 정보 창에 열리고, 다음 날 아침 메시지의 소재로 기억
@@ -687,10 +695,11 @@ async function callLLM(id, text) {
   const history = c.history.filter(m => m.role === 'me' || m.role === 'char').slice(-60).map(m => ({ role: m.role === 'me' ? 'user' : 'char', text: m.text }));
   const headers = { 'Content-Type':'application/json' };
   if (CFG.anonKey) { headers.Authorization = 'Bearer ' + CFG.anonKey; headers.apikey = CFG.anonKey; }
-  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, lastRisk: c.lastRisk || 'none', episodes: bdayMemo(id).concat(storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; })), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {}, scene: c.scene ? { mode: c.scene.mode, time: c.scene.time, place: c.scene.place, text: c.scene.text } : null }) });
+  const r = await fetch(CFG.apiUrl, { method:'POST', headers, body: JSON.stringify({ character:id, stage:c.stage, lastRisk: c.lastRisk || 'none', episodes: bdayMemo(id).concat(storyEpisodes().filter(e => !e.prologue && (S.seenEp || {})[e.id] && (e.id === 'ep0' || e.id === 'part1' || (e.need && e.need[id] != null))).map(e => { const o = (S.choices || {})[e.id]; const ch = e.lines && e.lines.find(l => l[0] === 'choice'); return ch && o != null ? `${e.title} (${ch[1][o].note})` : e.title; })), history, memory:c.memory, text, mainProgress: S.part1Done ? 1 : 0, user: S.profile || {}, away: c.awayDays || 0, scene: c.scene ? { mode: c.scene.mode, time: c.scene.time, place: c.scene.place, text: c.scene.text } : null }) });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const j = await r.json();
   if (!Array.isArray(j.bubbles) || !j.bubbles.length) throw new Error('빈 응답');
+  c.awayDays = 0; // '오랜만' 맥락은 그날 첫 답장에만
   return j;
 }
 
@@ -1166,7 +1175,7 @@ function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;','<':'&
 function modal(html) { const special = ['level', 'unlock'].includes(SFX_LAST.kind) && performance.now() - SFX_LAST.t < 400; if (!special && ovl.classList.contains('hidden')) sfx('open'); mdl.innerHTML = html; ovl.classList.remove('hidden'); }
 function closeModal() { if (!ovl.classList.contains('hidden')) sfx('close'); ovl.classList.add('hidden'); }
 function toggleDev() { S.dev = !S.dev; save(); renderList(); }
-function devDay() { S.dayOffset++; save(); renderList(); }
+function devDay(n = 1) { S.dayOffset += n; save(); renderList(); }
 function devAff(n) { for (const id in S.chars) { const c = S.chars[id]; const b = c.stage; c.aff += n; c.stage = stageOf(c.aff); if (c.stage > b) { c.history.push({ role:'sys', text:`✦ ${c.stage+1}단계 "${STAGES[c.stage].name}" 달성 · 이야기 "${CHARACTERS[id].stories[c.stage].title}" 해금` }); c.unread = true; } } save(); checkMain(); renderList(); }
 function devNextStage() { for (const id in S.chars) { const c = S.chars[id]; const next = STAGES[c.stage + 1]; if (next) { c.aff = next.min; c.stage = stageOf(c.aff); c.history.push({ role:'sys', text:`✦ ${c.stage+1}단계 "${STAGES[c.stage].name}" 달성 · 이야기 "${CHARACTERS[id].stories[c.stage].title}" 해금` }); c.unread = true; } } save(); checkMain(); renderList(); }
 function devReset() { if (confirm('진행 상황을 모두 지울까요?')) { localStorage.removeItem(KEY); S = fresh(); save(); onboarding(); } }

@@ -738,7 +738,9 @@ function showPending() {
   const ch = CHARACTERS[p.id], stage = p.stage, st = ch.stories[stage];
   const extra = (p.id === 'serafin' && stage === 3) ? '<p class="kicker">세라핀이 잠깐 사람의 모습이 되었습니다</p>' : (p.id === 'serafin' && stage === 4) ? '<p class="kicker">세라핀의 본모습, 빛의 검이 드러났습니다</p>' : '';
   const bigSrc = p.id === 'serafin' && stage === 4 ? portraitFullFile('serafin', 'normal', 4, 'sword') : portraitFullFile(p.id, 'happy', stage);
-  modal(`<img class="bigimg" src="${bigSrc}" alt="" onerror="this.remove()"><div class="kicker">${ch.name} · ${stage+1}단계 ${STAGES[stage].name}</div><h2>${st.title}</h2>${extra}<p>${st.text}</p><button class="btn" onclick="closeModal();showPending()">계속</button>`);
+  const card = `<img class="bigimg" src="${bigSrc}" alt="" onerror="this.remove()"><div class="kicker">${ch.name} · ${stage+1}단계 ${STAGES[stage].name}</div><h2>${st.title}</h2>${extra}<p>${st.text}</p>`;
+  // 마지막 카드면 새 이야기·단톡 알림을 같은 카드 아래에 붙여 팝업 한 번으로 끝냄
+  if ((S.pendingCards || []).length) modal(card + `<button class="btn" onclick="closeModal();showPending()">계속</button>`); else checkMain(card);
 }
 // 공식 프로필 (캐릭터_시트.md "공식 프로필"과 같음). 성좌 이야기만 4단계에서 열린다
 const LOCK = '<svg class="lk" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="3" y="7" width="10" height="7" rx="2"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
@@ -1008,7 +1010,7 @@ function epFinish() {
   if (e.finale) modal(`<div class="kicker">메인 스토리 1부 완료</div><h2>숨긴 것들</h2><p>${MAIN_EVENTS.part1End.outro}</p><p style="font-size:13px;color:var(--muted)">이제 네 사람 모두 '성흔이 마르고 있다'는 사실을 알고 대화합니다. 채팅 탭에 단체 채팅방이 생겼어요.</p><button class="btn" onclick="closeModal()">확인</button>`);
 }
 // 호감도 단계가 오를 때마다 새로 열린 에피소드를 알림
-function checkMain() {
+function checkMain(card) {
   S.notifiedEp = S.notifiedEp || {}; S.hinted = S.hinted || {};
   // 단톡: 두 페어에서 1명씩 3단계(익숙함)에 오르면 열림 (PRD C-06)
   let groupNew = false;
@@ -1017,11 +1019,13 @@ function checkMain() {
   save();
   const fresh = storyEpisodes().filter(e => !e.prologue && epUnlocked(e) && !S.notifiedEp[e.id] && !(S.seenEp || {})[e.id]);
   // 단톡 초대 알림 (새 이야기 알림과 겹치면 목록의 빨간 점으로만 알림)
-  if (!fresh.length && groupNew) { sfx('unlock'); modal(`<img class="bigimg" src="img/group.jpg?v=2" alt="" onerror="this.remove()"><div class="kicker">단체 채팅</div><h2>셰어하우스 단톡에 초대받았어요</h2><p>네 사람 모두와 조금 익숙해졌어요. 이제 넷이 떠드는 단톡방을 볼 수 있어요.</p><button class="btn" onclick="closeModal();openGroup()">지금 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>`); return; }
-  if (!fresh.length) return;
+  const tail = t => `<p class="kicker" style="margin-top:14px">✦ ${t}</p>`;
+  if (!fresh.length && groupNew) { sfx('unlock'); modal(card ? card + tail('셰어하우스 단톡에 초대받았어요') + `<button class="btn" onclick="closeModal();openGroup()">단톡 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>` : `<img class="bigimg" src="img/group.jpg?v=2" alt="" onerror="this.remove()"><div class="kicker">단체 채팅</div><h2>셰어하우스 단톡에 초대받았어요</h2><p>네 사람 모두와 조금 익숙해졌어요. 이제 넷이 떠드는 단톡방을 볼 수 있어요.</p><button class="btn" onclick="closeModal();openGroup()">지금 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>`); return; }
+  if (!fresh.length) { if (card) modal(card + `<button class="btn" onclick="closeModal()">계속</button>`); return; }
   fresh.forEach(e => S.notifiedEp[e.id] = true); save(); track('episodeUnlock', { ids: fresh.map(e => e.id) });
   const e = fresh[0];
   sfx('unlock');
+  if (card) { modal(card + tail(`새 이야기 「${e.title}」${fresh.length > 1 ? ` 외 ${fresh.length - 1}개` : ''}가 열렸어요`) + `<button class="btn" onclick="closeModal();openEpisode('${e.id}')">이야기 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>`); return; }
   modal(`<img class="bigimg" src="${e.bg || 'img/group.jpg?v=2'}" alt="" onerror="this.remove()"><div class="kicker">새 이야기가 열렸어요 · ${e.act.title} ${e.act.sub}</div><h2>${e.title}</h2>${fresh.length > 1 ? `<p style="font-size:13px;color:var(--muted)">외 ${fresh.length - 1}개의 이야기가 함께 열렸어요.</p>` : ''}
     <button class="btn" onclick="closeModal();openEpisode('${e.id}')">지금 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>`);
 }

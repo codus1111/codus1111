@@ -92,7 +92,7 @@ Deno.serve(async (req) => {
     const addrWord = addr.replace(/\(.*\)/, "").trim();
     const told = text.match(/(?:^|\s)(?:나|난|저|전|저는|제 이름은|내 이름은)\s*([가-힣]{2,4}?)(?:이야|야|이에요|예요|입니다|이라고|라고)/);
     const names = nameStage ? [] : [user.name, /안녕|반가|이름|처음/.test(text) ? told?.[1] ?? "" : ""].filter((n) => n.length >= 2);
-    const nameNote = names.length ? `\n\n[호칭 주의] 유저 이름(${names.join(", ")})은 기억만 한다. 이번 답장에서 그 이름을 부르지 말고 "${addrWord}"(으)로 부른다.` : "";
+    const nameNote = names.length ? `\n\n[호칭 주의] 유저가 알려 준 이름(${names.join(", ")})은 들었다는 반응을 캐릭터답게 짧게 하고(기억해 두겠다는 식) 기억해 둔다. 다만 이번 단계에서는 그 이름으로 부르지 않고 유저를 "${addrWord}"(이)라고 부른다. 계약자는 유저다. 너 자신을 계약자라고 하지 않는다.` : "";
     const system = buildSystemPrompt(id, stage, memory, mainProgress, user, episodes, AC.promptNote(ctx, id) + sceneNote + firstNote + nameNote);
     const said = history.filter((t) => t.role === "char").map((t) => t.text);
     let reply = await generate(system, history, text).catch(() => generate(system, history, text)); // 일시 오류면 한 번 더
@@ -107,20 +107,31 @@ Deno.serve(async (req) => {
     if (!reply.bubbles.length) throw new Error("빈 응답");
     // 정체를 드러내는 말(AI 등)이나 아직 부르면 안 되는 이름이 나오면 한 번만 다시 생성
     const META = /AI|인공지능|프롬프트|언어\s?모델/i;
-    const badName = (b: string) => names.some((n) => b.includes(n));
+    // 이름을 '부르는' 꼴만 막는다 (하린 님, 하린 씨, 하린아, 하린, …). "하린이라는 이름" 같은 언급은 둔다
+    const callRe = (n: string) => new RegExp(n + "(?:\\s*(?:님|씨)|아(?![가-힣])|야(?![가-힣])|\\s*,)", "g");
+    const badName = (b: string) => names.some((n) => callRe(n).test(b));
     const PAST = /몇\s?번|자꾸|아까|전에도|했잖아|말했지|또 (그|물|묻)/;
     const badPast = (b: string) => !!firstNote && PAST.test(b);
-    if (reply.bubbles.some((b) => META.test(b) || badName(b) || badPast(b))) {
-      const retry = await generate(system + `\n\n[주의] 방금 답장에 쓰면 안 되는 말(AI 같은 말, 유저 이름, 또는 첫 대화인데 전에 대화한 것처럼 구는 말)이 들어갔다. 그런 말 없이 캐릭터로서 다시 답하라.`, history, text).catch(() => null);
+    // 만날 수 없는 상황에서 곧 만날 것처럼 받는 말 ("기다릴 테니까 빨리 와")
+    const MEET = /기다릴게|기다릴 테니|기다리고 있을게|빨리 와|얼른 와|어서 와|지금 나갈게|바로 나갈게|문 앞으로/;
+    const badMeet = (b: string) => !(sc && sc.mode === "meet") && MEET.test(b);
+    // 되묻기 한마디로 끝나는 답 ("버스를 놓쳤다고?")
+    const echoOnly = (bs: string[]) => bs.every((b) => /\?\s*$/.test(b)) && bs.join("").length < 25;
+    const why: string[] = [];
+    if (reply.bubbles.some((b) => META.test(b) || badName(b) || badPast(b))) why.push("쓰면 안 되는 말(AI 같은 말, 유저 이름, 또는 첫 대화인데 전에 대화한 것처럼 구는 말)이 들어갔다");
+    if (reply.bubbles.some(badMeet)) why.push("지금은 만날 수 없는데 곧 만날 것처럼 받았다. 기대나 고마움만 남기고 언제 오라거나 기다린다고 하지 마라");
+    if (echoOnly(reply.bubbles)) why.push("되묻기만 하고 끝났다. 네 반응(공감, 생각, 짧은 네 이야기)을 먼저 말풍선 하나로 하고, 필요하면 그다음에 묻는다");
+    if (why.length) {
+      const retry = await generate(system + `\n\n[주의] 방금 답장은 ${why.join(" / ")}. 이 점을 고쳐 캐릭터로서 다시 답하라.`, history, text).catch(() => null);
       if (retry?.bubbles?.length) reply = retry;
-      // 다시 만들어도 정체를 드러내는 말이나 '전에 말했잖아'류가 남으면 그 말풍선만 뺀다 (다 빠지면 그대로 둔다)
-      const kept = reply.bubbles.filter((b) => !META.test(b) && !badPast(b));
+      // 다시 만들어도 남은 문제 말풍선은 뺀다 (다 빠지면 그대로 둔다)
+      const kept = reply.bubbles.filter((b) => !META.test(b) && !badPast(b) && !badMeet(b));
       if (kept.length) reply.bubbles = kept;
     }
     // 그래도 남은 이름은 이번 단계 호칭으로 바꾼다
-    if (names.length) reply.bubbles = reply.bubbles.map((b) => names.reduce((s, n) => s.replace(new RegExp(n + "\\s*(님|씨)?", "g"), addrWord), b));
+    if (names.length) reply.bubbles = reply.bubbles.map((b) => names.reduce((s, n) => s.replace(callRe(n), (m) => addrWord + (/,\s*$/.test(m) ? "," : "")), b));
     // 유저가 보낼 추천 답장은 반말만 남긴다
-    if (Array.isArray(reply.suggestions)) reply.suggestions = reply.suggestions.filter((q) => !/(요|니까|세요)[?!.…~]*$/.test(q.trim()));
+    if (Array.isArray(reply.suggestions)) reply.suggestions = reply.suggestions.filter((q) => !/(요|니까|세요)[?!.…~]*$/.test(q.trim()) && ((sc && sc.mode === "meet") || !/지금 갈게|바로 갈게|금방 갈게|사 갈|사다 줄게|갖다 줄게|기다려|기다릴게|기다리고 있을게|나와 ?봐|잠깐 나와/.test(q)));
     // 노엘이 규칙을 어기고 쓰는 동화책 말투(~답니다)를 해요체(~거든요)로 바꾼다
     if (id === "noel") reply.bubbles = reply.bubbles.map(fairyTale);
     // 위기는 규칙과 AI 중 하나라도 감지하면 올린다 (놓치는 것보다 한 번 더 묻는 게 낫다)

@@ -46,7 +46,7 @@ function clean(r: Reply): Reply {
   };
 }
 
-// 무료 등급의 하루 한도는 모델마다 따로 잡힌다. 기본 모델이 429(한도 초과)면 대체 모델로 넘긴다.
+// 무료 등급의 하루 한도는 모델마다 따로 잡힌다. 기본 모델이 429(한도 초과)나 503(과부하)이면 대체 모델로 넘긴다.
 // 한도가 찬 모델은 30분 동안 건너뛰어 헛된 호출을 줄인다 (인스턴스별 기억).
 const PRIMARY = Deno.env.get("GEMINI_MODEL") ?? "gemini-3.5-flash-lite";
 const FALLBACKS = (Deno.env.get("GEMINI_FALLBACK_MODELS") ?? "gemini-3.5-flash,gemini-3-flash-lite,gemini-3-flash").split(",").map((s) => s.trim()).filter(Boolean);
@@ -66,7 +66,8 @@ async function gemini(system: string, msgs: ReturnType<typeof normalize>, onlyFa
       last = e;
       const code = Number(String((e as Error)?.message).match(/Gemini (\d+)/)?.[1]);
       if (code === 429) exhausted.set(model, now + 30 * 60 * 1000);
-      if (code !== 429 && code !== 404) throw e; // 한도 초과나 없는 모델일 때만 다음 모델로
+      // 한도 초과(429), 없는 모델(404), 서버 과부하·일시 오류(500·503)일 때 다음 모델로. 과부하는 잠깐이라 건너뛰기 기억은 하지 않음
+      if (![429, 404, 500, 503].includes(code)) throw e;
     }
   }
   throw last;

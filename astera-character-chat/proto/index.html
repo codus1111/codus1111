@@ -1025,7 +1025,7 @@ function checkMain(card) {
   fresh.forEach(e => S.notifiedEp[e.id] = true); save(); track('episodeUnlock', { ids: fresh.map(e => e.id) });
   const e = fresh[0];
   sfx('unlock');
-  if (card) { modal(card + tail(`새 이야기 「${e.title}」${fresh.length > 1 ? ` 외 ${fresh.length - 1}개` : ''}가 열렸어요`) + `<button class="btn" onclick="closeModal();openEpisode('${e.id}')">이야기 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>`); return; }
+  if (card) { modal(card + tail(`새 이야기가 열렸어요 · 「${e.title}」${fresh.length > 1 ? ` 외 ${fresh.length - 1}개` : ''}`) + `<button class="btn" onclick="closeModal();openEpisode('${e.id}')">이야기 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>`); return; }
   modal(`<img class="bigimg" src="${e.bg || 'img/group.jpg?v=2'}" alt="" onerror="this.remove()"><div class="kicker">새 이야기가 열렸어요 · ${e.act.title} ${e.act.sub}</div><h2>${e.title}</h2>${fresh.length > 1 ? `<p style="font-size:13px;color:var(--muted)">외 ${fresh.length - 1}개의 이야기가 함께 열렸어요.</p>` : ''}
     <button class="btn" onclick="closeModal();openEpisode('${e.id}')">지금 보기</button><button class="btn ghost" onclick="closeModal()">나중에</button>`);
 }

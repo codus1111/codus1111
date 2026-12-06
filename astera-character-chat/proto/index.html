@@ -49,7 +49,7 @@
   .paircard .cap { position:absolute; left:0; right:0; bottom:0; padding:44px 16px 14px; background:linear-gradient(180deg, transparent, rgba(8,9,14,.94)); }
   .paircard .cap b { font-size:20px; letter-spacing:-.3px; }
   .paircard .cap p { margin:4px 0 0; font-size:13px; color:#cfcbe0; line-height:1.45; }
-  .row { display:flex; gap:12px; align-items:center; padding:11px 12px; margin:0 14px 8px; cursor:pointer; background:var(--card); border-radius:14px; border:1px solid var(--line); }
+  .row { display:flex; gap:12px; align-items:center; padding:10px 12px; margin:0 14px 7px; cursor:pointer; background:var(--card); border-radius:14px; border:1px solid var(--line); }
   .row:hover { background:var(--card2); }
   .avatar { width:48px; height:48px; border-radius:50%; color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; flex:none; overflow:hidden; }
   .avatar svg { display:block; }
@@ -192,14 +192,12 @@
   .hbtn span { font-size:10px; color:#bdb7d2; letter-spacing:-.2px; }
   .hbtn:hover { color:#fff3dc; } .hbtn:hover span { color:#fff; }
   .hbtn.dim { color:#7f7b94; } .hbtn.dim span { color:#7f7b94; }
-  .pairrow { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:12px 14px 2px; }
-  .pcard { position:relative; border-radius:16px; overflow:hidden; cursor:pointer; aspect-ratio:4/5; background:var(--card2); border:1px solid var(--line); }
-  .pcard:hover { border-color:var(--accent); }
-  .pcard img { width:100%; height:100%; object-fit:cover; object-position:center 8%; display:block; }
-  .pcard .cap { position:absolute; left:0; right:0; bottom:0; padding:30px 10px 9px; background:linear-gradient(180deg, transparent, rgba(8,9,14,.95)); }
-  .pcard .cap b { font-family:'Gowun Batang', serif; font-size:18px; display:block; letter-spacing:1px; }
-  .pcard .cap small { font-size:11px; color:#cfcbe0; }
-  .pcard .tag { position:absolute; top:8px; left:8px; font-size:10px; padding:2px 8px; border-radius:999px; background:rgba(8,9,14,.7); color:var(--accent2); }
+  .pairhead { display:flex; align-items:center; gap:10px; margin:16px 14px 8px; padding:2px 2px; cursor:pointer; }
+  .pairhead img { width:34px; height:34px; border-radius:10px; object-fit:cover; object-position:center 8%; border:1px solid var(--line); }
+  .pairhead b { font-family:'Gowun Batang', serif; font-size:15px; letter-spacing:.5px; display:block; }
+  .pairhead small { font-size:11.5px; color:var(--muted); display:block; }
+  .pairhead .more { margin-left:auto; font-size:12px; color:var(--accent2); white-space:nowrap; }
+  .pairhead:hover b { color:var(--accent2); }
   /* 로고: 화려하게 (은빛 → 보랏빛, 별빛 번짐) */
   /* 로고: 로맨스 판타지풍. 글자 자체를 샴페인 골드 + 라벤더 빛으로 */
   .logo { font-family:'Diphylleia', 'Gowun Batang', serif; font-weight:400; font-size:31px; letter-spacing:4px; line-height:1; display:inline-block;
@@ -348,10 +346,10 @@ function renderList() {
   if (S.tab === 'story') { main.innerHTML = html + storyHtml(); main.scrollTop = 0; return; }
   if (S.tab === 'album') { main.innerHTML = html + albumHtml(); main.scrollTop = 0; return; }
   if (bdayOn() && S.bday) html += bdayBanner();
-  if (S.group || S.groupOpen) html += `<div class="section">단체 채팅</div>${rowGroup()}`;
-  html += `<div class="pairrow">${Object.keys(PAIRS).map(pk => `<div class="pcard" onclick="showPair('${pk}')"><img src="img/pair_${pk}_v.jpg" alt="${PAIRS[pk].name}" onerror="this.remove()"><div class="cap"><b>${PAIRS[pk].name}</b><small>${PAIRS[pk].members.map(m => CHARACTERS[m].name).join(' · ')}</small></div></div>`).join('')}</div>`;
+  // 첫 화면에서 네 캐릭터가 바로 보이게: 단톡은 제목 없이 한 줄, 조는 작은 제목(누르면 조 소개)으로
+  if (S.group || S.groupOpen) html += `<div style="height:10px"></div>${rowGroup()}`;
   for (const pk in PAIRS) {
-    html += `<div class="section">${PAIRS[pk].name}</div>`;
+    html += `<div class="pairhead" onclick="showPair('${pk}')"><img src="img/pair_${pk}_v.jpg" alt="" onerror="this.remove()"><div><b>${PAIRS[pk].name}</b><small>${esc(PAIRS[pk].desc.split('.')[0])}</small></div><span class="more">소개 ›</span></div>`;
     for (const id of PAIRS[pk].members) html += rowChar(id);
   }
   html += `<div id="dev" class="${S.dev ? '' : 'hidden'}">
@@ -1161,12 +1159,12 @@ function sfx(kind) {
   } catch (e) {}
 }
 // 버튼·카드를 누를 때 짧은 탭 소리 (보내기·빠른 답장은 따로)
-document.addEventListener('click', e => { const t = e.target.closest('button, .ccard, .row, .pcard, .ep, .tile, .pick'); if (!t || t.closest('.quick') || t.closest('.modal') || t.classList.contains('send') || t.dataset.nosfx) return; sfx('tap'); }, true);
+document.addEventListener('click', e => { const t = e.target.closest('button, .ccard, .row, .pairhead, .ep, .tile, .pick'); if (!t || t.closest('.quick') || t.closest('.modal') || t.classList.contains('send') || t.dataset.nosfx) return; sfx('tap'); }, true);
 // ---------- 앱 가이드 (코치마크) ----------
 const TOURS = {
   list: [
     ['.tabs', '세 개의 탭', '채팅, 스토리, 앨범을 여기서 오가요. 빨간 숫자는 새로 열린 이야기 수예요.'],
-    ['.pairrow', '공식 페어', '함께 지내는 두 사람이에요. 누르면 페어 소개와 둘의 이야기로 갈 수 있어요.'],
+    ['.pairhead', '함께 사는 두 사람', '조 이름을 누르면 두 사람의 소개와 둘의 이야기로 갈 수 있어요.'],
     ['.row', '캐릭터와 대화', '누르면 대화가 시작돼요. 아래 막대는 다음 단계까지 남은 호감도예요.'],
     ['.hbtn[data-k="me"]', '내 정보', '캐릭터가 불러 줄 이름, 설렘·우정 분위기, 효과음을 바꿀 수 있어요.'],
     ['.hbtn[data-k="demo"]', '시연', '호감도 올리기·다음 날로 넘기기를 누르면 스토리와 일상을 바로 열어 볼 수 있어요.'],

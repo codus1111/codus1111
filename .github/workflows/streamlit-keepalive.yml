@@ -1,0 +1,54 @@
+# 회사 연봉 AI(Streamlit 무료) 깨우기
+# 무료 앱은 12시간 동안 방문이 없으면 잠든다 → 6시간마다 실제 브라우저로 앱을 열어 둠
+# 잠들어 있으면 "Yes, get this app back up!" 버튼을 눌러 깨우고, 앱 화면이 뜰 때까지 기다림
+name: Streamlit keep-alive
+
+on:
+  schedule:
+    - cron: "23 */6 * * *"   # 6시간마다 (UTC 00:23, 06:23, 12:23, 18:23)
+  workflow_dispatch:          # Actions 탭에서 직접 실행도 가능
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 브라우저 준비
+        run: |
+          pip install -q playwright==1.48.0
+          python -m playwright install --with-deps chromium
+      - name: 앱 열기 (잠들었으면 깨우기)
+        run: |
+          python - <<'EOF'
+          from playwright.sync_api import sync_playwright
+          URL = "https://yeon-salary-agent.streamlit.app/"
+          with sync_playwright() as p:
+              b = p.chromium.launch()
+              page = b.new_page()
+              page.goto(URL, wait_until="domcontentloaded", timeout=60000)
+              page.wait_for_timeout(8000)
+              btn = page.get_by_role("button", name="Yes, get this app back up!")
+              if btn.count() > 0:
+                  print("잠들어 있음 → 깨우기 버튼 클릭")
+                  btn.first.click()
+              else:
+                  print("이미 깨어 있음")
+              # 앱 본문은 iframe 안에 뜸. 앱 제목이 보일 때까지 최대 4분 기다림
+              ok = False
+              for _ in range(48):
+                  page.wait_for_timeout(5000)
+                  for f in page.frames:
+                      try:
+                          if "회사 연봉" in f.inner_text("body", timeout=2000):
+                              ok = True; break
+                      except Exception:
+                          pass
+                  if ok: break
+              print("앱 화면 확인:", ok)
+              b.close()
+              # 실패하면 Actions에 빨간 표시 + GitHub 알림 메일
+              raise SystemExit(0 if ok else 1)
+          EOF

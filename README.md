@@ -78,20 +78,7 @@
 
 ---
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-content-05.svg?v=3" width="360" height="28" alt="05 · CONTENT / AI AUTOMATION" />
-
-### 솔트웨어 인사이트
-리서치·글쓰기·이미지 제작을 분담한 AI 에이전트 팀과 블로그 콘텐츠 **12편**. [프로젝트 설명](saltware-blog/README.md)
-
-<a href="https://chaeyeon-saltware-insights.day1companyk-6083.chatgpt.site/#archive"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-content-v2.svg?v=3" width="164" height="38" alt="솔트웨어 완성 콘텐츠 보기" /></a>
-&nbsp;
-<a href="https://chaeyeon-saltware-insights.day1companyk-6083.chatgpt.site/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-html-v2.svg?v=3" width="164" height="38" alt="솔트웨어 블로그 화면 보기" /></a>
-
-<img src="https://img.shields.io/badge/%EC%BD%98%ED%85%90%EC%B8%A0%20%EA%B8%B0%ED%9A%8D-4B5563?style=flat-square&labelColor=1E2230" alt="콘텐츠 기획" /> <img src="https://img.shields.io/badge/SEO-4B5563?style=flat-square&labelColor=1E2230" alt="SEO" /> <img src="https://img.shields.io/badge/AI%20%EC%97%90%EC%9D%B4%EC%A0%84%ED%8A%B8-4B5563?style=flat-square&labelColor=1E2230" alt="AI 에이전트" />
-
----
-
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-ax-06.svg" width="360" height="28" alt="06 · AX / WORK AUTOMATION" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-ax-05.svg" width="360" height="28" alt="05 · AX / WORK AUTOMATION" />
 
 ### 사내 요청 자동화 · 헬프데스크 에이전트
 가상 회사 "한빛상사"의 총무 업무를 개선한 AX PoC. 요청 메일은 n8n과 Claude가 분류해 결재자를 정하고, 직원은 메신저형 **헬프데스크 에이전트**로 요청 접수·조회·취소와 규정 문의를 합니다. 결재자 지정은 AI가 아니라 규칙이, 승인은 사람이 맡습니다. [프로젝트 설명](https://github.com/codus1111/ax-poc-portfolio#readme)
@@ -108,7 +95,7 @@
 
 ---
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-skills-07.svg" width="360" height="28" alt="07 · CLAUDE CODE SKILLS" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-skills-06.svg?v=3" width="360" height="28" alt="06 · CLAUDE CODE SKILLS" />
 
 ### 클로드 코드 스킬
 직접 만든 스킬을 종류별로 모았습니다. 종류를 눌러 펼쳐 보세요. 전체 안내는 [스킬 폴더](https://github.com/codus1111/codus1111/tree/main/claude-skills)에 있습니다.
@@ -146,10 +133,10 @@
 ---
 
 <sub>¹ 서비스에 쓰는 혼합 보정 모델의 5겹 교차검증 평균 절대 오차율입니다. ² 28문항을 한 번씩 실행한 결과입니다. ³ 질문 9·15·12개로 세 번 평가하며 2차에서 찾은 문제를 고쳤습니다. 각 1회 실행이고 3차는 고친 문제를 겨냥한 질문이라 일반화는 어렵습니다. ⁴ 메일 정확도는 같은 가상 메일 70건으로 프롬프트를 고치기 전과 후의 값입니다. 질문 20개는 작성과 1차 채점을 모두 Claude가 했고 1회 실행했습니다. 절감 시간은 건당 5분을 가정한 추정치입니다.<br>
-연봉 AI의 AI 기능은 비밀번호가 필요할 수 있습니다. 블로그는 학습용 비공식 시안입니다.<br>햄부기 러시는 개인 학습 프로젝트로 특정 패스트푸드 브랜드와 무관하며, 메뉴 가격은 대략적인 참고값입니다.<br>아스테라는 개인 학습 프로젝트로 특정 게임사와 무관하며, 캐릭터·배경 이미지는 생성형 AI로 제작했습니다. 프로토타입은 저장 대사(체험 모드)로 동작합니다.<br>타슈 분석은 개인 학습 프로젝트이며 대전교통공사·대전광역시와 무관합니다. 출처: 대전교통공사 타슈 대여이력(공공데이터포털), Weather data by Open-Meteo.com (CC BY 4.0). 대여소 재고는 알 수 없어 순유출 압력으로 추정했습니다.</sub>
+연봉 AI의 AI 기능은 비밀번호가 필요할 수 있습니다.<br>햄부기 러시는 개인 학습 프로젝트로 특정 패스트푸드 브랜드와 무관하며, 메뉴 가격은 대략적인 참고값입니다.<br>아스테라는 개인 학습 프로젝트로 특정 게임사와 무관하며, 캐릭터·배경 이미지는 생성형 AI로 제작했습니다. 프로토타입은 저장 대사(체험 모드)로 동작합니다.<br>타슈 분석은 개인 학습 프로젝트이며 대전교통공사·대전광역시와 무관합니다. 출처: 대전교통공사 타슈 대여이력(공공데이터포털), Weather data by Open-Meteo.com (CC BY 4.0). 대여소 재고는 알 수 없어 순유출 압력으로 추정했습니다.</sub>
 
 ---
 
 <div align="center">
-<sub><b>개인 포트폴리오입니다.</b> 이 저장소의 프로젝트는 개인 학습용이며, 언급된 기업·기관(솔트웨어, 대전교통공사·대전광역시 등)과 제휴·후원·고용 관계가 없습니다. 상표와 서비스 이름은 각 소유자의 것입니다.</sub>
+<sub><b>개인 포트폴리오입니다.</b> 이 저장소의 프로젝트는 개인 학습용이며, 언급된 기업·기관(대전교통공사·대전광역시 등)과 제휴·후원·고용 관계가 없습니다. 상표와 서비스 이름은 각 소유자의 것입니다.</sub>
 </div>

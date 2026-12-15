@@ -91,7 +91,24 @@
 
 ---
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-skills-06.svg?v=3" width="360" height="28" alt="06 · CLAUDE CODE SKILLS" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-ax-06.svg" width="360" height="28" alt="06 · AX / WORK AUTOMATION" />
+
+### 사내 요청 자동화 · 헬프데스크 에이전트
+가상 회사 "한빛상사"의 총무 업무를 개선한 AX PoC. 요청 메일은 n8n과 Claude가 분류해 결재자를 정하고, 직원은 메신저형 **헬프데스크 에이전트**로 요청 접수·조회·취소와 규정 문의를 합니다. 결재자 지정은 AI가 아니라 규칙이, 승인은 사람이 맡습니다. [프로젝트 설명](https://github.com/codus1111/ax-poc-portfolio#readme)
+
+<a href="https://github.com/codus1111/ax-poc-portfolio#readme"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-ax-helpdesk.jpg" width="654" alt="사내 헬프데스크 화면: 왼쪽에 내 요청 목록과 상태, 오른쪽에 결재 알림 카드가 온 대화" /></a>
+
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-ax.svg" width="654" height="172" alt="요청 메일 분류·추출 정확도 98.6%에서 100% · 처음 보는 질문 20개 중 19개 통과 · 예상 절감 시간 월 약 28시간 · 메일 처리 AI 비용 월 400건 약 2.18달러" />
+
+<a href="https://github.com/codus1111/ax-poc-portfolio/blob/main/docs/poc-report.pdf"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-ax-report.svg" width="164" height="38" alt="AX PoC 보고서 보기" /></a>
+&nbsp;
+<a href="https://github.com/codus1111/ax-poc-portfolio#readme"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-ax-docs.svg" width="164" height="38" alt="AX PoC 제작 과정 보기" /></a>
+
+<img src="https://img.shields.io/badge/Python-4B5563?style=flat-square&labelColor=1E2230&logo=python&logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/n8n-4B5563?style=flat-square&labelColor=1E2230&logo=n8n&logoColor=white" alt="n8n" /> <img src="https://img.shields.io/badge/Claude%20API-4B5563?style=flat-square&labelColor=1E2230&logo=anthropic&logoColor=white" alt="Claude API" /> <img src="https://img.shields.io/badge/SQLite-4B5563?style=flat-square&labelColor=1E2230&logo=sqlite&logoColor=white" alt="SQLite" /> <img src="https://img.shields.io/badge/Docker-4B5563?style=flat-square&labelColor=1E2230&logo=docker&logoColor=white" alt="Docker" /> <img src="https://img.shields.io/badge/Claude%20Code-4B5563?style=flat-square&labelColor=1E2230&logo=anthropic&logoColor=white" alt="Claude Code" />
+
+---
+
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-skills-07.svg" width="360" height="28" alt="07 · CLAUDE CODE SKILLS" />
 
 ### 클로드 코드 스킬
 직접 만든 스킬을 종류별로 모았습니다. 종류를 눌러 펼쳐 보세요. 전체 안내는 [스킬 폴더](https://github.com/codus1111/codus1111/tree/main/claude-skills)에 있습니다.
@@ -128,7 +145,7 @@
 
 ---
 
-<sub>¹ 서비스에 쓰는 혼합 보정 모델의 5겹 교차검증 평균 절대 오차율입니다. ² 28문항을 한 번씩 실행한 결과입니다. ³ 질문 9·15·12개로 세 번 평가하며 2차에서 찾은 문제를 고쳤습니다. 각 1회 실행이고 3차는 고친 문제를 겨냥한 질문이라 일반화는 어렵습니다.<br>
+<sub>¹ 서비스에 쓰는 혼합 보정 모델의 5겹 교차검증 평균 절대 오차율입니다. ² 28문항을 한 번씩 실행한 결과입니다. ³ 질문 9·15·12개로 세 번 평가하며 2차에서 찾은 문제를 고쳤습니다. 각 1회 실행이고 3차는 고친 문제를 겨냥한 질문이라 일반화는 어렵습니다. ⁴ 메일 정확도는 같은 가상 메일 70건으로 프롬프트를 고치기 전과 후의 값입니다. 질문 20개는 작성과 1차 채점을 모두 Claude가 했고 1회 실행했습니다. 절감 시간은 건당 5분을 가정한 추정치입니다.<br>
 연봉 AI의 AI 기능은 비밀번호가 필요할 수 있습니다. 블로그는 학습용 비공식 시안입니다.<br>햄부기 러시는 개인 학습 프로젝트로 특정 패스트푸드 브랜드와 무관하며, 메뉴 가격은 대략적인 참고값입니다.<br>아스테라는 개인 학습 프로젝트로 특정 게임사와 무관하며, 캐릭터·배경 이미지는 생성형 AI로 제작했습니다. 프로토타입은 저장 대사(체험 모드)로 동작합니다.<br>타슈 분석은 개인 학습 프로젝트이며 대전교통공사·대전광역시와 무관합니다. 출처: 대전교통공사 타슈 대여이력(공공데이터포털), Weather data by Open-Meteo.com (CC BY 4.0). 대여소 재고는 알 수 없어 순유출 압력으로 추정했습니다.</sub>
 
 ---

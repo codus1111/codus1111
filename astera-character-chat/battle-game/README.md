@@ -5,7 +5,7 @@
 
 ![전투 화면](astera_battle/Docs/battle.png)
 
-**[전투 기획서](아스테라_전투_기획서.md)** · **[시나리오](아스테라_전투_시나리오.md)** · [수치표](astera_battle/Assets/Resources/tables/)
+**[▶ 게임 내려받기 (윈도우)](https://github.com/codus1111/codus1111/releases/tag/astera-battle-v1)** · **[전투 기획서](아스테라_전투_기획서.md)** · **[시나리오](아스테라_전투_시나리오.md)** · [수치표](astera_battle/Assets/Resources/tables/)
 
 | 분량 | 적 | 성장 | 점검 |
 | :---: | :---: | :---: | :---: |
@@ -47,7 +47,9 @@
 
 ## 실행
 
-유니티 **6000.7.1f1**로 `astera_battle` 폴더를 열고 `Assets/Scenes/Battle.unity`를 실행합니다.
+**해 보기만 할 때**: [실행 파일](https://github.com/codus1111/codus1111/releases/tag/astera-battle-v1)을 내려받아 압축을 풀고 `Astera.exe`를 실행합니다. 유니티는 필요 없습니다. (윈도우 10/11, 64비트)
+
+**프로젝트를 열어 볼 때**: 유니티 **6000.7.1f1**로 `astera_battle` 폴더를 열고 `Assets/Scenes/Battle.unity`를 실행합니다.
 
 ## 상태
 

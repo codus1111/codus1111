@@ -76,6 +76,20 @@
 
 <img src="https://img.shields.io/badge/%EA%B2%8C%EC%9E%84%20%EA%B8%B0%ED%9A%8D-4B5563?style=flat-square&labelColor=1E2230" alt="게임 기획" /> <img src="https://img.shields.io/badge/LLM%20%ED%94%84%EB%A1%AC%ED%94%84%ED%8A%B8-4B5563?style=flat-square&labelColor=1E2230" alt="LLM 프롬프트" /> <img src="https://img.shields.io/badge/JavaScript-4B5563?style=flat-square&labelColor=1E2230&logo=javascript&logoColor=white" alt="JavaScript" /> <img src="https://img.shields.io/badge/Supabase-4B5563?style=flat-square&labelColor=1E2230&logo=supabase&logoColor=white" alt="Supabase" /> <img src="https://img.shields.io/badge/NovelAI%20%C2%B7%20ChatGPT-4B5563?style=flat-square&labelColor=1E2230" alt="NovelAI · ChatGPT" /> <img src="https://img.shields.io/badge/Claude%20Code-4B5563?style=flat-square&labelColor=1E2230&logo=anthropic&logoColor=white" alt="Claude Code" />
 
+### 경계의 밤 (아스테라 전투 게임)
+아스테라의 세계관과 캐릭터로 만든 **유니티 턴제 전투 게임** 기획과 프로토타입. 라운드마다 약속을 고르고, 그 약속을 지켜야 강해집니다. 밤에는 싸우고 낮에는 함께 시간을 보내며 성장하는 구조를 설계하고, **자동 플레이로 난이도를 재며 수치를 고쳤습니다.** [게임 설명](astera-character-chat/battle-game/README.md) · [전투 기획서](astera-character-chat/battle-game/%EC%95%84%EC%8A%A4%ED%85%8C%EB%9D%BC_%EC%A0%84%ED%88%AC_%EA%B8%B0%ED%9A%8D%EC%84%9C.md)
+
+<a href="https://github.com/codus1111/codus1111/tree/main/astera-character-chat/battle-game#readme"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-astera-battle.jpg" width="654" alt="경계의 밤 전투 화면: 왼쪽 서울에 선 캐릭터 네 명과 금 간 경계 너머 그림자 보스" /></a>
+
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-astera-battle.svg" width="654" height="172" alt="밤 20번 적 5종 · 난이도를 점검한 자동 플레이 방식 8가지 · 보스 첫 도전 승률은 약속을 쓰면 100퍼센트, 안 쓰면 8퍼센트 · 성장하지 않으면 끝까지 간 비율 0퍼센트" />
+
+<a href="https://github.com/codus1111/codus1111/tree/main/astera-character-chat/battle-game#readme"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-battle-readme.svg" width="164" height="38" alt="경계의 밤 게임 설명 보기" /></a>
+&nbsp;
+<a href="https://github.com/codus1111/codus1111/blob/main/astera-character-chat/battle-game/%EC%95%84%EC%8A%A4%ED%85%8C%EB%9D%BC_%EC%A0%84%ED%88%AC_%EA%B8%B0%ED%9A%8D%EC%84%9C.md"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-battle-plan.svg" width="164" height="38" alt="경계의 밤 전투 기획서 보기" /></a>
+
+<img src="https://img.shields.io/badge/%EC%A0%84%ED%88%AC%20%EA%B8%B0%ED%9A%8D-4B5563?style=flat-square&labelColor=1E2230" alt="전투 기획" /> <img src="https://img.shields.io/badge/%EB%B0%B8%EB%9F%B0%EC%8B%B1-4B5563?style=flat-square&labelColor=1E2230" alt="밸런싱" /> <img src="https://img.shields.io/badge/Unity-4B5563?style=flat-square&labelColor=1E2230&logo=unity&logoColor=white" alt="Unity" /> <img src="https://img.shields.io/badge/C%23-4B5563?style=flat-square&labelColor=1E2230" alt="C#" /> <img src="https://img.shields.io/badge/NovelAI%20%C2%B7%20ChatGPT-4B5563?style=flat-square&labelColor=1E2230" alt="NovelAI · ChatGPT" /> <img src="https://img.shields.io/badge/Claude%20Code-4B5563?style=flat-square&labelColor=1E2230&logo=anthropic&logoColor=white" alt="Claude Code" />
+<br><sub>승률은 숙련 자동 플레이어로 방식마다 12번씩 잰 값이며, 사람의 승률이 아닙니다.</sub>
+
 ---
 
 <img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-ax-05.svg" width="360" height="28" alt="05 · AX / WORK AUTOMATION" />

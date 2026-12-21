@@ -1,0 +1,143 @@
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using Astera.Battle;
+using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
+
+namespace Astera.UI
+{
+    /// 제목 → 낮(성장, 상점) → 밤 고르기 → 이야기 → 전투 → 이야기 → 다음 날 낮. 규칙은 BattleEngine 에만 있고 여기서는 보여 주기만 한다.
+    /// 이 파일은 화면 흐름과 이야기, BattleScreen.cs 는 전투 화면, DayScreens.cs 는 낮 화면이다.
+    public partial class GameUI : MonoBehaviour
+    {
+        [Tooltip("연출 빠르기. 2로 바꾸면 두 배 빠르다.")] public float speed = 1;
+        [Tooltip("0이면 매번 다른 전투. 숫자를 넣으면 항상 같은 전투가 나온다.")] public int seed = 0;
+
+
+        BattleData data;
+        BattleEngine b;
+        StageDef stage;
+        RectTransform root, screen;
+        readonly HashSet<string> told = new HashSet<string>();
+        Progress p; bool first; string ate = "";   // first: 이 밤에 처음 나왔을 때만 앞뒤 이야기를 한다
+        [System.NonSerialized] public bool Keep = true; [System.NonSerialized] public string SaveKey = "progress";   // 자동 점검은 저장하지 않는다
+
+        public bool Busy { get; private set; }
+        public string Screen { get; private set; }
+        public BattleEngine Battle { get { return b; } }
+        public Progress Progress { get { return p; } }
+
+        void Start()
+        {
+            data = BattleData.Load(n => Resources.Load<TextAsset>("tables/" + n).text);
+            var canvas = new GameObject("화면", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            canvas.GetComponent<Canvas>().renderMode = RenderMode.ScreenSpaceOverlay;
+            var s = canvas.GetComponent<CanvasScaler>();
+            s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = new Vector2(1920, 1080); s.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            new GameObject("입력", typeof(EventSystem), typeof(StandaloneInputModule));
+            root = Ui.Node(canvas.transform, "1920x1080", 0, 0, 1920, 1080);
+            root.anchorMin = root.anchorMax = root.pivot = new Vector2(.5f, .5f); root.anchoredPosition = Vector2.zero;
+            root.gameObject.AddComponent<RectMask2D>();
+            Feel.Locked = () => Busy && Screen == "전투";
+            Title();
+        }
+
+        void Clear(string name)
+        {
+            Screen = name; views.Clear(); dust.Clear(); field = seoul = crack = null;
+            if (screen != null) { screen.gameObject.SetActive(false); Destroy(screen.gameObject); }
+            screen = Ui.Node(root, name, 0, 0, 1920, 1080);
+        }
+
+        void Veil(float r, float g, float bl, float a) { Ui.Box(screen, "어둡게", 0, 0, 1920, 1080, new Color(r, g, bl, a), false); }
+
+        // ───────── 제목 ─────────
+        void Title(bool sure)
+        {
+            Clear("제목");
+            Ui.Picture(screen, "title", 0, 0, 1920, 1080, .15f);
+            Veil(.02f, .02f, .08f, .12f); Ui.Shade(screen, 480, 600, new Color(.02f, .02f, .08f, 0), new Color(.02f, .02f, .08f, .95f));
+            Ui.Picture(screen, "logo", 54, 640, 900, 360);   // Sim/make_logo.py
+            bool saved = Keep && PlayerPrefs.HasKey(SaveKey);
+            if (saved) { p = JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(SaveKey)); p.Data = data; }
+            float y = 720;
+            if (saved) { Ui.TextButton(screen, "이어하기", 1280, y, 460, 100, 40, true, Home); Ui.Label(screen, p.Day + "일째 낮, 지킨 밤 " + p.Cleared.Count + " / " + data.Stages.Count, 1280, y + 108, 460, 34, 22, Ui.Dim, TextAnchor.UpperCenter); y += 170; }
+            Ui.TextButton(screen, saved && !sure ? "처음부터" : sure ? "정말 처음부터" : "시작하기", 1280, y, 460, saved ? 76 : 100, saved ? 28 : 40, !saved, () => { if (saved && !sure) { Title(true); return; } p = Progress.New(data); p.Seed = Random.Range(1, 1000000); Home(); });
+            if (sure) Ui.Label(screen, "지금까지의 기록이 지워집니다.", 1280, y + 84, 460, 34, 21, Ui.Red, TextAnchor.UpperCenter);
+        }
+        void Title() { Title(false); }
+        void Save() { if (Keep) { PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(p)); PlayerPrefs.Save(); } }
+
+        // ───────── 이야기 ─────────
+        IEnumerator Tell(string when, bool inBattle)
+        {
+            var lines = data.Story.Where(l => l.Stage == stage.Id && l.When == when).ToList();
+            if (lines.Count == 0 || !first || !told.Add(when)) yield break;
+            bool night = stage.Chapter == "3" && when != "after";   // 3장은 잿빛 밤에서 시작해 골목으로 돌아온다
+            yield return Talk(lines, inBattle ? null : night ? "astera" : stage.Chapter == "3" ? "seoul2" : "seoul" + stage.Chapter, true, !inBattle && !night, .35f);
+        }
+
+        /// art 가 null 이면 지금 화면 위에 어둠만 깐다. figures 는 말하는 사람을 세울지, day 는 평상복인지.
+        IEnumerator Talk(List<StoryLine> lines, string art, bool figures, bool day, float dark)
+        {
+            string back = Screen; Screen = "이야기";
+            var layer = Ui.Node(root, "이야기", 0, 0, 1920, 1080);
+            if (art != null) Ui.Picture(layer, art, 0, 0, 1920, 1080, .4f);
+            var veil = Ui.Box(layer, "다음", 0, 0, 1920, 1080, new Color(.02f, .02f, .07f, art == null ? .55f : dark), false);
+            bool next = false, skip = false;
+            var all = Ui.Click(veil, "다음", () => next = true); all.transition = Selectable.Transition.None; all.GetComponent<Feel>().grow = 0;
+            foreach (var l in lines)
+            {
+                var page = Ui.Node(layer, "쪽", 0, 0, 1920, 1080);
+                bool narr = l.Speaker == "narr";
+                if (!narr && figures) Ui.Picture(page, l.Speaker + (day ? "_day" : ""), 610, 130, 700, 950, 0, true);
+                Ui.Shade(page, 600, 220, new Color(.015f, .02f, .07f, 0), new Color(.015f, .02f, .07f, .93f)); Ui.Shade(page, 820, 260, new Color(.015f, .02f, .07f, .93f), new Color(.015f, .02f, .07f, .97f));
+                if (!narr)
+                {
+                    Color c = Ui.Star(data.Units[l.Speaker].Star);
+                    Ui.Picture(page, "star_" + l.Speaker, 262, 772, 60, 60); Ui.Serif(page, data.Units[l.Speaker].Name, 336, 776, 600, 56, 40, c);
+                    Ui.Ribbon(page, "선", 270, 838, 1380, 2, 0, c, Ui.A(c, 0));
+                }
+                var text = Ui.Label(page, "", 270, narr ? 846 : 860, 1380, 150, 36, narr ? new Color32(206, 212, 232, 255) : Ui.White);
+                Ui.Picture(page, "gem", 1640, 980, 24, 32).color = Ui.Gold; Ui.Label(page, "화면을 누르면 다음", 1330, 982, 300, 32, 20, Ui.Dim, TextAnchor.UpperRight);
+                Ui.TextButton(page, "건너뛰기", 1690, 110, 180, 60, 24, false, () => skip = next = true);
+                next = false;
+                for (float n = 0; n < l.Line.Length && !next; n += Time.deltaTime * 45 * speed) { text.text = l.Line.Substring(0, (int)n); yield return null; }
+                text.text = l.Line; next = skip;
+                while (!next) yield return null;
+                Destroy(page.gameObject);
+                if (skip) break;
+            }
+            Destroy(layer.gameObject);
+            Screen = back;
+        }
+
+        IEnumerator Begin()
+        {
+            told.Clear(); actor = null; skill = null; first = !p.Cleared.Contains(stage.Id); Clear("전환"); ate = p.Food;
+            b = new BattleEngine(data, stage, (uint)(seed != 0 ? seed : Random.Range(1, 1000000)), p.Depart()); Save();
+            edgeShown = b.Edge;
+            yield return Tell("before", false);
+            Draw();
+        }
+
+        IEnumerator Finish()
+        {
+            bool won = b.Phase == Phase.Won;
+            if (won) { yield return Tell("win", true); yield return Tell("after", false); }
+            int kept = b.Events.Count(e => e.Type == "kept"), gain = p.Return(stage, won, kept); Save();
+            bool end = won && first && stage == data.Stages[data.Stages.Count - 1];
+            Clear("결과");
+            Ui.Picture(screen, won ? "seoul" + stage.Chapter : "astera", 0, 0, 1920, 1080, .4f);
+            Veil(.02f, .03f, .1f, .62f);
+            Ui.Serif(screen, end ? "돌아갈 길과 돌아갈 곳" : won ? "약속을 지켰다" : "그림자가 서울을 덮었다", 0, 230, 1920, 140, end ? 84 : 100, won ? Ui.Gold : Ui.Red, TextAnchor.MiddleCenter);
+            string body = end ? p.Nights + "번의 밤을 지나 " + p.Day + "일째 아침이 왔습니다. 지킨 약속 " + p.Kept + "번, 돌아선 밤 " + p.Lost + "번." : won ? b.Round + "라운드 만에 끝냈습니다. 지킨 약속 " + kept + "번, 남은 사람 " + b.Party.Count(u => u.Alive) + "명." : "낮에 아스테르로 성장하거나 물건을 강화하고 다시 나가 보세요.";
+            Ui.Label(screen, body, 0, 390, 1920, 50, 30, Ui.White, TextAnchor.MiddleCenter);
+            Ui.Picture(screen, "aster", 800, 472, 56, 56); Ui.Serif(screen, "아스테르 +" + gain, 876, 474, 400, 56, 38, Ui.Gold);
+            Ui.Label(screen, (won ? first ? "처음 지킨 밤" : "다시 지킨 밤 (절반)" : "진 밤 (4분의 1)") + (kept > 0 ? ", 지킨 약속마다 +" + data.Rules["keptReward"] : ""), 0, 536, 1920, 36, 22, Ui.Dim, TextAnchor.MiddleCenter);
+            Ui.TextButton(screen, "다음 날 낮으로", 730, 640, 460, 96, 36, true, Home);
+        }
+    }
+}

@@ -1,0 +1,6 @@
+﻿id,name,rule,value,desc
+star,별이 밝은 밤,weakDamage,1.6,약점 공격의 피해가 1.6배로 커진다
+quiet,말이 줄어든 밤,offerCount,2,고를 수 있는 약속이 두 개뿐이다
+dry,마력이 마른 밤,manaPerRound,1,라운드마다 마력이 1씩만 찬다
+heavy,약속이 무거운 밤,backlash,0.2,약속이 깨지면 받는 피해가 두 배다
+short,짧은 밤,roundLimit,8,여덟 라운드 안에 끝내야 한다

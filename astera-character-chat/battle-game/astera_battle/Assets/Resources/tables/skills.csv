@@ -1,0 +1,26 @@
+﻿id,owner,name,cost,bond,target,power,break,effect,value,partner,desc
+s_basic,serafin,베기,0,0,foe,1,1,,0,,적 하나를 벤다
+s_cleave,serafin,새벽 가르기,3,0,foe,2,1,exec,1.4,,그로기인 적에게 피해가 1.4배가 된다
+s_rain,serafin,칼날 비,3,0,foes,1.1,1,,0,,모든 적을 벤다
+k_basic,kaien,내려치기,0,0,foe,1,1,,0,,적 하나를 친다
+k_guard,kaien,대신 맞을게,1,0,ally,0,0,guard,0.6,,이번 라운드에 그 사람이 받을 공격을 40% 줄여 대신 맞는다
+k_bash,kaien,방패 돌진,2,0,foe,1.3,3,,0,,강인도를 크게 깎는다
+n_basic,noel,마력탄,0,0,foe,1,1,,0,,적 하나를 쏜다
+n_heal,noel,등불 비추기,2,0,ally,0,0,heal,0.35,,한 사람의 체력을 최대치의 35% 회복한다
+n_burst,noel,과부하 마법진,3,0,foes,1,2,,0,,모든 적의 강인도를 깎는다
+i_basic,iris,제압,0,0,foe,1,1,,0,,적 하나를 친다
+i_mark,iris,감찰 기록,2,0,foe,0.6,1,mark,1.3,,두 라운드 동안 대상이 받는 피해가 1.3배가 된다
+i_halt,iris,집행 정지,2,0,foe,0.4,1,weaken,0.5,,이번 라운드에 대상이 주는 피해를 절반으로 줄인다
+p_ash,serafin,새벽의 맹세,0,3,foe,3.8,4,,0,kaien,잔월 조 합동기. 적 하나에게 큰 피해를 준다
+p_rift,noel,두 개의 답안,0,3,foes,1.2,3,healall,0.25,iris,균열 조 합동기. 모두 회복하고 모든 적의 강인도를 깎는다
+e_shard,shard,파편 쏘기,0,0,ally,1,0,,0,,한 사람을 쏜다
+e_slash,knight,녹슨 검,0,0,ally,1,0,,0,,한 사람을 벤다
+e_heavy,knight,무너지는 일격,0,0,ally,2.2,0,,0,,한 사람을 강하게 내려친다
+e_shot,ward,감시탄,0,0,ally,0.8,0,,0,,한 사람을 쏜다
+e_wave,ward,금기 파동,0,0,allies,1.6,0,,0,,모두에게 피해를 준다
+e_echo,echo,되풀이되는 밤,0,0,ally,1,0,,0,,한 사람을 공격한다
+b_call,boss,그날의 기억,0,0,allies,0.4,0,summon,2,echo,기억의 조각 둘을 불러내며 모두에게 피해를 준다
+b_slash,boss,잿빛 참격,0,0,ally,1.5,0,,0,,한 사람을 벤다
+b_sweep,boss,휩쓸기,0,0,allies,0.9,0,,0,,모두에게 피해를 준다
+b_step,boss,다가오는 걸음,0,0,allies,0.5,0,step,5,,다섯 걸음 다가오며 모두에게 피해를 준다
+b_force,boss,강제 계약,0,0,ally,5,0,stepreset,10,,세라핀의 힘을 억지로 끌어낸다

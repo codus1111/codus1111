@@ -1,0 +1,23 @@
+﻿id,kind,name,owner,effect,value,favEffect,favValue,hate,growEffect,growValue,price,desc
+g_pin,gear,은빛 검 머리핀,serafin,atk,0.12,,0,,atk,0.04,12,검이 없을 때도 검을 잊지 않으려고 꽂는다
+g_umbrella,gear,낡은 우산,serafin,hp,0.2,,0,,hp,0.08,0,비 오는 밤에 꼭 쥐고 있던 우산
+g_ring,gear,서약단 은반지,kaien,hp,0.15,,0,,hp,0.06,0,목에 걸고 다니는 옛 맹세
+g_card,gear,교통카드 한 장,kaien,mana,1,,0,,hp,0.05,12,드디어 지갑에서 꺼냈다
+g_sticker,gear,마법진 스티커,noel,atk,0.15,,0,,atk,0.05,0,마력판 뒤에 붙인 직접 그린 마법진
+g_note,gear,두꺼운 연구 공책,noel,hp,0.2,,0,,hp,0.08,12,품에 넣으면 의외로 튼튼하다
+g_clip,gear,감찰 클립보드,iris,atk,0.15,,0,,atk,0.05,12,모서리가 단단하다
+g_blog,gear,비밀 디저트 수첩,iris,bond,1,,0,,hp,0.06,0,별점을 매기려면 모두의 의견이 필요하다
+f_redbean,food,팥 붕어빵,serafin,atk,0.04,atk,0.06,,,0,3,붕어빵은 팥이야
+f_cream,food,슈크림 붕어빵,kaien,atk,0.06,atk,0.06,serafin,,0,3,세라핀은 이단이라며 먹지 않는다
+f_shake,food,단백질 셰이크,kaien,hp,0.08,hp,0.08,,,0,3,맛은 묻지 말 것
+f_pudding,food,편의점 푸딩,iris,hp,0.05,atk,0.12,,,0,4,별점은 기밀이다
+f_cocoa,food,따뜻한 코코아,noel,mana,1,hp,0.12,,,0,4,도서관 자판기에서 뽑아 왔다
+g_toy,gear,고양이 낚싯대,serafin,broken,0.25,,0,,hp,0.05,0,그로기인 적을 보면 본능이 앞선다
+g_band,gear,체육관 손목 보호대,kaien,guard,0.25,,0,,hp,0.05,0,회원들이 돈을 모아 사 줬다
+g_lamp,gear,별자리 무드등,noel,kept,0.05,,0,,hp,0.05,0,약속을 지킨 밤에는 조금 더 밝아진다
+g_stamp,gear,감찰 도장,iris,firm,0.5,,0,,hp,0.05,0,지키지 못한 약속도 기록으로 남긴다
+d_half,food,반반 붕어빵,serafin,atk,0.08,atk,0.08,,,0,0,세라핀과 카이엔의 휴전 협정
+d_choco,food,초코 셰이크,kaien,hp,0.12,hp,0.12,,,0,0,드디어 맛을 물어봐도 된다
+d_custard,food,푸딩 붕어빵,iris,atk,0.07,atk,0.16,,,0,0,이리스가 별 여섯 개를 줬다
+d_warm,food,코코아 푸딩,noel,mana,2,hp,0.12,,,0,0,시험 기간의 마지막 희망
+d_odd,food,정체불명의 간식,noel,hp,0.03,atk,0.08,,,0,0,노엘만 맛있다고 한다

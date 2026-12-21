@@ -1,0 +1,7 @@
+﻿id,speaker,name,mana,value,line
+protect,kaien,{0} 지키기,3,0,이번엔 내가 막을게. 농담 아니고.
+break,serafin,적 하나 그로기,3,0,하나는 멈춰 세울게. 약속.
+kill,serafin,적 하나 쓰러뜨리기,3,0,하나는 끝낼게.
+calm,noel,마력 쓰지 않기,2,0,이번엔 마력을 아껴 봐요. 할 수 있어요…!
+safe,noel,다친 사람 한 명 이하,2,1,다 같이 다치는 건 싫어요. 한 명까지만요!
+damage,iris,피해 합계 {0} 이상,4,700,목표 수치를 보고합니다. 달성하십시오.

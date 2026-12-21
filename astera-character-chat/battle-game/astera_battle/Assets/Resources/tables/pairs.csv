@@ -1,0 +1,7 @@
+﻿id,a,b,name,effect,value,desc
+ash,serafin,kaien,잔월 조,bond,1,시작 유대 +1
+rift,noel,iris,균열 조,mana,1,시작 마력 +1
+note,serafin,noel,관찰 일지,weak,0.15,두 사람의 약점 공격 피해 +15%
+gym,kaien,noel,체육관 특훈,broken,0.15,그로기인 적에게 두 사람의 피해 +15%
+dawn,kaien,iris,새벽 세 시,guard,0.15,대신 맞을 때 받는 피해 -15%
+taste,serafin,iris,새벽의 시식회,kept,0.03,약속을 지키면 모두 체력 3% 회복

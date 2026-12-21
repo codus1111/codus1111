@@ -1,0 +1,10 @@
+﻿id,name,side,star,hp,atk,tough,weak,armor,toughGrow
+serafin,세라핀,ally,새벽,620,130,0,,1,0
+kaien,카이엔,ally,맹세,1100,80,0,,1,0
+noel,노엘,ally,등불,560,105,0,,1,0
+iris,이리스,ally,저울,700,90,0,,1,0
+shard,균열 조각,foe,,520,130,4,등불|새벽,1,0
+knight,잿빛 기사,foe,,1200,215,7,맹세|저울,0.5,1
+ward,마탑 파수,foe,,800,150,6,저울|등불,1,1
+echo,기억의 조각,foe,,420,110,4,등불|저울,1,0
+boss,잿빛 잔영,foe,,3800,270,10,새벽|맹세,1,2

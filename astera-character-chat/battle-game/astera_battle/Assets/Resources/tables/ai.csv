@@ -1,0 +1,12 @@
+﻿foe,priority,cond,value,skill,target
+shard,1,always,0,e_shard,random
+knight,1,every,3,e_heavy,lowestHp
+knight,2,always,0,e_slash,highestAtk
+ward,1,every,3,e_wave,all
+ward,2,always,0,e_shot,random
+boss,1,stepsZero,0,b_force,serafin
+echo,1,always,0,e_echo,random
+boss,2,hpBelowOnce,0.5,b_call,all
+boss,3,hpBelow,0.5,b_step,all
+boss,4,every,3,b_sweep,all
+boss,5,always,0,b_slash,random

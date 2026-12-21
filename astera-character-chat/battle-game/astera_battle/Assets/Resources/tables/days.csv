@@ -1,0 +1,14 @@
+﻿id,owner,step,name,art,cg,money,gear,food,count,desc
+serafin1,serafin,1,비 오는 날의 우산,day_umbrella,1,3,g_umbrella,,0,세라핀이 비 오는 밤에 쥐고 있던 우산 이야기
+serafin2,serafin,2,붕어빵은 팥이야,day_bread,1,3,,f_redbean,2,팥과 슈크림을 두고 벌어진 작은 전쟁
+kaien1,kaien,1,체육관 문 닫는 시간,day_gym,0,3,g_ring,,0,카이엔이 목에 걸고 다니는 반지 이야기
+kaien2,kaien,2,환승의 기사,day_gate,1,3,,f_cream,2,개찰구를 한 번에 통과하는 연습
+noel1,noel,1,밤새 그린 마법진,day_desk,1,3,g_sticker,,0,휴대폰 뒤에 붙일 작은 마법진
+noel2,noel,2,책상 밑의 견습 마법사,day_library,1,3,,f_cocoa,2,도서관에서 감찰관을 만났을 때
+iris1,iris,1,새벽 창고의 푸딩,day_storage,1,3,g_blog,,0,이리스가 숨긴 수첩 한 권
+iris2,iris,2,업무상 필요한 시식,day_cafe,0,3,,f_pudding,2,디저트 카페 현장 조사
+serafin3,serafin,3,창가의 지정석,day_nap,1,3,,f_redbean,2,햇볕이 드는 자리에서 졸고 있는 고양이
+kaien3,kaien,3,새벽의 삼각김밥,day_night,1,3,,f_shake,2,잠이 안 오는 기사가 가는 곳
+noel3,noel,3,고양이 관찰 일지,day_note,1,3,,f_cocoa,2,세라핀을 연구하려다 들킨 저녁
+iris3,iris,3,푸딩 실종 사건,day_fridge,1,3,,f_pudding,2,냉장고에서 사라진 푸딩의 범인 찾기
+work,iris,0,편의점 일손 돕기,seoul2,0,12,,,0,몇 번이든 할 수 있다

@@ -1,0 +1,10 @@
+﻿id,name,kind,value,desc
+new,새내기 계약자,nights,0,처음부터 가진 칭호
+word,약속을 아는 사람,kept,10,약속을 10번 지킨다
+keeper,약속을 지키는 사람,kept,50,약속을 50번 지킨다
+station,망원역 지킴이,cleared,5,1장을 끝낸다
+alley,골목의 파수,cleared,12,2장을 끝낸다
+dawn,잿빛 밤을 지난 사람,cleared,20,3장을 끝낸다
+again,다시 일어서는 사람,lost,3,세 번 져도 다시 나간다
+cook,부엌의 실험가,recipes,4,간식 조합 네 가지를 모두 찾는다
+keepsake,추억 수집가,gear,8,소지품 여덟 개를 모은다

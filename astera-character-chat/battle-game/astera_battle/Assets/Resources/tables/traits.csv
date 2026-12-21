@@ -1,0 +1,9 @@
+﻿id,owner,name,skill,field,value,desc
+t_finish,serafin,끝맺음,s_cleave,value,1.8,그로기인 적에게 피해가 1.8배가 된다
+t_wide,serafin,넓은 새벽,s_rain,power,1.5,모든 적을 150%로 벤다
+t_wall,kaien,물러서지 않는 맹세,k_guard,value,0.4,그 사람이 받을 공격을 60% 줄여 대신 맞는다
+t_rush,kaien,앞장서는 사람,k_bash,break,5,강인도를 아주 크게 깎는다
+t_warm,noel,밝은 등불,n_heal,value,0.5,한 사람의 체력을 최대치의 50% 회복한다
+t_over,noel,위험한 계산,n_burst,break,4,모든 적의 강인도를 크게 깎는다
+t_note,iris,빠짐없는 기록,i_mark,value,1.6,두 라운드 동안 대상이 받는 피해가 1.6배가 된다
+t_fast,iris,신속한 집행,i_halt,cost,1,마력 1로 이번 라운드에 대상이 주는 피해를 절반으로 줄인다

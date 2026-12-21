@@ -2,13 +2,48 @@
 
 <br>
 
-<p align="center">
-<a href="#햄부기-러시"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-hamburgi.jpg" width="32%" alt="햄부기 러시: 패스트푸드 피크타임 게임, 설명으로 이동" /></a> <a href="#회사-연봉-ai"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-salary.jpg" width="32%" alt="회사 연봉 AI: 회사 평균 연봉 추정 서비스, 설명으로 이동" /></a> <a href="#타슈-수급-불균형-분석"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-tashu.jpg" width="32%" alt="타슈 수급 분석: 공영자전거 재배치 분석, 설명으로 이동" /></a>
-<br>
-<a href="#아스테라-llm-캐릭터-채팅"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-astera.jpg" width="32%" alt="아스테라: LLM 캐릭터 채팅 기획, 설명으로 이동" /></a> <a href="#경계의-밤-아스테라-전투-게임"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-battle.jpg" width="32%" alt="경계의 밤: 아스테라 턴제 전투 게임, 설명으로 이동" /></a> <a href="#사내-요청-자동화--헬프데스크-에이전트"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-ax.jpg" width="32%" alt="헬프데스크 에이전트: 사내 요청 자동화, 설명으로 이동" /></a>
-<br>
-<sub>그림을 누르면 프로젝트 설명으로 이동합니다. &nbsp;·&nbsp; <a href="#클로드-코드-스킬">클로드 코드 스킬 보기</a></sub>
-</p>
+<table>
+<tr>
+<td width="33%" valign="top">
+<a href="#햄부기-러시"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/thumb-hamburgi.png" width="100%" alt="햄부기 러시 설명으로 이동" /></a><br>
+<b>햄부기 러시</b><br>
+<sub>패스트푸드 피크타임 게임</sub><br>
+<sub><a href="#햄부기-러시">설명</a> &nbsp;·&nbsp; <a href="https://codus1111.github.io/codus1111/hamburgi-rush/"><b>게임 하기 ↗</b></a></sub>
+</td>
+<td width="33%" valign="top">
+<a href="#회사-연봉-ai"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/thumb-salary.png" width="100%" alt="회사 연봉 AI 설명으로 이동" /></a><br>
+<b>회사 연봉 AI</b><br>
+<sub>회사 평균 연봉 추정 서비스</sub><br>
+<sub><a href="#회사-연봉-ai">설명</a> &nbsp;·&nbsp; <a href="https://yeon-salary-agent.streamlit.app"><b>서비스 써 보기 ↗</b></a></sub>
+</td>
+<td width="33%" valign="top">
+<a href="#타슈-수급-불균형-분석"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/thumb-tashu.png" width="100%" alt="타슈 수급 분석 설명으로 이동" /></a><br>
+<b>타슈 수급 분석</b><br>
+<sub>공영자전거 재배치 분석</sub><br>
+<sub><a href="#타슈-수급-불균형-분석">설명</a> &nbsp;·&nbsp; <a href="https://codus1111.github.io/codus1111/tashu-rebalancing/reports/dashboard.html"><b>대시보드 보기 ↗</b></a></sub>
+</td>
+</tr>
+<tr>
+<td width="33%" valign="top">
+<a href="#아스테라-llm-캐릭터-채팅"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/thumb-astera.png" width="100%" alt="아스테라 설명으로 이동" /></a><br>
+<b>아스테라</b><br>
+<sub>LLM 캐릭터 채팅 기획</sub><br>
+<sub><a href="#아스테라-llm-캐릭터-채팅">설명</a> &nbsp;·&nbsp; <a href="https://codus1111.github.io/codus1111/astera/"><b>채팅 해 보기 ↗</b></a></sub>
+</td>
+<td width="33%" valign="top">
+<a href="#경계의-밤-아스테라-전투-게임"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/thumb-battle.png" width="100%" alt="경계의 밤 설명으로 이동" /></a><br>
+<b>경계의 밤</b><br>
+<sub>아스테라 턴제 전투 게임</sub><br>
+<sub><a href="#경계의-밤-아스테라-전투-게임">설명</a> &nbsp;·&nbsp; <a href="https://github.com/codus1111/codus1111/tree/main/astera-character-chat/battle-game#readme"><b>게임 문서 보기 ↗</b></a></sub>
+</td>
+<td width="33%" valign="top">
+<a href="#사내-요청-자동화--헬프데스크-에이전트"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/thumb-ax.png" width="100%" alt="헬프데스크 에이전트 설명으로 이동" /></a><br>
+<b>헬프데스크 에이전트</b><br>
+<sub>사내 요청 자동화</sub><br>
+<sub><a href="#사내-요청-자동화--헬프데스크-에이전트">설명</a> &nbsp;·&nbsp; <a href="https://github.com/codus1111/ax-poc-portfolio/blob/main/docs/poc-report.pdf"><b>보고서 보기 ↗</b></a></sub>
+</td>
+</tr>
+</table>
 
 <img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-game-01.svg?v=3" width="360" height="28" alt="01 · GAME / AI COLLABORATION" />
 

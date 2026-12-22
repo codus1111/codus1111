@@ -1,4 +1,5 @@
 using System.Collections;
+using System.IO;
 using System.Collections.Generic;
 using System.Linq;
 using Astera.Battle;
@@ -117,16 +118,35 @@ namespace Astera.UI
         IEnumerator Begin()
         {
             told.Clear(); actor = null; skill = null; first = !p.Cleared.Contains(stage.Id); Clear("전환"); ate = p.Food;
-            b = new BattleEngine(data, stage, (uint)(seed != 0 ? seed : Random.Range(1, 1000000)), p.Depart()); Save();
+            b = new BattleEngine(data, stage, (uint)(seed != 0 ? seed : Random.Range(1, 1000000)), p.Depart()); b.StartRecord(); Save();
             edgeShown = b.Edge;
             yield return Tell("before", false);
             Draw();
+        }
+
+        static readonly string session = System.DateTime.Now.ToString("yyyyMMdd_HHmmss");
+        /// 플레이 테스트 기록을 게임 폴더의 "플레이기록"에 남긴다. 자동 점검(창 없는 실행)은 -playlog 를 줄 때만 쓴다
+        void WriteLog(string how)
+        {
+            if (b == null || b.Record == null || (Application.isBatchMode && !System.Environment.GetCommandLineArgs().Contains("-playlog"))) return;
+            try
+            {
+                string dir = Path.Combine(Application.dataPath, "..", "플레이기록"), f = Path.Combine(dir, session + ".tsv"); Directory.CreateDirectory(dir);
+                string head = System.DateTime.Now.ToString("HH:mm:ss") + "\t" + p.Day + "\t" + stage.Id + "\t";
+                var stars = b.Stars(); var lines = b.Record.Select(x => head + x).ToList();
+                lines.Add(head + b.Round + "\t끝\t" + how + "\t" + string.Concat(stars.Select(x => x ? "★" : "☆")) + "\t" + string.Join(" ", p.Members.Select(m => m.Id + m.Level)) + "\t" + (p.Cleared.Contains(stage.Id) ? "다시" : "처음"));
+                bool fresh = !File.Exists(f);
+                using (var w = new StreamWriter(f, true, new System.Text.UTF8Encoding(true))) { if (fresh) w.WriteLine("시각\t날\t밤\t라운드\t종류\t내용1\t내용2\t내용3\t내용4"); foreach (var l in lines) w.WriteLine(l); }
+            }
+            catch (System.Exception e) { Debug.LogWarning("플레이 기록을 쓰지 못했습니다: " + e.Message); }   // 기록이 실패해도 게임은 계속한다
+            b.Record = null;   // 한 전투는 한 번만 적는다
         }
 
         IEnumerator Finish()
         {
             bool won = b.Phase == Phase.Won;
             if (won) { yield return Tell("win", true); yield return Tell("after", false); }
+            WriteLog(won ? "승리" : "패배");
             int kept = b.Events.Count(e => e.Type == "kept"), gain = p.Return(stage, won, kept, b.Stars()); Save();
             bool end = won && first && stage == data.Stages[data.Stages.Count - 1];
             Clear("결과");

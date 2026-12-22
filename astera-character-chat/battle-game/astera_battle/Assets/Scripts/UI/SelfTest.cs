@@ -111,6 +111,7 @@ namespace Astera.UI
                 while (ui.Screen == "이야기") { if (Find("건너뛰기") != null) yield return Press("건너뛰기"); else yield return null; }
                 while (ui.Busy) yield return null; yield return Press("약속 " + ui.Battle.Offers[0].Id); yield return Press("우리 차례 끝내기");
                 while (ui.Battle.Round < 2 || ui.Busy || ui.Screen == "이야기") { if (Find("건너뛰기") != null) yield return Press("건너뛰기"); else yield return null; }
+                Note("기록 " + ui.Battle.Record.Count + "줄, 의도 " + ui.Battle.Record.Count(x => x.Contains("\t의도\t")) + ", 약속 " + ui.Battle.Record.Count(x => x.Contains("\t약속\t")) + ", 판정 " + ui.Battle.Record.Count(x => x.Contains("\t판정\t")));
                 Note("밤 " + ui.Battle.Stage.Id + " 표식 " + string.Join(",", ui.Battle.Party.Where(u => u.Watched).Select(u => u.Def.Name)) + " 기사 " + ui.Battle.Foes.First(f => f.Def.Id == "knight").Intent.Name);
                 yield return Once("표식"); Application.Quit(0); yield break;
             }

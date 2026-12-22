@@ -35,6 +35,8 @@ namespace Astera.Battle
         public int Oath;
         /// 약속을 하지 않았거나 깬 라운드 수. 별 목표 "약속을 하나도 깨지 않기"에 쓴다
         public int Missed;
+        /// 플레이 테스트 기록. 화면에서 시작한 전투만 켠다(자동 플레이가 만드는 복제본은 기록하지 않는다)
+        public List<string> Record;
         /// 경계의 위치. +면 서울 쪽(적이 약해지고, 끝까지 가면 마력이 덜 찬다), -면 아스테라 쪽(적이 강해진다).
         public int Edge;
         public List<PromiseDef> Offers = new List<PromiseDef>();
@@ -85,6 +87,16 @@ namespace Astera.Battle
             Events.Add(new BattleEvent { Type = type, Src = src, Dst = dst, Amount = amount, Weak = weak, Text = text, HpAfter = dst == null ? 0 : dst.Hp });
         }
 
+        public void StartRecord() { Record = new List<string>(); NoteRound(); }
+        void Note(string s) { if (Record != null) Record.Add(Round + "\t" + s); }
+        /// 적은 이름이 겹치므로 번호를 붙인다 (균열 조각1, 균열 조각2)
+        string Name(Unit u) { return u == null ? "전체" : Foes.Contains(u) ? u.Def.Name + (Foes.IndexOf(u) + 1) : u.Def.Name; }
+        void NoteRound()
+        {
+            foreach (var f in Foes.Where(f => f.Alive)) Note("의도\t" + Name(f) + "\t" + f.Intent.Name + "\t" + Name(f.IntentTarget) + "\t" + f.Intent.Power);
+            foreach (var u in Party.Where(u => u.Alive && u.Watched)) Note("표식\t" + u.Def.Name);
+        }
+
         void StartRound()
         {
             Round++;
@@ -98,6 +110,7 @@ namespace Astera.Battle
             foreach (var f in Foes.Where(f => f.Alive)) ChooseIntent(f);
             MakeOffers();
             Phase = Phase.Promise;
+            NoteRound();
         }
 
         void ChooseIntent(Unit f)
@@ -151,7 +164,7 @@ namespace Astera.Battle
         public void ChoosePromise(PromiseDef p)
         {
             if (Phase != Phase.Promise || (p != null && !Offers.Contains(p))) throw new InvalidOperationException("지금 고를 수 없는 약속입니다.");
-            Promise = p; Phase = Phase.Act;
+            Promise = p; Phase = Phase.Act; Note("약속\t" + (p == null ? "없음" : p.Name));
         }
 
         public bool CanUse(Unit u, SkillDef s)
@@ -172,6 +185,7 @@ namespace Astera.Battle
         public void Act(Unit u, SkillDef s, Unit target)
         {
             if (!CanUse(u, s) || !Targets(u, s).Contains(target)) throw new InvalidOperationException("쓸 수 없는 행동입니다: " + s.Name);
+            Note("행동\t" + u.Def.Name + "\t" + s.Name + "\t" + Name(target) + "\t" + (target != null && target.Broken ? "그로기" : ""));
             Mana -= s.Cost; ManaSpent += s.Cost; Bond -= s.Bond; u.Acted = true;
             if (s.Partner != "") Party.First(x => x.Def.Id == s.Partner).Acted = true;
             Log("skill", u, target, 0, false, s.Name);
@@ -285,6 +299,7 @@ namespace Astera.Battle
 
         void JudgePromise()
         {
+            Note("판정\t" + (Promise == null ? "없음" : PromiseKept() ? "지킴" : "깸"));
             if (Promise == null) { MoveEdge(-1); Missed++; return; }   // 버티지 않으면 그림자가 밀고 들어온다
             if (PromiseKept())
             {

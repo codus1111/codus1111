@@ -75,8 +75,8 @@ namespace Astera.UI
             Ui.Serif(t, "잠시 멈춤", 0, 250, 1920, 90, 64, Ui.White, TextAnchor.MiddleCenter);
             Ui.Label(t, "다시하거나 종료하면 이 밤은 없던 일이 되고 먹은 간식은 돌려받습니다.", 0, 350, 1920, 44, 25, Ui.Dim, TextAnchor.MiddleCenter);
             Ui.TextButton(t, "계속하기", 760, 450, 400, 96, 36, true, () => Destroy(veil.gameObject));
-            Ui.TextButton(t, "다시하기", 760, 576, 400, 84, 30, false, () => { GiveBack(); StartCoroutine(Begin()); });
-            Ui.TextButton(t, "종료하기", 760, 686, 400, 84, 30, false, () => { GiveBack(); Night(); });
+            Ui.TextButton(t, "다시하기", 760, 576, 400, 84, 30, false, () => { WriteLog("중단"); GiveBack(); StartCoroutine(Begin()); });
+            Ui.TextButton(t, "종료하기", 760, 686, 400, 84, 30, false, () => { WriteLog("중단"); GiveBack(); Night(); });
         }
         void GiveBack() { if (ate != "") { p.Refund(ate); ate = ""; Save(); } }
 

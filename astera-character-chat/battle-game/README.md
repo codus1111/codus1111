@@ -5,7 +5,7 @@
 
 ![전투 화면](astera_battle/Docs/battle.png)
 
-**[▶ 게임 내려받기 (윈도우)](https://github.com/codus1111/codus1111/releases/tag/astera-battle-v1)** · **[전투 기획서](아스테라_전투_기획서.md)** · **[시나리오](아스테라_전투_시나리오.md)** · [수치표](astera_battle/Assets/Resources/tables/)
+**[▶ 게임 내려받기 (윈도우)](https://github.com/codus1111/codus1111/releases/tag/astera-battle-v1)** · **[전투 기획서](아스테라_전투_기획서.md)** · **[시나리오](아스테라_전투_시나리오.md)** · **[플레이 테스트](아스테라_플레이테스트.md)** · [수치표](astera_battle/Assets/Resources/tables/)
 
 | 분량 | 적 | 성장 | 점검 |
 | :---: | :---: | :---: | :---: |

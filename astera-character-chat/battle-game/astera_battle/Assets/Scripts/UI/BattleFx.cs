@@ -27,6 +27,7 @@ namespace Astera.UI
         // ───────── 늘 움직이는 것: 숨쉬기, 떠다니는 재와 빛, 화면 흔들림 ─────────
         void Update()
         {
+            Keys();
             if (Screen == null || field == null) return;
             float t = Time.time * speed;
             foreach (var v in views.Values)
@@ -216,6 +217,7 @@ namespace Astera.UI
             Ui.Heavy(name, s.Name, 0, 36, name.sizeDelta.x, 130, joint ? 84 : 96, Ui.White, joint ? TextAnchor.UpperCenter : TextAnchor.UpperLeft); var at = name.anchoredPosition;
             for (float t = 0; t < 1; t += Time.deltaTime * speed / time)
             {
+                if (band == null) yield break;   // 연출 도중 화면이 바뀌면 조용히 끝낸다
                 float open = Mathf.Clamp01(Mathf.Min(t * 10, (1 - t) * 9)), rush = 1 - Out(Mathf.Clamp01(t * 5)), leave = Mathf.Clamp01((t - .86f) * 7);
                 dim.color = new Color(.05f, .03f, .12f, .6f * open); band.sizeDelta = new Vector2(2400, h * open); band.anchoredPosition = new Vector2(-1200, h * open / 2);
                 foreach (var g in rings) { g.rectTransform.localRotation = Quaternion.Euler(0, 0, t * 40); g.rectTransform.localScale = Vector3.one * open; } low.anchoredPosition = new Vector2(0, 14 - h * open);
@@ -224,7 +226,7 @@ namespace Astera.UI
                 float show = Out(Mathf.Clamp01((t - .1f) * 6)); fade.alpha = show * (1 - leave); name.anchoredPosition = at + new Vector2(joint ? 0 : 90 * (1 - show) - 24 * t, 0);
                 yield return null;
             }
-            Destroy(root.gameObject); Destroy(dim.gameObject);
+            if (root != null) Destroy(root.gameObject); if (dim != null) Destroy(dim.gameObject);
         }
 
         // ───────── 기록을 장면으로 ─────────

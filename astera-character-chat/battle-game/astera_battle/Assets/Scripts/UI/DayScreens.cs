@@ -24,12 +24,15 @@ namespace Astera.UI
         static string Coin(int n) { return "은화 " + n + "닢"; }
 
         /// 고를 수 있는 칸. on 이면 밤하늘 바탕에 금색 테두리, act 가 없으면 어둡게 꺼진다.
+        /// 잠긴 곳은 글자 대신 자물쇠. right 는 오른쪽 끝
+        static void Lock(Transform t, float right, float y, float size) { Ui.Picture(t, "lock", right - size, y, size, size).color = Ui.Dim; }
+
         RectTransform Card(string key, float x, float y, float w, float h, bool on, string title, string badge, string effect, string desc, Action act)
         {
             var g = Ui.Ribbon(screen, "칸", x, y, w, h, 0, on ? On0 : Card0, on ? On1 : Card1); var t = g.rectTransform; bool can = act != null;
             Ui.Frame(t, w, h, on ? Ui.Gold : new Color(.6f, .68f, .9f, .16f));
             Ui.Label(t, title, 20, 12, w - 40, 34, 24, on ? Ui.Gold : can ? Ui.White : Ui.Dim, TextAnchor.UpperLeft, true);
-            if (badge != "") Ui.Serif(t, badge, w - 180, 12, 162, 30, 20, Ui.Gold, TextAnchor.UpperRight);
+            if (badge == "잠김") Lock(t, w - 18, 14, 26); else if (badge != "") Ui.Serif(t, badge, w - 180, 12, 162, 30, 20, Ui.Gold, TextAnchor.UpperRight);
             Ui.Label(t, effect, 20, 48, w - 36, 60, 19, can ? Ui.Green : Ui.Dim);
             Ui.Label(t, desc, 20, 48 + 27 * (effect == "" ? 0 : effect.Split('\n').Length) + 4, w - 36, 54, 18, Ui.Dim);
             Ui.Click(g, key, act ?? (() => { }), can); return t;
@@ -87,7 +90,7 @@ namespace Astera.UI
                 var pair = x; bool can = p.CanPair(x), on = p.Pair == x.Id; var tint = can ? Color.white : new Color(.35f, .35f, .42f);
                 var g = Ui.Ribbon(screen, "칸", 70 + k % 3 * 600, 180 + k++ / 3 * 380, 580, 364, 0, on ? On0 : Card0, on ? On1 : Card1); var t = g.transform;
                 Ui.Picture(t, x.A + "_day", 2, 2, 287, 230, .16f).color = tint; Ui.Picture(t, x.B + "_day", 291, 2, 287, 230, .16f).color = tint; Ui.Frame(t, 580, 364, on ? Ui.Gold : new Color(.6f, .68f, .9f, .16f));
-                Ui.Serif(t, x.Name, 24, 248, 400, 50, 34, on ? Ui.Gold : can ? Ui.White : Ui.Dim); Ui.Serif(t, on ? "오늘 밤의 짝" : can ? "" : "잠김", 340, 256, 216, 36, 22, on ? Ui.Gold : Ui.Dim, TextAnchor.UpperRight);
+                Ui.Serif(t, x.Name, 24, 248, 400, 50, 34, on ? Ui.Gold : can ? Ui.White : Ui.Dim); if (on || can) Ui.Serif(t, on ? "오늘 밤의 짝" : "", 340, 256, 216, 36, 22, on ? Ui.Gold : Ui.Dim, TextAnchor.UpperRight); else Lock(t, 556, 258, 30);
                 Ui.Label(t, x.Desc, 24, 306, 540, 36, 24, can ? Ui.Green : Ui.Dim);
                 Ui.Click(g, "짝 " + x.Id, () => { p.Join(pair); Pairing(); }, can);
             }
@@ -229,7 +232,7 @@ namespace Astera.UI
                 var st = s; bool open = p.Open(s), on = stage == s;
                 var g = Ui.Ribbon(screen, "칸", 70, 180 + n++ * 92, 640, 82, 0, on ? On0 : Card0, on ? On1 : Card1); if (on) Ui.Frame(g.transform, 640, 82, Ui.Gold);
                 Ui.Serif(g.transform, s.Id, 24, 20, 90, 44, 28, open ? Ui.Gold : Ui.Dim); Ui.Bold(g.transform, s.Name, 118, 22, 380, 44, 27, open ? Ui.White : Ui.Dim);
-                Ui.Serif(g.transform, p.Cleared.Contains(s.Id) ? new string('★', p.StarCount(s)) + new string('☆', 3 - p.StarCount(s)) : open ? "" : "잠김", 470, 26, 148, 36, 22, open ? Ui.Gold : Ui.Dim, TextAnchor.UpperRight);
+                if (open) Ui.Serif(g.transform, p.Cleared.Contains(s.Id) ? new string('★', p.StarCount(s)) + new string('☆', 3 - p.StarCount(s)) : "", 470, 26, 148, 36, 22, Ui.Gold, TextAnchor.UpperRight); else Lock(g.transform, 618, 26, 30);
                 Ui.Click(g, "밤 " + s.Id, () => { stage = st; Night(); }, open);
             }
             const float X = 760, W = 1090; bool again = p.Cleared.Contains(stage.Id);
@@ -250,7 +253,7 @@ namespace Astera.UI
             Ui.Bold(r, "짝", 32, 622, 90, 40, 25, Ui.Gold); Ui.Label(r, x2 == null ? "없음" : x2.Name + "   " + x2.Desc, 130, 623, 660, 40, 24, Ui.White);
             int mine = p.Power(), need = p.Advised(stage);
             Ui.Bold(r, "우리 전투력  " + Ui.Hex(mine >= need ? Ui.Green : Ui.Red, mine.ToString()) + "      권장  " + need, 32, 676, 700, 44, 28, Ui.White); n = 0;
-            foreach (var o in data.Chapters.Where(c => c != ch)) { var go = data.Stages.Where(s => s.Chapter == o.Id && p.Open(s)).ToList(); Ui.TextButton(screen, o.Id + "장" + (go.Count > 0 ? "" : " 잠김"), 760 + n++ * 220, 950, 200, 84, go.Count > 0 ? 30 : 26, false, () => { stage = go.FirstOrDefault(s => !p.Cleared.Contains(s.Id)) ?? go[0]; Night(); }, go.Count > 0).name = o.Id + "장"; }
+            foreach (var o in data.Chapters.Where(c => c != ch)) { var go = data.Stages.Where(s => s.Chapter == o.Id && p.Open(s)).ToList(); var cb = Ui.TextButton(screen, o.Id + "장", 760 + n++ * 220, 950, 200, 84, 30, false, () => { stage = go.FirstOrDefault(s => !p.Cleared.Contains(s.Id)) ?? go[0]; Night(); }, go.Count > 0); cb.name = o.Id + "장"; if (go.Count == 0) Lock(cb.transform, 166, 29, 26); }
             Ui.TextButton(screen, "낮으로", 70, 950, 240, 84, 30, false, Home);
             Ui.TextButton(screen, "출발", 1470, 950, 380, 84, 38, true, () => StartCoroutine(Begin()));
         }

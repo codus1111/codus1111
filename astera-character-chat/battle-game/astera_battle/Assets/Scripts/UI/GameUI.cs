@@ -68,7 +68,7 @@ namespace Astera.UI
             Ui.TextButton(screen, saved && !sure ? "처음부터" : sure ? "정말 처음부터" : "시작하기", 1280, y, 460, saved ? 76 : 100, saved ? 28 : 40, !saved, () => { if (saved && !sure) { Title(true); return; } p = Progress.New(data); p.Seed = Random.Range(1, 1000000); Home(); });
             if (sure) Ui.Label(screen, "지금까지의 기록이 지워집니다.", 1280, y + 84, 460, 34, 21, Ui.Red, TextAnchor.UpperCenter);
         }
-        void Title() { Title(false); }
+        public void Title() { Title(false); }
         void Save() { if (Keep) { PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(p)); PlayerPrefs.Save(); } }
 
         // ───────── 이야기 ─────────

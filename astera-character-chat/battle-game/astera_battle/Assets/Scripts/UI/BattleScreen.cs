@@ -68,9 +68,18 @@ namespace Astera.UI
             over = Ui.Node(screen, "알림판", 0, 0, 1920, 1080);
         }
 
+        /// 단축키: Esc 는 중단 메뉴를 열고 닫고, Space 는 차례를 끝낸다
+        void Keys()
+        {
+            if (Screen != "전투" || b == null || Busy) return;
+            if (Input.GetKeyDown(KeyCode.Escape)) Pause();
+            else if (Input.GetKeyDown(KeyCode.Space) && b.Phase == Phase.Act && screen.Find("중단") == null) StartCoroutine(End());
+        }
+
         void Pause()
         {
             if (Busy) return;
+            var open = screen.Find("중단"); if (open != null) { Destroy(open.gameObject); return; }   // Esc 를 다시 누르면 닫힌다
             var veil = Ui.Box(screen, "중단", 0, 0, 1920, 1080, new Color(.02f, .02f, .07f, .82f), false); veil.raycastTarget = true; var t = veil.transform;
             Ui.Serif(t, "잠시 멈춤", 0, 250, 1920, 90, 64, Ui.White, TextAnchor.MiddleCenter);
             Ui.Label(t, "다시하거나 종료하면 이 밤은 없던 일이 되고 먹은 간식은 돌려받습니다.", 0, 350, 1920, 44, 25, Ui.Dim, TextAnchor.MiddleCenter);
@@ -156,9 +165,9 @@ namespace Astera.UI
             Health(u, v, r, 72, 62, 148, 14, then.Hp, c);
             int loss = u.Hp - then.Hp;
             if (!u.Alive) Ui.Shade(Ui.Label(r, "쓰러짐", 72, 80, 170, 30, 21, Ui.Red, TextAnchor.UpperLeft, true));
-            else if (loss > 0) Ui.Shade(Ui.Label(r, "-" + loss + (then.Alive ? "" : "  쓰러짐"), 72, 78, 148, 30, 22, Ui.Red, TextAnchor.UpperRight, true));
+            else if (loss > 0) Ui.Shade(Ui.Label(r, "예상 -" + loss + (then.Alive ? "" : "  쓰러짐"), 72, 78, 148, 30, 22, Ui.Red, TextAnchor.UpperRight, true));
             bool kai = u.Def.Id == "kaien";
-            if (kai && u.Alive) { int goal = b.OathGoal(u), on = Mathf.Min(5, b.Oath * 5 / goal); Ui.Shade(Ui.Label(r, "맹세 " + new string('■', on) + new string('□', 5 - on), 74, -16, 200, 30, 20, Ui.Gold, TextAnchor.UpperLeft, true)); }
+            if (kai && u.Alive && (b.Oath > 0 || b.Events.Any(e => e.Text == "guard"))) { int goal = b.OathGoal(u), on = Mathf.Min(5, b.Oath * 5 / goal); Ui.Shade(Ui.Label(r, "맹세 " + new string('■', on) + new string('□', 5 - on), 74, -16, 200, 30, 20, Ui.Gold, TextAnchor.UpperLeft, true)); }
             if (u.Alive && u.Watched) Ui.Shade(Ui.Label(r, "◎ 감시 표식", 74, kai ? -46 : -16, 180, 30, 20, Ui.Red, TextAnchor.UpperLeft, true));
             if (u.Alive && u.GuardedBy != null) { Ui.Picture(r, "star_kaien", 70, 80, 28, 28); Ui.Shade(Ui.Label(r, "보호", 102, 80, 90, 30, 19, Ui.Blue, TextAnchor.UpperLeft, true)); }
 

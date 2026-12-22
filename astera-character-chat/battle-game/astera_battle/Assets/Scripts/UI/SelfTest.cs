@@ -13,7 +13,7 @@ namespace Astera.UI
     /// 씨앗이 홀수면 낮에 키우고 사고 뽑으며, 짝수면 성장 없이, 0이면 아무것도 하지 않고 져 본다. 3은 앞 절반, 5는 뒤 절반을 맡는다. 100보다 크면 실제 빠르기로 2장과 3장의 연출을 연속으로 찍는다.
     public class SelfTest : MonoBehaviour
     {
-        string dir; int seed = 3, shots; GameUI ui; readonly HashSet<string> seen = new HashSet<string>();
+        string dir; int seed = 3, shots; bool chain; string lastPress = ""; GameUI ui; readonly HashSet<string> seen = new HashSet<string>();
 
         [RuntimeInitializeOnLoadMethod]
         static void Boot()
@@ -35,12 +35,13 @@ namespace Astera.UI
 
         IEnumerator Start()
         {
-            Application.logMessageReceived += (m, s, t) => { if (t == LogType.Exception || t == LogType.Error) { Note("오류: " + m + "\n" + s); Application.Quit(1); } };
+            Application.logMessageReceived += (m, s, t) => { if (t == LogType.Exception || t == LogType.Error) { Note("오류: " + m + "\n화면 " + (ui != null ? ui.Screen : "") + ", 직전에 누른 것 " + lastPress + "\n" + s); Application.Quit(1); } };
             ui = FindAnyObjectByType<GameUI>(); ui.Keep = false; ui.speed = 30; ui.seed = seed == 0 ? 1 : seed;
             while (!Application.isBatchMode && !UnityEngine.Rendering.SplashScreen.isFinished) yield return null;
             yield return null; yield return null;
             if (seed == 300) { yield return Touch(); yield break; }
             if (seed == 2000 || seed == 2007) { yield return Look(); yield break; }
+            if (seed == 1000) { chain = true; for (seed = 1001; seed <= 1005; seed++) yield return Clicks(); Application.Quit(0); yield break; }   // 창 하나로 다섯 곳을 이어서 약 10분
             if (seed > 1000) { yield return Clicks(); yield break; }
             if (seed > 100) { yield return Film(); yield break; }
             yield return Once("제목"); yield return Press("시작하기");
@@ -133,7 +134,7 @@ namespace Astera.UI
         /// 보이는 단추를 덜 눌러 본 것부터 누르며 돌아다닌다. 씨앗 1001은 처음부터, 1002는 2장 앞, 1003은 3장 앞, 1004는 보스 앞, 1005는 모두 깬 뒤.
         IEnumerator Clicks()
         {
-            ui.SaveKey = "test" + seed; PlayerPrefs.DeleteKey(ui.SaveKey); ui.Keep = true; ui.speed = 12;
+            ui.SaveKey = "test" + seed; PlayerPrefs.DeleteKey(ui.SaveKey); ui.Keep = true; ui.speed = 12; if (chain) { for (float w = Time.realtimeSinceStartup + 30; ui.Busy && Time.realtimeSinceStartup < w;) yield return null; ui.Title(); } Note("== 시작 " + seed);   // 이어 돌릴 때는 앞 구간의 연출이 끝나길 기다렸다가 제목으로
             var rnd = new System.Random(seed); var hit = new Dictionary<string, int>(); var all = new HashSet<string>(); int ready = new[] { 0, 5, 12, 19, 20 }[seed - 1001], steps = 0, fights = 0, resets = 0, asks = 0;
             yield return Press("시작하기"); foreach (var s in ui.Progress.Data.Stages.Take(ready)) ui.Progress.Cleared.Add(s.Id);
             foreach (var m in ui.Progress.Members) { m.Level = System.Math.Min(10, 1 + ready / 2); m.Bond = ready / 7; } ui.Progress.Light = ui.Progress.Money = ready == 0 ? 40 : 600; if (ready == 20) { ui.Progress.Lost = 3; ui.Progress.Kept = 50; }
@@ -155,13 +156,13 @@ namespace Astera.UI
                 }
                 var pool = can.Where(x => !(x.name == "정말 처음부터" && resets >= (ready == 0 ? 1 : 0)) && !((x.name == "처음부터" || x.name == "처음 화면") && asks >= 6) && !((x.name == "종료하기" || x.name == "다시하기") && Count(hit, x.name) >= 3)).ToList(); if (pool.Count == 0) pool = can;
                 var pick = rnd.Next(4) == 0 ? pool[rnd.Next(pool.Count)] : pool.OrderBy(x => Count(hit, x.name)).ThenBy(x => rnd.Next()).First();
-                kind = pick.name; hit[kind] = Count(hit, kind) + 1; if (kind == "정말 처음부터") resets++; if (kind == "처음부터" || kind == "처음 화면") asks++;
+                kind = pick.name; lastPress = kind + " (" + ui.Screen + (ui.Busy ? ", 연출 중" : "") + ")"; hit[kind] = Count(hit, kind) + 1; if (kind == "정말 처음부터") resets++; if (kind == "처음부터" || kind == "처음 화면") asks++;
                 var at = new PointerEventData(EventSystem.current); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerEnterHandler); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerDownHandler); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerUpHandler); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerClickHandler);
                 if (rnd.Next(5) == 0) { yield return null; if (pick != null && pick.isActiveAndEnabled && pick.interactable && Top(pick)) ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerClickHandler); }   // 급하게 두 번 누르는 사람
             }
             PlayerPrefs.DeleteKey(ui.SaveKey); PlayerPrefs.Save();
             Note("누른 횟수 " + steps + " (전투 조작 " + fights + "), 지킨 밤 " + ui.Progress.Cleared.Count + ", 단추 종류 " + hit.Count + " / " + all.Count);
-            Note("못 누른 것\t" + string.Join("\t", all.Where(x => !hit.ContainsKey(x)).OrderBy(x => x).ToArray())); Note("누른 것\t" + string.Join("\t", hit.Keys.ToArray())); Application.Quit(0);
+            Note("못 누른 것\t" + string.Join("\t", all.Where(x => !hit.ContainsKey(x)).OrderBy(x => x).ToArray())); Note("누른 것\t" + string.Join("\t", hit.Keys.ToArray())); if (!chain) Application.Quit(0);
         }
         static int Count(Dictionary<string, int> d, string k) { int v; return d.TryGetValue(k, out v) ? v : 0; }
         static bool Locked(string n, Progress p)

@@ -71,6 +71,9 @@ def g_halt(d, n):   # 봉인 자물쇠
     d.arc((.36 * n, .20 * n, .64 * n, .56 * n), 180, 360, fill=255, width=int(.05 * n)); d.rectangle((.36 * n, .37 * n, .41 * n, .46 * n), fill=255); d.rectangle((.59 * n, .37 * n, .64 * n, .46 * n), fill=255)
     d.rounded_rectangle((.30 * n, .45 * n, .70 * n, .76 * n), .04 * n, fill=255); star(d, n, .5, .605, .12, 4, .3, 0)
 def g_none(d, n): pass
+def lock(n=64):   # 잠긴 곳 표시. 고리와 몸통에 열쇠 구멍
+    return layer(n, lambda d, N: (d.arc((.30 * N, .08 * N, .70 * N, .58 * N), 180, 360, fill=255, width=int(.09 * N)), d.rectangle((.30 * N, .32 * N, .39 * N, .46 * N), fill=255), d.rectangle((.61 * N, .32 * N, .70 * N, .46 * N), fill=255),
+        d.rounded_rectangle((.18 * N, .44 * N, .82 * N, .92 * N), .08 * N, fill=255), d.ellipse((.43 * N, .56 * N, .57 * N, .70 * N), fill=0), d.rectangle((.47 * N, .64 * N, .53 * N, .80 * N), fill=0)))
 
 def crop(src, cx, cy, r, n):
     if isinstance(src, list):   # 합동기: 두 사람의 얼굴을 비스듬히 나눠 붙인다
@@ -131,6 +134,7 @@ if __name__ == '__main__':
     def flat(name, m): Image.merge('RGBA', [Image.new('L', m.size, 255)] * 3 + [m]).save(OUT / (name + '.png'))
     flat('gem', layer(64, lambda d, n: d.polygon([(.5 * n, .04 * n), (.86 * n, .5 * n), (.5 * n, .96 * n), (.14 * n, .5 * n)], fill=255)))
     flat('bond', layer(64, lambda d, n: star(d, n, .5, .5, .48, 4, .36)))
+    flat('lock', lock())
     flat('glow', disc(128, .30).filter(ImageFilter.GaussianBlur(16)))
     n = 320; im = Image.fromarray((np.array((44, 62, 150))[None, None] * np.linspace(1.35, .35, n)[:, None, None] * np.ones((1, n, 1))).clip(0, 255).astype('uint8'))
     im.paste((120, 150, 240), (0, 0, n, n), layer(n, lambda d, N: star(d, N, .5, .5, .40, 8, .55, 70))); ring(im, n, .492, .035); ring(im, n, .43, .008)

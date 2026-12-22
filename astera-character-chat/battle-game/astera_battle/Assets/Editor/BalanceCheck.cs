@@ -62,6 +62,11 @@ public static class BalanceCheck
         var cut = w.Clone(); cut.Foes.First(f => f.Def.Id == "ward").Hp = 0; cut.ChoosePromise(null); cut.EndTurn();
         Check(cut.Party.All(u => !u.Watched) && cut.Foes.First(f => f.Def.Id == "knight").Intent.Id != "e_order", "파수가 쓰러지면 표식이 꺼진다");
         w.ChoosePromise(null); w.EndTurn(); Check(!marked.Watched || !marked.Alive, "명령받은 일격 뒤에는 표식이 지워진다");
+        // 맹세: 카이엔이 대신 맞은 피해가 최대 체력의 절반만큼 쌓이면 유대 1
+        var o = New(d, "2-7"); var ok = o.Party.First(u => u.Def.Id == "kaien"); var ally = o.Party.First(u => u.Def.Id == "noel");
+        foreach (var u in o.Party) u.Hp = 99999; foreach (var f in o.Foes) { f.Intent = d.Skills["e_heavy"]; f.IntentTarget = ally; }
+        o.ChoosePromise(null); int bond0 = o.Bond; o.Act(ok, d.Skills["k_guard"], ally); o.EnemyPhase();
+        int took = 99999 - ok.Hp; Check(ally.Hp == 99999 && o.Bond == Math.Min(3, bond0 + took / o.OathGoal(ok)) && (o.Bond == 3 || o.Oath == took % o.OathGoal(ok)), "대신 맞은 피해가 맹세로 쌓여 유대가 된다");
         foreach (var x in d.Pairs) { g.Pair = ""; g.Join(x); var l = g.Loadout(); Check(l.Mana + l.Bond + l.Perks.Count > 0, "짝 효과: " + x.Id); new BattleEngine(d, d.Stages[0], 1, l); }
         g.Money = 100; foreach (var f in new[] { "f_redbean", "f_cream", "f_shake", "f_pudding" }) g.Buy(d.Items[f]);
         Check(g.Cook("f_cream", "f_redbean").Id == "d_half" && g.Has("f_cream") == null && g.Recipes.Count == 1 && g.Cook("f_shake", "f_pudding").Id == "d_odd" && g.Recipes.Count == 1, "간식 조합");

@@ -34,7 +34,7 @@ namespace Astera.Battle
         {
             var k = Styles[style]; int stages = d.Stages.Count, done = 0, nights = 0;
             int[] won = new int[stages], tried = new int[stages], rounds = new int[stages], first = new int[stages]; var level = new double[stages];
-            var dmg = new Dictionary<string, double>(); var use = new Dictionary<string, double>(); var prom = new Dictionary<string, double>(); var ok = new Dictionary<string, double>();
+            var dmg = new Dictionary<string, double>(); var use = new Dictionary<string, double>(); var prom = new Dictionary<string, double>(); var ok = new Dictionary<string, double>(); var block = new Dictionary<string, double>();
             Action<Dictionary<string, double>, string, double> add = (t, key, v) => { double o; t.TryGetValue(key, out o); t[key] = o + v; };
             for (int i = from; i < from + games; i++)
             {
@@ -50,6 +50,7 @@ namespace Astera.Battle
                     foreach (var e in b.Events)
                     {
                         if (e.Type == "hit" && e.Src != null && e.Src.Def.Side == "ally") add(dmg, e.Src.Def.Name, e.Amount);
+                        if (e.Type == "hit" && e.Src != null && e.Src.Def.Side == "foe") add(block, e.Text == "guard" ? "막음" : "그냥 맞음", e.Amount);   // 카이엔은 준 피해가 아니라 막은 피해로 본다
                         if (e.Type == "kept" || e.Type == "backlash") { add(prom, e.Text, 1); if (e.Type == "kept") add(ok, e.Text, 1); }
                     }
                     g.Return(st, w, b.Events.Count(e => e.Type == "kept"));
@@ -59,7 +60,7 @@ namespace Astera.Battle
             // 뒤에서 여러 조각을 더할 수 있게 비율이 아니라 센 값을 적는다: 밤, 도전, 승리, 첫 도전 승리, 레벨 합, 라운드 합
             var o2 = new StringBuilder("방식\t" + k.Name + "\n판\t" + games + "\t" + done + "\t" + nights + "\n");
             for (int i = 0; i < stages; i++) o2.Append("밤\t" + d.Stages[i].Id + "\t" + tried[i] + "\t" + won[i] + "\t" + first[i] + "\t" + level[i] + "\t" + rounds[i] + "\n");
-            foreach (var t in new[] { new KeyValuePair<string, Dictionary<string, double>>("피해", dmg), new KeyValuePair<string, Dictionary<string, double>>("행동", use), new KeyValuePair<string, Dictionary<string, double>>("약속", prom), new KeyValuePair<string, Dictionary<string, double>>("지킴", ok) })
+            foreach (var t in new[] { new KeyValuePair<string, Dictionary<string, double>>("피해", dmg), new KeyValuePair<string, Dictionary<string, double>>("막음", block), new KeyValuePair<string, Dictionary<string, double>>("행동", use), new KeyValuePair<string, Dictionary<string, double>>("약속", prom), new KeyValuePair<string, Dictionary<string, double>>("지킴", ok) })
                 foreach (var v in t.Value) o2.Append(t.Key + "\t" + v.Key + "\t" + v.Value + "\n");
             return o2.ToString();
         }

@@ -137,6 +137,9 @@ namespace Astera.UI
             Ui.Label(screen, body, 0, 390, 1920, 50, 30, Ui.White, TextAnchor.MiddleCenter);
             Ui.Picture(screen, "aster", 800, 472, 56, 56); Ui.Serif(screen, "아스테르 +" + gain, 876, 474, 400, 56, 38, Ui.Gold);
             Ui.Label(screen, (won ? first ? "처음 지킨 밤" : "다시 지킨 밤 (절반)" : "진 밤 (4분의 1)") + (kept > 0 ? ", 지킨 약속마다 +" + data.Rules["keptReward"] : ""), 0, 536, 1920, 36, 22, Ui.Dim, TextAnchor.MiddleCenter);
+            var dealt = b.Events.Where(e => e.Type == "hit" && e.Src != null && e.Src.Def.Side == "ally").GroupBy(e => e.Src.Def.Name).Select(x => new { x.Key, Sum = x.Sum(e => e.Amount) }).OrderByDescending(x => x.Sum).FirstOrDefault();
+            int blocked = b.Events.Where(e => e.Type == "hit" && e.Text == "guard").Sum(e => e.Amount);
+            if (dealt != null) Ui.Label(screen, "가장 큰 피해  " + dealt.Key + " " + dealt.Sum + (blocked > 0 ? "      카이엔이 대신 맞은 피해  " + blocked : ""), 0, 584, 1920, 34, 22, Ui.Dim, TextAnchor.MiddleCenter);
             Ui.TextButton(screen, "다음 날 낮으로", 730, 640, 460, 96, 36, true, Home);
         }
     }

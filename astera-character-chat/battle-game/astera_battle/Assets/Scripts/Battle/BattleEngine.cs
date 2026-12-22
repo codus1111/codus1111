@@ -31,6 +31,8 @@ namespace Astera.Battle
         public List<Unit> Party = new List<Unit>(), Foes = new List<Unit>();
         public Phase Phase;
         public int Round, Mana, Bond, Wave;
+        /// 카이엔이 대신 맞은 피해. 카이엔 최대 체력의 oathGoal 만큼 차면 유대 1이 된다
+        public int Oath;
         /// 경계의 위치. +면 서울 쪽(적이 약해지고, 끝까지 가면 마력이 덜 찬다), -면 아스테라 쪽(적이 강해진다).
         public int Edge;
         public List<PromiseDef> Offers = new List<PromiseDef>();
@@ -53,7 +55,7 @@ namespace Astera.Battle
 
         BattleEngine(BattleEngine o)
         {
-            Data = o.Data; Stage = o.Stage; Skills = o.Skills; perks = o.perks; Phase = o.Phase; Round = o.Round; Wave = o.Wave; Mana = o.Mana; Bond = o.Bond; Edge = o.Edge; Promise = o.Promise;
+            Data = o.Data; Stage = o.Stage; Skills = o.Skills; perks = o.perks; Phase = o.Phase; Round = o.Round; Wave = o.Wave; Mana = o.Mana; Bond = o.Bond; Oath = o.Oath; Edge = o.Edge; Promise = o.Promise;
             Offers = o.Offers; ManaSpent = o.ManaSpent; DamageDealt = o.DamageDealt; Kills = o.Kills; Breaks = o.Breaks; rng = o.rng;
             var map = new Dictionary<Unit, Unit>();
             foreach (var u in o.Party.Concat(o.Foes))
@@ -227,7 +229,8 @@ namespace Astera.Battle
                     var hit = guarded ? t.GuardedBy : t;
                     int n = Math.Min(hit.Hp, Whole(f.Def.Atk * f.Intent.Power * f.Weaken * (guarded ? Skills["k_guard"].Value * (1 - Perks("guard")) : 1) * (1 - Rule("edgeDamage") * Edge)));
                     if (n <= 0) continue;
-                    hit.Hp -= n; Hurt.Add(hit); Log("hit", f, hit, n, false, null);
+                    hit.Hp -= n; Hurt.Add(hit); Log("hit", f, hit, n, false, guarded ? "guard" : null);   // guard: 대신 맞은 피해
+                    if (guarded) Swear(hit, n);
                     if (!hit.Alive) Log("down", f, hit, 0, false, null);
                 }
                 if (f.Intent.Effect == "step") f.Steps = Math.Max(0, f.Steps - (int)f.Intent.Value);
@@ -244,6 +247,15 @@ namespace Astera.Battle
                 if (f.Broken) { f.Broken = false; f.MaxTough += f.Def.ToughGrow; f.Tough = f.MaxTough; }
             }
             if (Party.All(u => !u.Alive)) Phase = Phase.Lost;
+        }
+
+        /// 막은 피해가 맹세로 쌓이고, 다 차면 유대가 된다. 유대가 가득이면 맹세는 찬 채로 기다린다
+        public int OathGoal(Unit kaien) { return Whole(kaien.Def.Hp * Rule("oathGoal")); }
+        void Swear(Unit kaien, int n)
+        {
+            int goal = OathGoal(kaien); Oath += n;
+            while (Oath >= goal && Bond < (int)Rule("maxBond")) { Oath -= goal; Bond++; }
+            Oath = Math.Min(Oath, goal);
         }
 
         /// 이번 라운드에 지금까지 한 행동만으로 본 약속의 상태.

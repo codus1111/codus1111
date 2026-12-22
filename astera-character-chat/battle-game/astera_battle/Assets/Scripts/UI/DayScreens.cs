@@ -229,13 +229,15 @@ namespace Astera.UI
                 var st = s; bool open = p.Open(s), on = stage == s;
                 var g = Ui.Ribbon(screen, "칸", 70, 180 + n++ * 92, 640, 82, 0, on ? On0 : Card0, on ? On1 : Card1); if (on) Ui.Frame(g.transform, 640, 82, Ui.Gold);
                 Ui.Serif(g.transform, s.Id, 24, 20, 90, 44, 28, open ? Ui.Gold : Ui.Dim); Ui.Bold(g.transform, s.Name, 118, 22, 380, 44, 27, open ? Ui.White : Ui.Dim);
-                Ui.Serif(g.transform, p.Cleared.Contains(s.Id) ? "지킴" : open ? "" : "잠김", 470, 26, 148, 36, 22, open ? Ui.Gold : Ui.Dim, TextAnchor.UpperRight);
+                Ui.Serif(g.transform, p.Cleared.Contains(s.Id) ? new string('★', p.StarCount(s)) + new string('☆', 3 - p.StarCount(s)) : open ? "" : "잠김", 470, 26, 148, 36, 22, open ? Ui.Gold : Ui.Dim, TextAnchor.UpperRight);
                 Ui.Click(g, "밤 " + s.Id, () => { stage = st; Night(); }, open);
             }
             const float X = 760, W = 1090; bool again = p.Cleared.Contains(stage.Id);
             var r = Ui.Ribbon(screen, "오늘 밤", X, 180, W, 730, 0, new Color(.03f, .04f, .1f, .72f), new Color(.03f, .04f, .1f, .5f)).transform; Ui.Frame(r, W, 730, new Color(.6f, .68f, .9f, .16f));
             Ui.Serif(r, stage.Id + "  " + stage.Name, 32, 22, 800, 60, 40, Ui.White); Ui.Serif(r, "아스테르 " + (again ? (int)(stage.Reward * data.Rules["replayReward"]) + " (다시 지킴)" : stage.Reward.ToString()), 700, 32, 358, 44, 28, Ui.Gold, TextAnchor.UpperRight);
             if (stage.Twist != null) Ui.Label(r, Ui.Hex(Ui.Gold, stage.Twist.Name) + "   " + stage.Twist.Desc, 32, 92, 1000, 40, 25, Ui.White);
+            System.Func<bool, string, string> goal = (got, t) => Ui.Hex(got ? Ui.Gold : Ui.Dim, (got ? "★ " : "☆ ") + t);   // 별 목표. 얻은 별은 금색
+            Ui.Label(r, goal(again, "이기기") + "     " + goal(p.Stars.Contains(stage.Id + "#2"), "약속을 하나도 깨지 않기") + "     " + goal(p.Stars.Contains(stage.Id + "#3"), stage.Par + "라운드 안에 끝내기"), 32, stage.Twist != null ? 136 : 92, 1030, 36, 23, Ui.White);
             int all = stage.Waves.Sum(v => v.Length); float step = Mathf.Min(230, (W - 60f) / (all + (stage.Waves.Length - 1) * .5f)), at = (W - step * (all + (stage.Waves.Length - 1) * .5f)) / 2;
             for (int v = 0; v < stage.Waves.Length; v++)
             {

@@ -127,11 +127,12 @@ namespace Astera.UI
         {
             bool won = b.Phase == Phase.Won;
             if (won) { yield return Tell("win", true); yield return Tell("after", false); }
-            int kept = b.Events.Count(e => e.Type == "kept"), gain = p.Return(stage, won, kept); Save();
+            int kept = b.Events.Count(e => e.Type == "kept"), gain = p.Return(stage, won, kept, b.Stars()); Save();
             bool end = won && first && stage == data.Stages[data.Stages.Count - 1];
             Clear("결과");
             Ui.Picture(screen, won ? "seoul" + stage.Chapter : "astera", 0, 0, 1920, 1080, .4f);
             Veil(.02f, .03f, .1f, .62f);
+            if (won) { var got = b.Stars(); Ui.Serif(screen, string.Join("  ", got.Select(x => x ? "★" : "☆")), 0, 150, 1920, 80, 60, Ui.Gold, TextAnchor.MiddleCenter); }
             Ui.Serif(screen, end ? "돌아갈 길과 돌아갈 곳" : won ? "약속을 지켰다" : "그림자가 서울을 덮었다", 0, 230, 1920, 140, end ? 84 : 100, won ? Ui.Gold : Ui.Red, TextAnchor.MiddleCenter);
             string body = end ? p.Nights + "번의 밤을 지나 " + p.Day + "일째 아침이 왔습니다. 지킨 약속 " + p.Kept + "번, 돌아선 밤 " + p.Lost + "번." : won ? b.Round + "라운드 만에 끝냈습니다. 지킨 약속 " + kept + "번, 남은 사람 " + b.Party.Count(u => u.Alive) + "명." : "낮에 아스테르로 성장하거나 물건을 강화하고 다시 나가 보세요.";
             Ui.Label(screen, body, 0, 390, 1920, 50, 30, Ui.White, TextAnchor.MiddleCenter);

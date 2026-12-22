@@ -19,7 +19,7 @@ namespace Astera.Battle
     public class ChapterDef { public string Id, Name, Teach; }
     /// Waves 는 차례로 나오는 무리. Twist 는 그날만의 규칙으로, rules 표의 값 하나를 바꾼다.
     public class TwistDef { public string Id, Name, Rule, Desc; public float Value; }
-    public class StageDef { public string Id, Chapter, Name; public string[][] Waves; public TwistDef Twist; public int Edge, Level, Reward; public float Power; }
+    public class StageDef { public string Id, Chapter, Name; public string[][] Waves; public TwistDef Twist; public int Edge, Level, Reward, Par; public float Power; }
     public class TraitDef { public string Id, Owner, Name, Skill, Field, Desc; public float Value; }
     /// 낮 활동. Step 이 0이면 몇 번이든 할 수 있다. Cg 면 그림에 인물이 이미 있다.
     public class DayDef { public string Id, Owner, Name, Art, Gear, Food, Desc; public int Step, Money, Count; public bool Cg; }
@@ -63,7 +63,7 @@ namespace Astera.Battle
                 d.Ai.Add(new AiRule { Foe = r["foe"], Priority = Int(r["priority"]), Cond = r["cond"], Value = Num(r["value"]), Skill = r["skill"], Target = r["target"] });
             var twists = Rows(readTable("twists")).ToDictionary(r => r["id"], r => new TwistDef { Id = r["id"], Name = r["name"], Rule = r["rule"], Value = Num(r["value"]), Desc = r["desc"] });
             foreach (var r in Rows(readTable("stages")))
-                d.Stages.Add(new StageDef { Id = r["id"], Name = r["name"], Chapter = r["chapter"], Waves = r["foes"].Split('/').Select(List).ToArray(), Twist = r["twist"] == "" ? null : twists[r["twist"]], Edge = Int(r["edge"]), Power = Num(r["power"]), Level = Int(r["level"]), Reward = Int(r["reward"]) });
+                d.Stages.Add(new StageDef { Id = r["id"], Name = r["name"], Chapter = r["chapter"], Waves = r["foes"].Split('/').Select(List).ToArray(), Twist = r["twist"] == "" ? null : twists[r["twist"]], Edge = Int(r["edge"]), Power = Num(r["power"]), Level = Int(r["level"]), Reward = Int(r["reward"]), Par = Int(r["par"]) });
             foreach (var r in Rows(readTable("chapters"))) d.Chapters.Add(new ChapterDef { Id = r["id"], Name = r["name"], Teach = r["teach"] });
             foreach (var r in Rows(readTable("traits")))
                 d.Traits.Add(r["id"], new TraitDef { Id = r["id"], Owner = r["owner"], Name = r["name"], Skill = r["skill"], Field = r["field"], Value = Num(r["value"]), Desc = r["desc"] });

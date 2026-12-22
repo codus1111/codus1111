@@ -67,6 +67,11 @@ public static class BalanceCheck
         foreach (var u in o.Party) u.Hp = 99999; foreach (var f in o.Foes) { f.Intent = d.Skills["e_heavy"]; f.IntentTarget = ally; }
         o.ChoosePromise(null); int bond0 = o.Bond; o.Act(ok, d.Skills["k_guard"], ally); o.EnemyPhase();
         int took = 99999 - ok.Hp; Check(ally.Hp == 99999 && o.Bond == Math.Min(3, bond0 + took / o.OathGoal(ok)) && (o.Bond == 3 || o.Oath == took % o.OathGoal(ok)), "대신 맞은 피해가 맹세로 쌓여 유대가 된다");
+        // 별 목표: 약속을 하지 않은 라운드가 있으면 둘째 별은 없다. 별은 처음 한 번만 적히고 아스테르는 늘지 않는다
+        var sb = New(d, "1-1"); sb.ChoosePromise(null); sb.EndTurn(); Check(sb.Missed == 1 && !sb.Stars()[1], "약속을 안 하면 둘째 별이 없다");
+        var sg = Progress.New(d); int light0 = sg.Light; sg.Return(d.Stages[0], true, 0, new[] { true, true, true }); int light1 = sg.Light; sg.Return(d.Stages[0], true, 0, new[] { true, true, true });
+        Check(sg.StarCount(d.Stages[0]) == 3 && sg.Stars.Count == 2 && light1 - light0 == d.Stages[0].Reward, "별은 한 번만 적히고 보상은 칭호뿐이다");
+        Check(d.Stages.All(x => x.Par > 0), "모든 밤에 목표 라운드가 있다");
         foreach (var x in d.Pairs) { g.Pair = ""; g.Join(x); var l = g.Loadout(); Check(l.Mana + l.Bond + l.Perks.Count > 0, "짝 효과: " + x.Id); new BattleEngine(d, d.Stages[0], 1, l); }
         g.Money = 100; foreach (var f in new[] { "f_redbean", "f_cream", "f_shake", "f_pudding" }) g.Buy(d.Items[f]);
         Check(g.Cook("f_cream", "f_redbean").Id == "d_half" && g.Has("f_cream") == null && g.Recipes.Count == 1 && g.Cook("f_shake", "f_pudding").Id == "d_odd" && g.Recipes.Count == 1, "간식 조합");

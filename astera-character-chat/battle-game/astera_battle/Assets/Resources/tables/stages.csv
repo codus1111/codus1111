@@ -1,21 +1,21 @@
-﻿id,chapter,name,foes,edge,power,level,reward,twist
-1-1,1,멈춘 개찰구,shard|shard,1,0.85,1,25,
-1-2,1,승강장의 유리 비,shard|shard|shard,1,1,1,25,
-1-3,1,불 꺼진 매점,shard|shard/shard|shard,1,0.95,2,30,
-1-4,1,별이 보이는 출구,ward|shard|shard,1,1.15,3,30,star
-1-5,1,비상계단의 등불,ward|shard|shard,1,1.35,4,40,
-2-1,2,젖은 골목의 갑옷,knight|shard,0,1.45,4,35,
-2-2,2,꺼진 간판 아래,ward|ward|shard,0,1.6,5,38,
-2-3,2,문 닫은 세탁소,shard|shard|shard/knight,0,1.5,5,40,quiet
-2-4,2,옥상으로 가는 계단,ward|shard|shard,0,1.9,6,42,dry
-2-5,2,갑옷 둘,knight|knight,0,1.55,6,45,heavy
-2-6,2,첫차가 오기 전에,ward|shard/shard|shard,0,1.9,7,45,short
-2-7,2,편의점 뒤의 벽,ward|knight|shard,0,1.95,7,55,
-3-1,3,고개 숙인 사람들,echo|echo|echo|echo,-1,2.3,8,50,
-3-2,3,그날의 회랑,echo|echo/knight|echo,-1,2.0,8,52,
-3-3,3,불 꺼진 탑,ward|ward|echo,-1,2.15,9,54,dry
-3-4,3,부러진 깃발,knight|knight|shard,-1,1.8,9,56,quiet
-3-5,3,되풀이되는 계단,echo|echo|echo/echo|echo|echo,-1,2.5,10,58,star
-3-6,3,마지막 등불,ward|echo/ward|knight,-1,2.1,10,60,heavy
-3-7,3,무너진 문,knight|ward|echo,-1,2.45,11,70,
-3-8,3,열 걸음,boss,-1,2.3,12,120,
+﻿id,chapter,name,foes,edge,power,level,reward,twist,par
+1-1,1,멈춘 개찰구,shard|shard,1,0.85,1,25,,2
+1-2,1,승강장의 유리 비,shard|shard|shard,1,1,1,25,,2
+1-3,1,불 꺼진 매점,shard|shard/shard|shard,1,0.95,2,30,,3
+1-4,1,별이 보이는 출구,ward|shard|shard,1,1.15,3,30,star,2
+1-5,1,비상계단의 등불,ward|shard|shard,1,1.35,4,40,,3
+2-1,2,젖은 골목의 갑옷,knight|shard,0,1.45,4,35,,3
+2-2,2,꺼진 간판 아래,ward|ward|shard,0,1.6,5,38,,3
+2-3,2,문 닫은 세탁소,shard|shard|shard/knight,0,1.5,5,40,quiet,4
+2-4,2,옥상으로 가는 계단,ward|shard|shard,0,1.9,6,42,dry,3
+2-5,2,갑옷 둘,knight|knight,0,1.55,6,45,heavy,4
+2-6,2,첫차가 오기 전에,ward|shard/shard|shard,0,1.9,7,45,short,4
+2-7,2,편의점 뒤의 벽,ward|knight|shard,0,1.95,7,55,,4
+3-1,3,고개 숙인 사람들,echo|echo|echo|echo,-1,2.3,8,50,,3
+3-2,3,그날의 회랑,echo|echo/knight|echo,-1,2.0,8,52,,5
+3-3,3,불 꺼진 탑,ward|ward|echo,-1,2.15,9,54,dry,3
+3-4,3,부러진 깃발,knight|knight|shard,-1,1.8,9,56,quiet,4
+3-5,3,되풀이되는 계단,echo|echo|echo/echo|echo|echo,-1,2.5,10,58,star,4
+3-6,3,마지막 등불,ward|echo/ward|knight,-1,2.1,10,60,heavy,5
+3-7,3,무너진 문,knight|ward|echo,-1,2.45,11,70,,4
+3-8,3,열 걸음,boss,-1,2.3,12,120,,5

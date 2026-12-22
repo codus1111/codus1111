@@ -24,7 +24,7 @@ namespace Astera.Battle
         public int Day = 1, Light, Money, Nights, Lost, Kept, Seed = 1, Dry;   // Dry: 소지품이 안 나온 연속 뽑기 수
         public bool Rested = true;   // 첫날은 바로 밤이다
         public string Food = "", Pair = "", Title = "new", Face = "serafin";
-        public List<string> Cleared = new List<string>(), Done = new List<string>(), Recipes = new List<string>();
+        public List<string> Cleared = new List<string>(), Stars = new List<string>(), Done = new List<string>(), Recipes = new List<string>();
         public List<Member> Members = new List<Member>();
         public List<Owned> Bag = new List<Owned>();
         [NonSerialized] public BattleData Data;
@@ -55,12 +55,16 @@ namespace Astera.Battle
         public void Refund(string food) { Add(food, 1); Food = food; }
 
         /// 이기든 지든 날이 밝는다. 져도 아스테르를 조금 얻으므로 막히지 않는다. 돌려주는 값은 얻은 아스테르.
-        public int Return(StageDef s, bool won, int kept)
+        /// 이 밤에서 얻은 별 수. 별은 "2-7#2"처럼 밤과 번호로 적는다
+        public int StarCount(StageDef s) { return (Cleared.Contains(s.Id) ? 1 : 0) + Stars.Count(x => x.StartsWith(s.Id + "#")); }
+
+        public int Return(StageDef s, bool won, int kept, bool[] stars = null)
         {
             float share = !won ? Rule("lossReward") : Cleared.Contains(s.Id) ? Rule("replayReward") : 1;
             int gain = (int)(s.Reward * share) + kept * (int)Rule("keptReward");
             Light += gain; Kept += kept; Nights++; if (!won) Lost++;
             if (won && !Cleared.Contains(s.Id)) Cleared.Add(s.Id);
+            if (stars != null) for (int i = 1; i < stars.Length; i++) if (stars[i] && !Stars.Contains(s.Id + "#" + (i + 1))) Stars.Add(s.Id + "#" + (i + 1));   // 별은 힘이 아니라 칭호로 보상한다. 아스테르를 주면 초보까지 쉬워진다
             Day++; Rested = false;
             return gain;
         }
@@ -101,6 +105,7 @@ namespace Astera.Battle
                 case "nights": return Nights >= t.Value;
                 case "kept": return Kept >= t.Value;
                 case "cleared": return Cleared.Count >= t.Value;
+                case "stars": return Cleared.Count + Stars.Count >= t.Value;
                 case "lost": return Lost >= t.Value;
                 case "recipes": return Recipes.Count >= t.Value;
                 case "gear": return Bag.Count(o => Data.Items[o.Id].Kind == "gear") >= t.Value;

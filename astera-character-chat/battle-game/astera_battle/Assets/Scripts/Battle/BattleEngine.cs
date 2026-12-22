@@ -33,6 +33,8 @@ namespace Astera.Battle
         public int Round, Mana, Bond, Wave;
         /// 카이엔이 대신 맞은 피해. 카이엔 최대 체력의 oathGoal 만큼 차면 유대 1이 된다
         public int Oath;
+        /// 약속을 하지 않았거나 깬 라운드 수. 별 목표 "약속을 하나도 깨지 않기"에 쓴다
+        public int Missed;
         /// 경계의 위치. +면 서울 쪽(적이 약해지고, 끝까지 가면 마력이 덜 찬다), -면 아스테라 쪽(적이 강해진다).
         public int Edge;
         public List<PromiseDef> Offers = new List<PromiseDef>();
@@ -55,7 +57,7 @@ namespace Astera.Battle
 
         BattleEngine(BattleEngine o)
         {
-            Data = o.Data; Stage = o.Stage; Skills = o.Skills; perks = o.perks; Phase = o.Phase; Round = o.Round; Wave = o.Wave; Mana = o.Mana; Bond = o.Bond; Oath = o.Oath; Edge = o.Edge; Promise = o.Promise;
+            Data = o.Data; Stage = o.Stage; Skills = o.Skills; perks = o.perks; Phase = o.Phase; Round = o.Round; Wave = o.Wave; Mana = o.Mana; Bond = o.Bond; Oath = o.Oath; Missed = o.Missed; Edge = o.Edge; Promise = o.Promise;
             Offers = o.Offers; ManaSpent = o.ManaSpent; DamageDealt = o.DamageDealt; Kills = o.Kills; Breaks = o.Breaks; rng = o.rng;
             var map = new Dictionary<Unit, Unit>();
             foreach (var u in o.Party.Concat(o.Foes))
@@ -249,6 +251,9 @@ namespace Astera.Battle
             if (Party.All(u => !u.Alive)) Phase = Phase.Lost;
         }
 
+        /// 별 세 개: 이기기, 약속을 하나도 깨지 않기, 정해진 라운드 안에 끝내기. 이겨야 나머지도 얻는다
+        public bool[] Stars() { bool w = Phase == Phase.Won; return new[] { w, w && Missed == 0, w && Round <= Stage.Par }; }
+
         /// 막은 피해가 맹세로 쌓이고, 다 차면 유대가 된다. 유대가 가득이면 맹세는 찬 채로 기다린다
         public int OathGoal(Unit kaien) { return Whole(kaien.Def.Hp * Rule("oathGoal")); }
         void Swear(Unit kaien, int n)
@@ -280,7 +285,7 @@ namespace Astera.Battle
 
         void JudgePromise()
         {
-            if (Promise == null) { MoveEdge(-1); return; }   // 버티지 않으면 그림자가 밀고 들어온다
+            if (Promise == null) { MoveEdge(-1); Missed++; return; }   // 버티지 않으면 그림자가 밀고 들어온다
             if (PromiseKept())
             {
                 Mana = Math.Min((int)Rule("maxMana"), Mana + Promise.Mana);
@@ -290,7 +295,7 @@ namespace Astera.Battle
                 float glow = Perks("kept"); if (glow > 0) foreach (var u in Party.Where(u => u.Alive)) Heal(null, u, glow);
                 return;
             }
-            MoveEdge(-1);
+            MoveEdge(-1); Missed++;
             Log("backlash", null, null, 0, false, Promise.Name);
             foreach (var u in Party.Where(u => u.Alive))
             {

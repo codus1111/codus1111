@@ -5,6 +5,8 @@ keeper,약속을 지키는 사람,kept,50,약속을 50번 지킨다
 station,망원역 지킴이,cleared,5,1장을 끝낸다
 alley,골목의 파수,cleared,12,2장을 끝낸다
 dawn,잿빛 밤을 지난 사람,cleared,20,3장을 끝낸다
+starlit,별을 세는 사람,stars,40,별을 마흔 개 모은다
+allstar,밤하늘을 다 센 사람,stars,60,모든 밤에서 별 셋을 얻는다
 again,다시 일어서는 사람,lost,3,세 번 져도 다시 나간다
 cook,부엌의 실험가,recipes,4,간식 조합 네 가지를 모두 찾는다
 keepsake,추억 수집가,gear,8,소지품 여덟 개를 모은다

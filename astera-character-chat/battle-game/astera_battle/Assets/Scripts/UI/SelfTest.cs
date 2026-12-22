@@ -40,7 +40,7 @@ namespace Astera.UI
             while (!Application.isBatchMode && !UnityEngine.Rendering.SplashScreen.isFinished) yield return null;
             yield return null; yield return null;
             if (seed == 300) { yield return Touch(); yield break; }
-            if (seed == 2000) { yield return Look(); yield break; }
+            if (seed == 2000 || seed == 2007) { yield return Look(); yield break; }
             if (seed > 1000) { yield return Clicks(); yield break; }
             if (seed > 100) { yield return Film(); yield break; }
             yield return Once("제목"); yield return Press("시작하기");
@@ -104,6 +104,16 @@ namespace Astera.UI
         /// 게임 창을 띄우지 않고 주요 화면만 찍는다: Astera.exe -batchmode -selftest 폴더 2000
         IEnumerator Look()
         {
+            if (seed == 2007)   // 2-7: 파수가 붙인 감시 표식과 다음 라운드 기사의 예고를 찍는다
+            {
+                yield return Press("시작하기"); foreach (var x in ui.Progress.Data.Stages.Take(11)) ui.Progress.Cleared.Add(x.Id); foreach (var m in ui.Progress.Members) m.Level = 6;
+                yield return Press("밤으로"); yield return Press("출발");
+                while (ui.Screen == "이야기") { if (Find("건너뛰기") != null) yield return Press("건너뛰기"); else yield return null; }
+                while (ui.Busy) yield return null; yield return Press("약속 " + ui.Battle.Offers[0].Id); yield return Press("우리 차례 끝내기");
+                while (ui.Battle.Round < 2 || ui.Busy || ui.Screen == "이야기") { if (Find("건너뛰기") != null) yield return Press("건너뛰기"); else yield return null; }
+                Note("밤 " + ui.Battle.Stage.Id + " 표식 " + string.Join(",", ui.Battle.Party.Where(u => u.Watched).Select(u => u.Def.Name)) + " 기사 " + ui.Battle.Foes.First(f => f.Def.Id == "knight").Intent.Name);
+                yield return Once("표식"); Application.Quit(0); yield break;
+            }
             yield return Press("시작하기"); ui.Progress.Light = 128; ui.Progress.Money = 24; yield return Press("프로필"); yield return Press("뒤로"); yield return Once("낮");
             yield return Press("오늘의 활동"); yield return Once("활동"); yield return Press("뒤로"); yield return Press("인물 serafin"); yield return Once("인물"); yield return Press("뒤로");
             yield return Press("상점"); yield return Once("상점"); yield return Press("뒤로"); yield return Press("밤으로"); yield return Once("밤"); yield return Press("출발");

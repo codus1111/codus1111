@@ -53,6 +53,15 @@ public static class BalanceCheck
         g.Of("noel").Gear = "g_lamp"; g.Of("iris").Gear = "g_stamp";
         b = fail(new BattleEngine(d, d.Stages[0], 7, g.Loadout())); Check(b.Party[2].Def.Hp - b.Party[2].Hp <= b.Party[2].Def.Hp * .051f, "감찰 도장은 역류를 절반으로 줄인다");
         g = Progress.New(d); Check(!g.CanPair(d.Pairs[0]), "낮을 보내기 전에는 짝을 지을 수 없다"); foreach (var m in g.Members) m.Bond = 1;
+        // 표식 연계: 파수가 표식을 붙이면 다음 라운드에 기사가 그 사람을 노리고, 파수가 쓰러지면 표식이 꺼진다
+        var w = New(d, "2-7"); var ward = w.Foes.First(f => f.Def.Id == "ward"); var knight = w.Foes.First(f => f.Def.Id == "knight");
+        Check(ward.Intent.Id == "e_watch", "기사가 있으면 파수가 먼저 표식을 노린다");
+        foreach (var u in w.Party) u.Hp = 99999;   // 맞아서 쓰러지는 것과 상관없이 표식 규칙만 본다
+        var marked = ward.IntentTarget; w.ChoosePromise(null); w.EndTurn();
+        Check(marked.Watched && knight.Intent.Id == "e_order" && knight.IntentTarget == marked && ward.Intent.Id != "e_watch", "다음 라운드에 기사가 표식 붙은 사람을 노린다");
+        var cut = w.Clone(); cut.Foes.First(f => f.Def.Id == "ward").Hp = 0; cut.ChoosePromise(null); cut.EndTurn();
+        Check(cut.Party.All(u => !u.Watched) && cut.Foes.First(f => f.Def.Id == "knight").Intent.Id != "e_order", "파수가 쓰러지면 표식이 꺼진다");
+        w.ChoosePromise(null); w.EndTurn(); Check(!marked.Watched || !marked.Alive, "명령받은 일격 뒤에는 표식이 지워진다");
         foreach (var x in d.Pairs) { g.Pair = ""; g.Join(x); var l = g.Loadout(); Check(l.Mana + l.Bond + l.Perks.Count > 0, "짝 효과: " + x.Id); new BattleEngine(d, d.Stages[0], 1, l); }
         g.Money = 100; foreach (var f in new[] { "f_redbean", "f_cream", "f_shake", "f_pudding" }) g.Buy(d.Items[f]);
         Check(g.Cook("f_cream", "f_redbean").Id == "d_half" && g.Has("f_cream") == null && g.Recipes.Count == 1 && g.Cook("f_shake", "f_pudding").Id == "d_odd" && g.Recipes.Count == 1, "간식 조합");

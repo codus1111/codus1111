@@ -157,6 +157,7 @@ namespace Astera.UI
             int loss = u.Hp - then.Hp;
             if (!u.Alive) Ui.Shade(Ui.Label(r, "쓰러짐", 72, 80, 170, 30, 21, Ui.Red, TextAnchor.UpperLeft, true));
             else if (loss > 0) Ui.Shade(Ui.Label(r, "-" + loss + (then.Alive ? "" : "  쓰러짐"), 72, 78, 148, 30, 22, Ui.Red, TextAnchor.UpperRight, true));
+            if (u.Alive && u.Watched) Ui.Shade(Ui.Label(r, "◎ 감시 표식", 74, -16, 180, 30, 20, Ui.Red, TextAnchor.UpperLeft, true));
             if (u.Alive && u.GuardedBy != null) { Ui.Picture(r, "star_kaien", 70, 80, 28, 28); Ui.Shade(Ui.Label(r, "보호", 102, 80, 90, 30, 19, Ui.Blue, TextAnchor.UpperLeft, true)); }
 
             if (target)

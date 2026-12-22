@@ -17,6 +17,8 @@ e_shard,shard,파편 쏘기,0,0,ally,1,0,,0,,한 사람을 쏜다
 e_slash,knight,녹슨 검,0,0,ally,1,0,,0,,한 사람을 벤다
 e_heavy,knight,무너지는 일격,0,0,ally,2.2,0,,0,,한 사람을 강하게 내려친다
 e_shot,ward,감시탄,0,0,ally,0.8,0,,0,,한 사람을 쏜다
+e_watch,ward,감시 표식,0,0,ally,0.6,0,watch,0,,한 사람에게 표식을 붙인다. 다음 라운드에 잿빛 기사가 그 사람을 노린다
+e_order,knight,명령받은 일격,0,0,ally,2.2,0,unwatch,0,,표식이 붙은 사람을 강하게 내려친다
 e_wave,ward,금기 파동,0,0,allies,1.6,0,,0,,모두에게 피해를 준다
 e_echo,echo,되풀이되는 밤,0,0,ally,1,0,,0,,한 사람을 공격한다
 b_call,boss,그날의 기억,0,0,allies,0.4,0,summon,2,echo,기억의 조각 둘을 불러내며 모두에게 피해를 준다

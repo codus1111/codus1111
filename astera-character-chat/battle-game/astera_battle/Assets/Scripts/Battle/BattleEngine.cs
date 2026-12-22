@@ -12,7 +12,7 @@ namespace Astera.Battle
         public int Hp, Tough, MaxTough, MarkRounds, Steps = 10;
         public float MarkValue = 1, Weaken = 1;
         public float GearAtk = 1;   // 서울의 물건이라 경계가 중앙이나 서울 쪽일 때만 듣는다
-        public bool Acted, Broken, Summoned;
+        public bool Acted, Broken, Summoned, Watched;   // Watched: 마탑 파수가 붙인 감시 표식. 잿빛 기사가 노린다
         public Unit GuardedBy;
         public SkillDef Intent;
         public Unit IntentTarget;
@@ -57,7 +57,7 @@ namespace Astera.Battle
             Offers = o.Offers; ManaSpent = o.ManaSpent; DamageDealt = o.DamageDealt; Kills = o.Kills; Breaks = o.Breaks; rng = o.rng;
             var map = new Dictionary<Unit, Unit>();
             foreach (var u in o.Party.Concat(o.Foes))
-                map[u] = new Unit { Def = u.Def, Hp = u.Hp, Tough = u.Tough, MaxTough = u.MaxTough, MarkRounds = u.MarkRounds, MarkValue = u.MarkValue, GearAtk = u.GearAtk, Weaken = u.Weaken, Acted = u.Acted, Broken = u.Broken, Summoned = u.Summoned, Intent = u.Intent, Steps = u.Steps };
+                map[u] = new Unit { Def = u.Def, Hp = u.Hp, Tough = u.Tough, MaxTough = u.MaxTough, MarkRounds = u.MarkRounds, MarkValue = u.MarkValue, GearAtk = u.GearAtk, Weaken = u.Weaken, Acted = u.Acted, Broken = u.Broken, Summoned = u.Summoned, Watched = u.Watched, Intent = u.Intent, Steps = u.Steps };
             foreach (var p in map)
             {
                 if (p.Key.GuardedBy != null) p.Value.GuardedBy = map[p.Key.GuardedBy];
@@ -90,6 +90,7 @@ namespace Astera.Battle
             ManaSpent = DamageDealt = Kills = Breaks = 0;
             Hurt.Clear(); Promise = null; ProtectTarget = null;
             foreach (var u in Party) { u.Acted = false; u.GuardedBy = null; }
+            if (!Foes.Any(f => f.Alive && f.Def.Id == "ward")) foreach (var u in Party) u.Watched = false;   // 표식을 붙인 파수가 사라지면 표식도 꺼진다
             foreach (var f in Foes.Where(f => f.Alive)) ChooseIntent(f);
             MakeOffers();
             Phase = Phase.Promise;
@@ -105,6 +106,7 @@ namespace Astera.Battle
             {
                 case "all": f.IntentTarget = null; break;
                 case "random": f.IntentTarget = alive[Rand(alive.Count)]; break;
+                case "watched": f.IntentTarget = alive.First(u => u.Watched); break;
                 case "lowestHp": f.IntentTarget = alive.OrderBy(u => u.Hp).First(); break;
                 case "highestAtk": f.IntentTarget = byAtk; break;
                 default: f.IntentTarget = alive.FirstOrDefault(u => u.Def.Id == rule.Target) ?? byAtk; break;
@@ -113,13 +115,15 @@ namespace Astera.Battle
 
         bool Matches(AiRule a, Unit f)
         {
-            switch (a.Cond)
+            switch (a.Cond.Split(':')[0])   // markFor:knight 처럼 짝이 되는 적을 붙인다
             {
                 case "always": return true;
                 case "every": return Round % (int)a.Value == 0;
                 case "hpBelow": return f.Hp <= f.Def.Hp * a.Value;
                 case "hpBelowOnce": return !f.Summoned && f.Hp <= f.Def.Hp * a.Value;
                 case "stepsZero": return f.Steps <= 0;
+                case "watched": return Party.Any(u => u.Alive && u.Watched);
+                case "markFor": return Foes.Any(o => o.Alive && o.Def.Id == a.Cond.Split(':')[1]) && !Party.Any(u => u.Alive && u.Watched);
                 default: throw new FormatException("ai.csv 의 조건을 알 수 없습니다: " + a.Cond);
             }
         }
@@ -228,6 +232,8 @@ namespace Astera.Battle
                 }
                 if (f.Intent.Effect == "step") f.Steps = Math.Max(0, f.Steps - (int)f.Intent.Value);
                 if (f.Intent.Effect == "summon") { f.Summoned = true; for (int i = 0; i < (int)f.Intent.Value; i++) AddFoe(f.Intent.Partner); }
+                if (f.Intent.Effect == "watch" && f.IntentTarget != null && f.IntentTarget.Alive) f.IntentTarget.Watched = true;
+                if (f.Intent.Effect == "unwatch" && f.IntentTarget != null) f.IntentTarget.Watched = false;
                 if (f.Intent.Effect == "stepreset") f.Steps = (int)f.Intent.Value;
             }
             JudgePromise();

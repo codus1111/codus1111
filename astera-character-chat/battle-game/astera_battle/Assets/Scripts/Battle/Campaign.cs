@@ -9,11 +9,11 @@ namespace Astera.Battle
     /// 실행 파일에 "-balance 결과파일 방식 첫씨앗 판수" 를 붙이면 한 방식씩 잰다(Sim/balance.py).
     public static class Campaign
     {
-        public class Style { public string Name; public double Mistake; public bool Promise = true, Grow = true, Shop = true; public string Only; }
+        public class Style { public string Name; public double Mistake; public bool Promise = true, Grow = true, Shop = true, Plan; public string Only; }
         public static readonly Style[] Styles = {
             new Style { Name = "초보(절반 실수)", Mistake = .5 }, new Style { Name = "보통(4번에 1번 실수)", Mistake = .25 }, new Style { Name = "숙련" },
             new Style { Name = "숙련, 약속 안 함", Promise = false }, new Style { Name = "숙련, 성장 안 함", Grow = false }, new Style { Name = "보통, 성장 안 함", Mistake = .25, Grow = false },
-            new Style { Name = "보통, 세라핀만 키움", Mistake = .25, Only = "serafin" }, new Style { Name = "보통, 상점 안 씀", Mistake = .25, Shop = false } };
+            new Style { Name = "보통, 세라핀만 키움", Mistake = .25, Only = "serafin" }, new Style { Name = "보통, 상점 안 씀", Mistake = .25, Shop = false }, new Style { Name = "고수(라운드 계획)", Plan = true } };
         const int Limit = 45;
 
         /// 낮에는 사람들과 하루를 보내고, 아스테르는 낮은 레벨부터(또는 한 사람에게만) 쓴다. 은화는 강화와 뽑기에 쓴다.
@@ -44,7 +44,7 @@ namespace Astera.Battle
                     Daytime(d, g, k, r); n++;
                     var st = g.Next; int x = d.Stages.IndexOf(st); level[x] += g.Members.Average(m => m.Level);
                     var b = new BattleEngine(d, st, (uint)(i * 97 + n), g.Depart());
-                    var p = new AutoPlayer(i * 31 + n) { UsePromise = k.Promise, Mistake = k.Mistake, OnAct = s => add(use, s.Name, 1) };
+                    var p = new AutoPlayer(i * 31 + n) { UsePromise = k.Promise, Mistake = k.Mistake, Plan = k.Plan, OnAct = s => add(use, s.Name, 1) };
                     while (b.Phase == Phase.Promise) p.PlayRound(b);
                     bool w = b.Phase == Phase.Won; tried[x]++; if (w) { won[x]++; rounds[x] += b.Round; if (before != x) first[x]++; } before = x;
                     foreach (var e in b.Events)

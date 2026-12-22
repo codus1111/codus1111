@@ -7,6 +7,7 @@ namespace Astera.Battle
     public class AutoPlayer
     {
         public bool UsePromise = true;
+        public bool Plan;                    // 행동마다 남은 동료의 행동까지 이어 보고 고른다. 감찰 기록처럼 동료와 묶어야 쓸모 있는 기술을 재기 위해
         public double Mistake;               // 이 확률로 아무 행동이나 한다 (초보 흉내)
         public Action<SkillDef> OnAct;
         readonly Random rnd;
@@ -51,6 +52,7 @@ namespace Astera.Battle
             {
                 var c = b.Clone();
                 c.Act(c.Party[m.ui], m.s, m.ti < 0 ? null : (m.side == "f" ? c.Foes : c.Party)[m.ti]);
+                if (Plan && !planning) { var rest = new AutoPlayer(0); while (rest.Best(c, true)) { } }
                 double v = After(c);
                 if (v > top) { top = v; pick = m; }
             }

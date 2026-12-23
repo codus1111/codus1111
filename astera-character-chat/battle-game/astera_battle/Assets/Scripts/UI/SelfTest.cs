@@ -36,7 +36,7 @@ namespace Astera.UI
         IEnumerator Start()
         {
             Application.logMessageReceived += (m, s, t) => { if (t == LogType.Exception || t == LogType.Error) { Note("오류: " + m + "\n화면 " + (ui != null ? ui.Screen : "") + ", 직전에 누른 것 " + lastPress + "\n" + s); Application.Quit(1); } };
-            ui = FindAnyObjectByType<GameUI>(); ui.Keep = false; ui.Guided = seed == 2008 || seed >= 1000 && seed <= 1005; ui.GuideKey = "testguide" + seed; PlayerPrefs.DeleteKey(ui.GuideKey); ui.speed = 30; ui.seed = seed == 0 ? 1 : seed;
+            ui = FindAnyObjectByType<GameUI>(); ui.Keep = false; ui.Guided = seed == 2008 || seed >= 1000 && seed <= 1005; ui.GuideKey = "testguide" + seed; PlayerPrefs.DeleteKey(ui.GuideKey); ui.speed = 30; ui.seed = seed == 0 ? 1 : seed; ui.Title();   // 이 컴퓨터에 실제 저장이 있어도 없는 것처럼 제목을 다시 그린다
             while (!Application.isBatchMode && !UnityEngine.Rendering.SplashScreen.isFinished) yield return null;
             yield return null; yield return null;
             if (seed == 300) { yield return Touch(); yield break; }
@@ -185,7 +185,7 @@ namespace Astera.UI
                 {   // 전투는 대체로 제대로 싸워야 뒤의 화면까지 간다
                     var b = ui.Battle; if (b.Phase == Phase.Promise) yield return Press("약속 " + Pick(b)); else if (b.Phase == Phase.Act) yield return PlayAct(b, "9"); fights++; continue;
                 }
-                var pool = can.Where(x => !(x.name == "길잡이 끄기" && rnd.Next(30) > 0) && !(x.name == "정말 처음부터" && resets >= (ready == 0 ? 1 : 0)) && !((x.name == "처음부터" || x.name == "처음 화면") && asks >= 6) && !((x.name == "종료하기" || x.name == "다시하기") && Count(hit, x.name) >= 3)).ToList(); if (pool.Count == 0) pool = can;
+                var pool = can.Where(x => x.name != "게임 종료" && !(x.name == "길잡이 끄기" && rnd.Next(30) > 0) && !(x.name == "정말 처음부터" && resets >= (ready == 0 ? 1 : 0)) && !((x.name == "처음부터" || x.name == "처음 화면") && asks >= 6) && !((x.name == "종료하기" || x.name == "다시하기") && Count(hit, x.name) >= 3)).ToList(); if (pool.Count == 0) pool = can;
                 var pick = rnd.Next(4) == 0 ? pool[rnd.Next(pool.Count)] : pool.OrderBy(x => Count(hit, x.name)).ThenBy(x => rnd.Next()).First();
                 kind = pick.name; lastPress = kind + " (" + ui.Screen + (ui.Busy ? ", 연출 중" : "") + ")"; hit[kind] = Count(hit, kind) + 1; if (kind == "정말 처음부터") resets++; if (kind == "처음부터" || kind == "처음 화면") asks++;
                 var at = new PointerEventData(EventSystem.current); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerEnterHandler); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerDownHandler); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerUpHandler); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerClickHandler);

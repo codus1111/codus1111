@@ -27,7 +27,8 @@ public class Setup : AssetPostprocessor
         EditorSceneManager.SaveScene(s, Scene);
         EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Scene, true) };
         PlayerSettings.productName = "Astera"; PlayerSettings.companyName = "Astera";
-        PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.resizableWindow = true;
+        PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow;   // 창 모드로 모니터 크기만큼 열면 아래쪽이 작업 표시줄에 가려진다
+        PlayerSettings.resizableWindow = true;
         PlayerSettings.defaultScreenWidth = 1600; PlayerSettings.defaultScreenHeight = 900;
         AssetDatabase.SaveAssets();
     }
@@ -37,7 +38,7 @@ public class Setup : AssetPostprocessor
     {
         if (!System.IO.File.Exists(Scene)) MakeScene();
         PlayerSettings.runInBackground = true;
-        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = BuildTarget.StandaloneWindows64, locationPathName = "Build/Astera/Astera.exe" });
+        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Scene }, target = BuildTarget.StandaloneWindows64, locationPathName = System.Environment.GetEnvironmentVariable("ASTERA_OUT") ?? "Build/Astera/Astera.exe" });
         Debug.Log("[점검] 빌드 " + r.summary.result + ", 오류 " + r.summary.totalErrors + "개");
         if (Application.isBatchMode) EditorApplication.Exit(r.summary.result == BuildResult.Succeeded ? 0 : 1);
     }

@@ -36,10 +36,11 @@ namespace Astera.UI
         IEnumerator Start()
         {
             Application.logMessageReceived += (m, s, t) => { if (t == LogType.Exception || t == LogType.Error) { Note("오류: " + m + "\n화면 " + (ui != null ? ui.Screen : "") + ", 직전에 누른 것 " + lastPress + "\n" + s); Application.Quit(1); } };
-            ui = FindAnyObjectByType<GameUI>(); ui.Keep = false; ui.speed = 30; ui.seed = seed == 0 ? 1 : seed;
+            ui = FindAnyObjectByType<GameUI>(); ui.Keep = false; ui.Guided = seed == 2008 || seed >= 1000 && seed <= 1005; ui.GuideKey = "testguide" + seed; PlayerPrefs.DeleteKey(ui.GuideKey); ui.speed = 30; ui.seed = seed == 0 ? 1 : seed;
             while (!Application.isBatchMode && !UnityEngine.Rendering.SplashScreen.isFinished) yield return null;
             yield return null; yield return null;
             if (seed == 300) { yield return Touch(); yield break; }
+            if (seed == 2008) { yield return Lesson(); yield break; }
             if (seed == 2000 || seed == 2007) { yield return Look(); yield break; }
             if (seed == 1000) { chain = true; for (seed = 1001; seed <= 1005; seed++) yield return Clicks(); Application.Quit(0); yield break; }   // 창 하나로 다섯 곳을 이어서 약 10분
             if (seed > 1000) { yield return Clicks(); yield break; }
@@ -102,6 +103,36 @@ namespace Astera.UI
             }
         }
 
+        /// 씨앗 2008: 처음 켠 사람처럼 길잡이를 끝까지 따라가며 찍는다. 밝은 곳 밖이 눌리거나, 두 번 나오거나, 빠지는 단계가 있으면 오류다.
+        IEnumerator Lesson()
+        {
+            System.Func<string[]> done = () => PlayerPrefs.GetString(ui.GuideKey, "").Split(new[] { ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+            yield return Press("시작하기"); var ids = ui.Progress.Data; int n = 0;
+            for (int guard = 0; done().Length < ids.Guides.Count || Find("길잡이 끄기") != null; guard++)
+            {
+                if (guard > 20000) { Debug.LogError("길잡이가 끝나지 않습니다. 본 것: " + string.Join(" ", done())); yield break; }
+                if (ui.Screen == "이야기") { if (Find("건너뛰기") != null) yield return Press("건너뛰기"); else yield return null; continue; }
+                if (ui.Screen == "전투" && ui.Busy || ui.Screen == "전환") { yield return null; continue; }
+                if (Find("길잡이 끄기") != null)
+                {
+                    yield return Once("길잡이" + n++); bool read = Find("길잡이 다음") != null;
+                    var open = FindObjectsByType<Button>().Where(x => x.isActiveAndEnabled && x.interactable && x.name != "길잡이 끄기" && Top(x)).ToList();
+                    Note((read ? "읽기" : "누르기 " + done().Last()) + "\t눌리는 곳: " + string.Join(", ", open.Select(x => x.name)));
+                    if (open.Count == 0 || read && open.Count > 1) { Debug.LogError("길잡이가 막는 곳이 잘못됐습니다."); yield break; }
+                    yield return Press(open.OrderBy(x => x.name.StartsWith("기술 ") && !x.name.EndsWith("basic") || x.name == "약속 안 함" ? 1 : 0).First().name); continue;
+                }
+                if (ui.Screen == "결과") yield return Press("다음 날 낮으로");
+                else if (ui.Screen == "인물") yield return Press("뒤로");
+                else if (ui.Screen == "낮") yield return Press("밤으로"); else if (ui.Screen == "밤") yield return Press("출발");
+                else if (ui.Battle.Phase == Phase.Promise) yield return Press("약속 " + Pick(ui.Battle)); else yield return PlayAct(ui.Battle, "9");
+            }
+            var got = done(); if (got.Distinct().Count() != got.Length) Debug.LogError("같은 길잡이가 두 번 나왔습니다."); Note("순서 " + string.Join(" ", got));
+            ui.Title(); yield return Once("제목"); yield return Press("시작하기"); if (Find("길잡이 끄기") != null) Debug.LogError("처음부터 다시 했더니 길잡이가 또 나옵니다.");
+            ui.Title(); yield return Press("게임 방법"); yield return Once("게임방법"); yield return Press("길잡이 다시 켜기"); yield return Press("시작하기"); if (Find("길잡이 끄기") == null) Debug.LogError("다시 켰는데 길잡이가 안 나옵니다.");
+            yield return Press("길잡이 끄기"); yield return Press("밤으로"); if (Find("길잡이 끄기") != null) Debug.LogError("껐는데 길잡이가 또 나옵니다.");
+            PlayerPrefs.DeleteKey(ui.GuideKey); PlayerPrefs.Save(); Note("길잡이 확인 완료"); Application.Quit(0);
+        }
+
         /// 게임 창을 띄우지 않고 주요 화면만 찍는다: Astera.exe -batchmode -selftest 폴더 2000
         IEnumerator Look()
         {
@@ -150,17 +181,17 @@ namespace Astera.UI
                 if (can.Count == 0) { if (Time.realtimeSinceStartup - moved > 20) { Debug.LogError("20초 동안 누를 것이 없습니다: " + ui.Screen + ", 마지막 " + kind); yield break; } continue; }
                 if (ui.Screen == "전투" && ui.Busy) { if (Time.realtimeSinceStartup - moved > 30) { Debug.LogError("전투가 멈췄습니다. 마지막 " + kind); yield break; } if (rnd.Next(12) > 0) continue; }
                 moved = Time.realtimeSinceStartup; steps++;
-                if (ui.Screen == "전투" && !ui.Busy && Find("계속하기") == null && rnd.Next(5) > 0)
+                if (ui.Screen == "전투" && !ui.Busy && Find("계속하기") == null && Find("닫기") == null && Find("길잡이 끄기") == null && rnd.Next(5) > 0)
                 {   // 전투는 대체로 제대로 싸워야 뒤의 화면까지 간다
                     var b = ui.Battle; if (b.Phase == Phase.Promise) yield return Press("약속 " + Pick(b)); else if (b.Phase == Phase.Act) yield return PlayAct(b, "9"); fights++; continue;
                 }
-                var pool = can.Where(x => !(x.name == "정말 처음부터" && resets >= (ready == 0 ? 1 : 0)) && !((x.name == "처음부터" || x.name == "처음 화면") && asks >= 6) && !((x.name == "종료하기" || x.name == "다시하기") && Count(hit, x.name) >= 3)).ToList(); if (pool.Count == 0) pool = can;
+                var pool = can.Where(x => !(x.name == "길잡이 끄기" && rnd.Next(30) > 0) && !(x.name == "정말 처음부터" && resets >= (ready == 0 ? 1 : 0)) && !((x.name == "처음부터" || x.name == "처음 화면") && asks >= 6) && !((x.name == "종료하기" || x.name == "다시하기") && Count(hit, x.name) >= 3)).ToList(); if (pool.Count == 0) pool = can;
                 var pick = rnd.Next(4) == 0 ? pool[rnd.Next(pool.Count)] : pool.OrderBy(x => Count(hit, x.name)).ThenBy(x => rnd.Next()).First();
                 kind = pick.name; lastPress = kind + " (" + ui.Screen + (ui.Busy ? ", 연출 중" : "") + ")"; hit[kind] = Count(hit, kind) + 1; if (kind == "정말 처음부터") resets++; if (kind == "처음부터" || kind == "처음 화면") asks++;
                 var at = new PointerEventData(EventSystem.current); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerEnterHandler); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerDownHandler); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerUpHandler); ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerClickHandler);
                 if (rnd.Next(5) == 0) { yield return null; if (pick != null && pick.isActiveAndEnabled && pick.interactable && Top(pick)) ExecuteEvents.Execute(pick.gameObject, at, ExecuteEvents.pointerClickHandler); }   // 급하게 두 번 누르는 사람
             }
-            PlayerPrefs.DeleteKey(ui.SaveKey); PlayerPrefs.Save();
+            Note("길잡이 " + PlayerPrefs.GetString(ui.GuideKey, "")); PlayerPrefs.DeleteKey(ui.GuideKey); PlayerPrefs.DeleteKey(ui.SaveKey); PlayerPrefs.Save();
             Note("누른 횟수 " + steps + " (전투 조작 " + fights + "), 지킨 밤 " + ui.Progress.Cleared.Count + ", 단추 종류 " + hit.Count + " / " + all.Count);
             Note("못 누른 것\t" + string.Join("\t", all.Where(x => !hit.ContainsKey(x)).OrderBy(x => x).ToArray())); Note("누른 것\t" + string.Join("\t", hit.Keys.ToArray())); if (!chain) Application.Quit(0);
         }
@@ -173,6 +204,11 @@ namespace Astera.UI
         static bool Top(Button b)
         {
             var hits = new List<RaycastResult>(); var c = new Vector3[4]; ((RectTransform)b.transform).GetWorldCorners(c);
+            if (Application.isBatchMode)   // 창이 없으면 그려지지 않아 클릭 판정이 비어 있다. 나중에 그리는 것이 위에 있다
+            {
+                Vector2 at = (c[0] + c[2]) / 2; var over = FindAnyObjectByType<Canvas>().rootCanvas.GetComponentsInChildren<Graphic>().LastOrDefault(g => g.raycastTarget && RectTransformUtility.RectangleContainsScreenPoint(g.rectTransform, at, null));
+                return over != null && over.gameObject == b.gameObject;
+            }
             EventSystem.current.RaycastAll(new PointerEventData(EventSystem.current) { position = (c[0] + c[2]) / 2 }, hits); return hits.Count > 0 && hits[0].gameObject == b.gameObject;
         }
 

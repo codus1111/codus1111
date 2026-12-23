@@ -66,14 +66,16 @@ namespace Astera.UI
             screen = whole;
             Ui.TextButton(screen, "중단하기", 1720, 112, 170, 54, 22, false, Pause);
             over = Ui.Node(screen, "알림판", 0, 0, 1920, 1080);
+            Guide();
         }
 
         /// 단축키: Esc 는 중단 메뉴를 열고 닫고, Space 는 차례를 끝낸다
         void Keys()
         {
             if (Screen != "전투" || b == null || Busy) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) Pause();
-            else if (Input.GetKeyDown(KeyCode.Space) && b.Phase == Phase.Act && screen.Find("중단") == null) StartCoroutine(End());
+            var help = screen.Find("도움말");
+            if (Input.GetKeyDown(KeyCode.Escape)) { if (help != null) Destroy(help.gameObject); else Pause(); }
+            else if (Input.GetKeyDown(KeyCode.Space) && b.Phase == Phase.Act && screen.Find("중단") == null && screen.Find("길잡이") == null) StartCoroutine(End());
         }
 
         void Pause()
@@ -86,6 +88,7 @@ namespace Astera.UI
             Ui.TextButton(t, "계속하기", 760, 450, 400, 96, 36, true, () => Destroy(veil.gameObject));
             Ui.TextButton(t, "다시하기", 760, 576, 400, 84, 30, false, () => { WriteLog("중단"); GiveBack(); StartCoroutine(Begin()); });
             Ui.TextButton(t, "종료하기", 760, 686, 400, 84, 30, false, () => { WriteLog("중단"); GiveBack(); Night(); });
+            Ui.TextButton(t, "게임 방법", 760, 796, 400, 84, 30, false, Help);
         }
         void GiveBack() { if (ate != "") { p.Refund(ate); ate = ""; Save(); } }
 
@@ -96,6 +99,7 @@ namespace Astera.UI
             if (stage.Twist != null) Ui.Shade(Ui.Label(screen, stage.Twist.Name + "  " + stage.Twist.Desc, 40, 116, 700, 32, 20, Ui.White));
 
             // 경계 줄다리기
+            Ui.Node(screen, "경계칸", 620, 16, 744, 84);   // 길잡이가 비출 자리
             const float cx = 960, y = 44; float half = 230, m = b.Rule("maxEdge"), at = cx + b.Edge / m * half;
             Ui.Ribbon(screen, "서울 쪽", cx - half, y, at - cx + half, 14, 0, new Color32(255, 214, 140, 255), new Color32(255, 240, 205, 255));
             Ui.Ribbon(screen, "그림자 쪽", at, y, cx + half - at, 14, 0, new Color32(96, 78, 190, 255), new Color32(36, 26, 84, 255));
@@ -200,6 +204,7 @@ namespace Astera.UI
             var v = Figure(f, root, f.Def.Id, feet, h);
             if (f.Broken) { v.Art.color = new Color(.62f, .62f, .8f, .85f); v.Tilt = -7; }
             var r = Ui.Node(root, "발밑", x, feet.y - 484, w, 560);
+            Ui.Node(r, "약점칸", 12, 466, w - 20, 80);   // 길잡이가 비출 자리
             var pad = Ui.Box(root, "적", x, feet.y - h, w, h + 60, Clear0, false);
             var say = Ui.Node(root, "예고칸", x, feet.y - h - 106, w, 110); quiet.Add(say.gameObject.AddComponent<CanvasGroup>());
 
@@ -278,6 +283,7 @@ namespace Astera.UI
         void DrawSkills()
         {
             Stock();
+            Ui.Node(screen, "기술 칸", 996, 900, 504, 160);   // 길잡이가 비출 자리
             var list = actor == null ? new List<SkillDef>() : b.Skills.Values.Where(s => s.Owner == actor.Def.Id).ToList();
             for (int i = 0; i < list.Count; i++)
             {

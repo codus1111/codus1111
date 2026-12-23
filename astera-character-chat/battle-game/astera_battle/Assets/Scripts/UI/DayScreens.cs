@@ -61,6 +61,7 @@ namespace Astera.UI
             Menu(4, "프로필", data.Titles.First(t => t.Id == p.Title).Name, false, Profile);
             Ui.TextButton(screen, "처음 화면", 70, 950, 240, 84, 28, false, Title);
             Ui.TextButton(screen, "밤으로", 1470, 950, 380, 84, 38, true, () => { stage = p.Next; Night(); });
+            Guide();
         }
         void Menu(int i, string name, string state, bool todo, Action act)
         {
@@ -159,6 +160,7 @@ namespace Astera.UI
             }
             Ui.TextButton(screen, "뒤로", 70, 950, 220, 84, 30, false, Home); k = 0;
             foreach (var other in p.Members.Where(o => o != m)) { var x = other; Ui.TextButton(screen, data.Units[other.Id].Name, 980 + k++ * 296, 950, 280, 84, 28, false, () => Person(x)); }
+            Guide();
         }
 
         // ───────── 상점 ─────────
@@ -256,6 +258,7 @@ namespace Astera.UI
             foreach (var o in data.Chapters.Where(c => c != ch)) { var go = data.Stages.Where(s => s.Chapter == o.Id && p.Open(s)).ToList(); var cb = Ui.TextButton(screen, o.Id + "장", 760 + n++ * 220, 950, 200, 84, 30, false, () => { stage = go.FirstOrDefault(s => !p.Cleared.Contains(s.Id)) ?? go[0]; Night(); }, go.Count > 0); cb.name = o.Id + "장"; if (go.Count == 0) Lock(cb.transform, 166, 29, 26); }
             Ui.TextButton(screen, "낮으로", 70, 950, 240, 84, 30, false, Home);
             Ui.TextButton(screen, "출발", 1470, 950, 380, 84, 38, true, () => StartCoroutine(Begin()));
+            Guide();
         }
 
         void Snacks()

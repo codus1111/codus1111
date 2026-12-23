@@ -89,7 +89,7 @@ namespace Astera.Battle
             foreach (var r in Rows(readTable("story")))
                 d.Story.Add(new StoryLine { Stage = r["stage"], When = r["when"], Speaker = r["speaker"], Line = r["line"] });
             foreach (var r in Rows(readTable("guide"))) d.Guides.Add(new GuideStep { Id = r["id"], When = r["when"], Target = r["target"], Act = r["act"] == "1", Title = r["title"], Text = r["text"] });
-            foreach (var l in d.Story) Need((d.Stages.Exists(x => x.Id == l.Stage) || d.Days.Exists(x => x.Id == l.Stage)) && (l.Speaker == "narr" || d.Units.ContainsKey(l.Speaker)), "story.csv", l.Line, l.Speaker);
+            foreach (var l in d.Story) Need((l.Stage == "home" || d.Stages.Exists(x => x.Id == l.Stage) || d.Days.Exists(x => x.Id == l.Stage)) && (l.Speaker == "narr" || d.Units.ContainsKey(l.Speaker)), "story.csv", l.Line, l.Speaker);
             foreach (var i in d.Items.Values) Need(d.Units.ContainsKey(i.Owner), "items.csv", i.Id, i.Owner);
             foreach (var t in d.Traits.Values) Need(d.Skills.ContainsKey(t.Skill) && d.Skills[t.Skill].Owner == t.Owner, "traits.csv", t.Id, t.Skill);
             foreach (var x in d.Days) Need(d.Units.ContainsKey(x.Owner) && (x.Gear == "" || d.Items.ContainsKey(x.Gear)) && (x.Food == "" || d.Items.ContainsKey(x.Food)), "days.csv", x.Id, x.Gear + x.Food);

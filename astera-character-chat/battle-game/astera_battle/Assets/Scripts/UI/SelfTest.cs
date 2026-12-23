@@ -52,7 +52,7 @@ namespace Astera.UI
             {
                 if (++nights > 45) { Debug.LogError("너무 오래 걸립니다."); yield break; }
                 yield return Once("낮" + nights); yield return Daytime(seed % 2 == 1, nights);
-                yield return Press("밤으로"); if (seed % 2 == 1) { var f = ui.Progress.Bag.FirstOrDefault(o => o.Count > 0 && (o.Id.StartsWith("f_") || o.Id.StartsWith("d_"))); if (f != null) { yield return Press("간식 고르기"); yield return Press("간식 " + f.Id); yield return Once("간식"); yield return Press("뒤로"); } }
+                yield return Press("메뉴 밤"); if (seed % 2 == 1) { var f = ui.Progress.Bag.FirstOrDefault(o => o.Count > 0 && (o.Id.StartsWith("f_") || o.Id.StartsWith("d_"))); if (f != null) { yield return Press("간식 고르기"); yield return Once("간식"); yield return Press("간식 " + f.Id); } }
                 yield return Once("밤" + nights); yield return Press("출발");
                 string st = ui.Battle.Stage.Id;
                 for (int guard = 0; ui.Screen != "결과"; guard++)
@@ -68,7 +68,7 @@ namespace Astera.UI
                 yield return Once("결과" + st + (ui.Battle.Phase == Phase.Won ? "" : "_패배"));
                 Note(st + ": " + ui.Battle.Phase + ", " + ui.Battle.Round + "라운드, 전투력 " + ui.Progress.Power());
                 if (seed == 4 && ui.Battle.Phase == Phase.Lost) { if (ui.Progress.Cleared.Count < 8) Debug.LogError("너무 일찍 막혔습니다."); Note("키우지 않으면 막히는 것 확인"); Application.Quit(0); yield break; }
-                yield return Press("다음 날 낮으로");
+                yield return Press("다음 날로");
                 if (seed == 0)
                 {
                     if (ui.Progress.Lost != 1 || ui.Progress.Light == 0 || ui.Progress.Day != 2) Debug.LogError("진 밤의 처리가 잘못됐습니다.");
@@ -88,18 +88,18 @@ namespace Astera.UI
                 var t = p.Today(); yield return Press("오늘의 활동"); if (n < 9) yield return Once("오늘의활동" + n); yield return Press("활동 " + t[n % t.Count].Id);
                 while (ui.Screen == "이야기") { yield return Once("활동" + n); if (Find("다음") != null) yield return Press("다음"); else yield return null; }
             }
-            var pair = ui.Progress.Data.Pairs.LastOrDefault(p.CanPair); if (pair != null && p.Pair == "") { yield return Press("오늘 밤의 짝"); yield return Press("짝 " + pair.Id); yield return Once("짝"); yield return Press("뒤로"); }
+            var pair = ui.Progress.Data.Pairs.LastOrDefault(p.CanPair); if (pair != null && p.Pair == "") { yield return Press("메뉴 짝"); yield return Press("짝 " + pair.Id); yield return Once("짝"); yield return Press("메뉴 홈"); }
             var mix = p.Bag.Where(o => o.Count > 0 && o.Id.StartsWith("f_")).Take(2).ToList();
-            if (mix.Count == 2) { yield return Press("부엌"); foreach (var o in mix) yield return Press("재료 " + o.Id); yield return Press("섞기"); yield return Once("부엌"); yield return Press("뒤로"); }
-            if (n == 2 || n == 6) { yield return Press("프로필"); yield return Press("대표 noel"); yield return Once("프로필" + n); yield return Press("뒤로"); }
-            yield return Press("상점"); if (n == 1) yield return Once("상점_첫날");
-            while (p.CanDraw) yield return Press("뽑기"); if (n % 5 == 0) yield return Once("상점" + n); yield return Press("뒤로");
+            if (mix.Count == 2) { yield return Press("메뉴 부엌"); foreach (var o in mix) yield return Press("재료 " + o.Id); yield return Press("섞기"); yield return Once("부엌"); yield return Press("메뉴 홈"); }
+            if (n == 2 || n == 6) { yield return Press("프로필"); yield return Press("대표 noel"); yield return Once("프로필" + n); yield return Press("메뉴 홈"); }
+            yield return Press("메뉴 상점"); if (n == 1) yield return Once("상점_첫날");
+            while (p.CanDraw) yield return Press("뽑기"); if (n % 5 == 0) yield return Once("상점" + n); yield return Press("메뉴 홈");
             foreach (var m in p.Members.OrderBy(x => x.Level).ToList())
             {
                 yield return Press("인물 " + m.Id); if (p.CanRaise(m)) yield return Press("성장");
                 if (p.CanTrait(m) && m.Trait == "") yield return Press("특기 " + (m.Id == "serafin" ? "t_finish" : m.Id == "kaien" ? "t_rush" : m.Id == "noel" ? "t_over" : "t_note"));
                 var o = p.Bag.FirstOrDefault(x => x.Id == m.Gear); if (o != null && p.CanPlus(o)) yield return Press("강화 " + o.Id);
-                if (n % 5 == 0) yield return Once("인물" + n + "_" + m.Id); yield return Press("뒤로");
+                if (n % 5 == 0) yield return Once("인물" + n + "_" + m.Id); yield return Press("메뉴 홈");
             }
         }
 
@@ -121,15 +121,15 @@ namespace Astera.UI
                     if (open.Count == 0 || read && open.Count > 1) { Debug.LogError("길잡이가 막는 곳이 잘못됐습니다."); yield break; }
                     yield return Press(open.OrderBy(x => x.name.StartsWith("기술 ") && !x.name.EndsWith("basic") || x.name == "약속 안 함" ? 1 : 0).First().name); continue;
                 }
-                if (ui.Screen == "결과") yield return Press("다음 날 낮으로");
-                else if (ui.Screen == "인물") yield return Press("뒤로");
-                else if (ui.Screen == "낮") yield return Press("밤으로"); else if (ui.Screen == "밤") yield return Press("출발");
+                if (ui.Screen == "결과") yield return Press("다음 날로");
+                else if (ui.Screen == "인물") yield return Press("메뉴 홈");
+                else if (ui.Screen == "낮") yield return Press("메뉴 밤"); else if (ui.Screen == "밤") yield return Press("출발");
                 else if (ui.Battle.Phase == Phase.Promise) yield return Press("약속 " + Pick(ui.Battle)); else yield return PlayAct(ui.Battle, "9");
             }
             var got = done(); if (got.Distinct().Count() != got.Length) Debug.LogError("같은 길잡이가 두 번 나왔습니다."); Note("순서 " + string.Join(" ", got));
             ui.Title(); yield return Once("제목"); yield return Press("시작하기"); if (Find("길잡이 끄기") != null) Debug.LogError("처음부터 다시 했더니 길잡이가 또 나옵니다.");
             ui.Title(); yield return Press("게임 방법"); yield return Once("게임방법"); yield return Press("길잡이 다시 켜기"); yield return Press("시작하기"); if (Find("길잡이 끄기") == null) Debug.LogError("다시 켰는데 길잡이가 안 나옵니다.");
-            yield return Press("길잡이 끄기"); yield return Press("밤으로"); if (Find("길잡이 끄기") != null) Debug.LogError("껐는데 길잡이가 또 나옵니다.");
+            yield return Press("길잡이 끄기"); yield return Press("메뉴 밤"); if (Find("길잡이 끄기") != null) Debug.LogError("껐는데 길잡이가 또 나옵니다.");
             PlayerPrefs.DeleteKey(ui.GuideKey); PlayerPrefs.Save(); Note("길잡이 확인 완료"); Application.Quit(0);
         }
 
@@ -139,7 +139,7 @@ namespace Astera.UI
             if (seed == 2007)   // 2-7: 파수가 붙인 감시 표식과 다음 라운드 기사의 예고를 찍는다
             {
                 yield return Press("시작하기"); foreach (var x in ui.Progress.Data.Stages.Take(11)) ui.Progress.Cleared.Add(x.Id); foreach (var m in ui.Progress.Members) m.Level = 6;
-                yield return Press("밤으로"); yield return Press("출발");
+                yield return Press("메뉴 밤"); yield return Press("출발");
                 while (ui.Screen == "이야기") { if (Find("건너뛰기") != null) yield return Press("건너뛰기"); else yield return null; }
                 while (ui.Busy) yield return null; yield return Press("약속 " + ui.Battle.Offers[0].Id); yield return Press("우리 차례 끝내기");
                 while (ui.Battle.Round < 2 || ui.Busy || ui.Screen == "이야기") { if (Find("건너뛰기") != null) yield return Press("건너뛰기"); else yield return null; }
@@ -147,9 +147,9 @@ namespace Astera.UI
                 Note("밤 " + ui.Battle.Stage.Id + " 표식 " + string.Join(",", ui.Battle.Party.Where(u => u.Watched).Select(u => u.Def.Name)) + " 기사 " + ui.Battle.Foes.First(f => f.Def.Id == "knight").Intent.Name);
                 yield return Once("표식"); Application.Quit(0); yield break;
             }
-            yield return Press("시작하기"); ui.Progress.Light = 128; ui.Progress.Money = 24; yield return Press("프로필"); yield return Press("뒤로"); yield return Once("낮");
-            yield return Press("오늘의 활동"); yield return Once("활동"); yield return Press("뒤로"); yield return Press("인물 serafin"); yield return Once("인물"); yield return Press("뒤로");
-            yield return Press("상점"); yield return Once("상점"); yield return Press("뒤로"); yield return Press("밤으로"); yield return Once("밤"); yield return Press("출발");
+            yield return Press("시작하기"); ui.Progress.Light = 128; ui.Progress.Money = 24; yield return Press("프로필"); yield return Press("메뉴 홈"); yield return Once("낮");
+            yield return Press("오늘의 활동"); yield return Once("활동"); yield return Press("메뉴 홈"); yield return Press("인물 serafin"); yield return Once("인물"); yield return Press("메뉴 홈");
+            yield return Press("메뉴 상점"); yield return Once("상점"); yield return Press("메뉴 홈"); yield return Press("메뉴 밤"); yield return Once("밤"); yield return Press("출발");
             while (ui.Screen == "이야기") { if (Find("건너뛰기") != null) yield return Press("건너뛰기"); else yield return null; }
             while (ui.Busy) yield return null; yield return Once("약속"); yield return Press("약속 " + ui.Battle.Offers[0].Id); yield return Once("차례");
             Application.Quit(0);
@@ -198,7 +198,7 @@ namespace Astera.UI
         static int Count(Dictionary<string, int> d, string k) { int v; return d.TryGetValue(k, out v) ? v : 0; }
         static bool Locked(string n, Progress p)
         {
-            if (n.StartsWith("밤 ")) return !p.Open(p.Data.Stages.First(s => s.Id == n.Substring(2)));
+            if (n.StartsWith("밤 ") && n != "밤 고르기") return !p.Open(p.Data.Stages.First(s => s.Id == n.Substring(2)));
             if (n == "2장") return !p.Cleared.Contains("1-5"); return n == "3장" && !p.Cleared.Contains("2-7");
         }
         static bool Top(Button b)
@@ -217,7 +217,7 @@ namespace Astera.UI
         {
             ui.speed = 1; var module = FindAnyObjectByType<StandaloneInputModule>(); module.inputOverride = module.gameObject.AddComponent<NoMouse>();   // 진짜 마우스가 끼어들지 않게
             yield return Point("시작하기", true, false); yield return Press("시작하기"); if (Feel.Hot != null) Debug.LogError("화면이 바뀌었는데 손가락 커서가 남았습니다: " + Feel.Hot.name);
-            yield return Point("인물 serafin", true); yield return Press("오늘의 활동"); yield return Point("활동 work", false); yield return Press("뒤로"); yield return Press("밤으로"); yield return Point("밤 1-1", true); yield return Point("밤 1-2", false); yield return Point("출발", true); ui.speed = 30; yield return Press("출발"); yield return Point("다음", true);
+            yield return Point("인물 serafin", true); yield return Press("오늘의 활동"); yield return Point("활동 work", false); yield return Press("메뉴 홈"); yield return Press("메뉴 밤"); yield return Point("밤 1-1", true); yield return Point("밤 1-2", false); yield return Point("출발", true); ui.speed = 30; yield return Press("출발"); yield return Point("다음", true);
             while (ui.Screen == "이야기") { if (Find("다음") != null) yield return Press("다음"); else yield return null; }
             var b = ui.Battle; yield return Point("약속 " + b.Offers[0].Id, true); yield return Point("적 0", false);
             yield return Press("약속 " + b.Offers[0].Id); yield return Press("아군 serafin"); yield return Press("기술 s_basic"); yield return Point("기술 s_basic", true); yield return Point("적 0", true);
@@ -244,7 +244,7 @@ namespace Astera.UI
         IEnumerator Film()
         {
             ui.speed = 30; yield return Press("시작하기"); foreach (var id in "1-1 1-2 1-3 1-4 1-5 2-1 2-2 2-3 2-4 2-5 2-6 2-7 3-1 3-2 3-3 3-4 3-5 3-6 3-7".Split(' ')) if (seed % 2 == 1 || id[0] == '1' || id[0] == '2' && id != "2-7") ui.Progress.Cleared.Add(id);
-            foreach (var m in ui.Progress.Members) m.Level = seed % 2 == 0 ? 6 : 9; yield return Press("밤으로"); yield return Press("출발");
+            foreach (var m in ui.Progress.Members) m.Level = seed % 2 == 0 ? 6 : 9; yield return Press("메뉴 밤"); yield return Press("출발");
             float end = Time.time + 45; int n = 0;
             while (Time.time < end && ui.Screen != "결과")
             {

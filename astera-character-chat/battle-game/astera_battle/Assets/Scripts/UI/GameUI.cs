@@ -57,7 +57,7 @@ namespace Astera.UI
         // ───────── 제목 ─────────
         void Title(bool sure)
         {
-            Clear("제목");
+            Clear("제목"); stage = null; who = "";
             Ui.Picture(screen, "title", 0, 0, 1920, 1080, .15f);
             Veil(.02f, .02f, .08f, .12f); Ui.Shade(screen, 480, 600, new Color(.02f, .02f, .08f, 0), new Color(.02f, .02f, .08f, .95f));
             Ui.Picture(screen, "logo", 54, 640, 900, 360);   // Sim/make_logo.py
@@ -164,7 +164,7 @@ namespace Astera.UI
             var dealt = b.Events.Where(e => e.Type == "hit" && e.Src != null && e.Src.Def.Side == "ally").GroupBy(e => e.Src.Def.Name).Select(x => new { x.Key, Sum = x.Sum(e => e.Amount) }).OrderByDescending(x => x.Sum).FirstOrDefault();
             int blocked = b.Events.Where(e => e.Type == "hit" && e.Text == "guard").Sum(e => e.Amount);
             if (dealt != null) Ui.Label(screen, "가장 큰 피해  " + dealt.Key + " " + dealt.Sum + (blocked > 0 ? "      카이엔이 대신 맞은 피해  " + blocked : ""), 0, 584, 1920, 34, 22, Ui.Dim, TextAnchor.MiddleCenter);
-            Ui.TextButton(screen, "다음 날 낮으로", 730, 640, 460, 96, 36, true, Home);
+            Ui.TextButton(screen, "다음 날로", 730, 640, 460, 96, 36, true, () => { stage = null; Home(); });
         }
     }
 }

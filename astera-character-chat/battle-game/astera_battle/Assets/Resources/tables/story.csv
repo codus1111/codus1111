@@ -102,3 +102,15 @@ iris1,day,narr,새벽 창고. 이리스가 푸딩 두 개를 나란히 놓고 �
 iris1,day,iris,재고 점검입니다. 캐러멜이 아주… 부드럽습니다. …재고가 부드럽다는 뜻입니다.
 iris1,day,iris,보셨습니까. 그렇다면 협조하십시오. 별점은 혼자 매기면 공정하지 않습니다.
 iris1,day,iris,1. 드십시오. 2. 이 수첩은 기밀입니다.
+home,first,serafin,계약자. 오늘 밤에 나가는 거지? 나는 준비됐어.
+home,first,kaien,계약자 님. 첫날이라고 긴장했어? 앞은 내가 설게.
+home,first,noel,저… 마법진 세 번 확인했어요. 아마 괜찮을 거예요!
+home,first,iris,보고. 오늘 밤 망원역에 균열이 있습니다.
+home,rest,serafin,낮이 길어. 같이 붕어빵 먹으러 갈래?
+home,rest,kaien,밤까지 시간 있어. 오늘은 누구랑 보낼 거야?
+home,rest,noel,오늘 낮에는 뭐 할까요? 도서관도 좋고… 어디든 좋아요!
+home,rest,iris,보고. 오늘의 활동이 아직 비어 있습니다.
+home,ready,serafin,해가 졌어. 가자. 약속 지키러.
+home,ready,kaien,준비 끝났지? 등 뒤는 걱정하지 마.
+home,ready,noel,저… 이번에는 안 떨게요. 조금만 떨게요!
+home,ready,iris,보고. 낮 일정이 모두 끝났습니다. 출발을 권합니다.

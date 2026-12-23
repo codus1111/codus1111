@@ -8,6 +8,7 @@ R = pathlib.Path(__file__).resolve().parents[2]
 SRC, OUT = R / 'portfolio_com2us/img', R / 'astera_battle/Assets/Resources/art'
 COL = {'serafin': (170, 222, 255), 'kaien': (70, 120, 250), 'noel': (178, 110, 250), 'iris': (40, 200, 130)}
 ORIGIN = {'serafin': 'serafin_sword', 'kaien': 'kaien_origin', 'noel': 'noel_origin', 'iris': 'iris_origin'}
+DAY = ('serafin_day', 'kaien_day', 'noel_day', 'iris_day')   # 낮 옷. 배경을 이미 뺀 그림이 art_src 에 있다
 # 확실히 인물인 안쪽. 가장자리는 배경과의 색 차이로 정한다.
 CORE = {
     'serafin': [(360, 40), (450, 110), (470, 300), (510, 400), (560, 440), (600, 580), (640, 760), (670, 1052), (40, 1052), (70, 760), (120, 580), (160, 440), (210, 400), (255, 300), (270, 110)],
@@ -36,6 +37,10 @@ def cutout(name):
     rgb = np.clip((im - bg * (1 - a[..., None])) / np.maximum(a, .2)[..., None], 0, 255)
     a = a * np.clip((1 - np.arange(H) / H) / .12, 0, 1)[:, None]
     out = Image.fromarray(np.dstack([rgb, a * 255]).astype('uint8'), 'RGBA'); out.save(OUT / (name + '.png')); return out
+
+def ready(name):   # 배경을 이미 뺀 그림. 크기를 맞추고 아래와 잘린 옆만 부드럽게 푼다
+    im = Image.open(R / 'astera_battle/Sim/art_src' / (name + '.webp')).convert('RGBA').resize((720, 1052), Image.LANCZOS); a = np.array(im, float)
+    a[..., 3] *= np.clip((1 - np.arange(1052) / 1052) / .12, 0, 1)[:, None] * np.clip((.5 - np.abs(np.arange(720) / 719 - .5)) / .05, 0, 1); Image.fromarray(a.astype('uint8'), 'RGBA').save(OUT / (name + '.png'))
 
 S = 4   # 선을 매끈하게 그리려고 네 배로 그린다
 def layer(n, draw):
@@ -113,6 +118,7 @@ def e_scale(d, n):
 
 if __name__ == '__main__':
     for n in ORIGIN: cutout(n)
+    for n in DAY: ready(n)
     icon('s_basic', 'serafin', 'serafin_sword', 362, 620, 170, g_slash)
     icon('s_cleave', 'serafin', 'serafin_sword', 362, 800, 150, g_cross)
     icon('s_rain', 'serafin', 'serafin_sword', 600, 700, 200, g_rain)

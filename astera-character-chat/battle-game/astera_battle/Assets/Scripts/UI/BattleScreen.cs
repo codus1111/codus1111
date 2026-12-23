@@ -72,6 +72,7 @@ namespace Astera.UI
         /// 단축키: Esc 는 중단 메뉴를 열고 닫고, Space 는 차례를 끝낸다
         void Keys()
         {
+            if (Input.GetKeyDown(KeyCode.Escape) && Screen != "이야기" && screen != null && screen.Find("메뉴 홈") != null && screen.Find("길잡이") == null) { Home(); return; }   // 전투 밖에서는 홈으로
             if (Screen != "전투" || b == null || Busy) return;
             var help = screen.Find("도움말");
             if (Input.GetKeyDown(KeyCode.Escape)) { if (help != null) Destroy(help.gameObject); else Pause(); }

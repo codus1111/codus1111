@@ -74,8 +74,8 @@ namespace Astera.UI
             Ui.Serif(t, "게임 방법", 70, 40, 800, 70, 52, Ui.White);
             foreach (var g in data.Guides.Where(g => g.Title != ""))
             {
-                var c = Ui.Node(t, "방법", 70 + k % 2 * 900, 140 + k++ / 2 * 156, 880, 144); Ui.Ribbon(c, "바탕", 0, 0, 880, 144, 0, Card0, Card1);
-                Ui.Serif(c, g.Title, 24, 10, 800, 40, 27, Ui.Gold); Ui.Label(c, g.Text, 24, 52, 832, 90, 21, Ui.White);
+                var c = Ui.Node(t, "방법", 70 + k % 2 * 900, 136 + k++ / 2 * 134, 880, 124); Ui.Ribbon(c, "바탕", 0, 0, 880, 124, 0, Card0, Card1);
+                Ui.Serif(c, g.Title, 24, 6, 800, 40, 26, Ui.Gold); Ui.Label(c, g.Text, 24, 48, 832, 70, 21, Ui.White);
             }
             Ui.TextButton(t, "닫기", 1470, 950, 380, 84, 34, true, () => Drop(veil.rectTransform));
             Ui.TextButton(t, "길잡이 다시 켜기", 70, 950, 320, 84, 26, false, () => { PlayerPrefs.SetString(GuideKey, ""); PlayerPrefs.Save(); Drop(veil.rectTransform); });

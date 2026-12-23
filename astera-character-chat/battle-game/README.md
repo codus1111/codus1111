@@ -20,9 +20,9 @@
 
 밤에는 싸워서 **아스테르**를 얻어 사람을 키우고, 낮에는 함께 시간을 보내 **은화**를 얻어 물건을 산다.
 
-| 낮 | 인물 | 밤 고르기 |
+| 홈 | 인물 | 밤 고르기 |
 | :---: | :---: | :---: |
-| ![낮](astera_battle/Docs/game/day.png) | ![인물](astera_battle/Docs/game/person.png) | ![밤](astera_battle/Docs/game/night.png) |
+| ![홈](astera_battle/Docs/game/day.png) | ![인물](astera_battle/Docs/game/person.png) | ![밤](astera_battle/Docs/game/night.png) |
 
 ## 숫자로 확인한 것
 

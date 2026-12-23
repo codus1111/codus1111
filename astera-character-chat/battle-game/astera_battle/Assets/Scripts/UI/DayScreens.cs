@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
 using Astera.Battle;
 using UnityEngine;
@@ -21,26 +22,30 @@ namespace Astera.UI
             Ui.Label(screen, sub, 70, 108, 1300, 40, 25, Ui.Dim);
             Ui.Picture(screen, "aster", 1384, 46, 48, 48); Ui.Picture(screen, "coin", 1636, 48, 44, 44);
             Ui.Bold(screen, "아스테르 " + p.Light, 1438, 48, 200, 44, 30, Ui.Gold); Ui.Bold(screen, Coin(p.Money), 1688, 48, 200, 44, 30, Ui.White);
-            Tabs(name == "낮" || name == "프로필" ? "홈" : name == "간식" ? "밤" : name);
+            if (name != "낮") Tabs(name == "프로필" ? "홈" : name == "간식" ? "밤" : name);
         }
 
-        /// 전투 밖의 모든 화면 아래에 늘 있는 메뉴. 지금 있는 곳은 금색, 할 일이 남은 곳은 별이 붙는다.
-        void Tabs(string here)
+        /// 옮겨 갈 수 있는 곳. 홈에서는 오른쪽 묶음으로, 다른 화면에서는 오른쪽 아래에 작게 띄운다. Todo 면 별이 붙는다.
+        (string Name, bool Todo, Action Go)[] Places()
         {
-            var acts = new (string Name, bool Todo, Action Go)[]
+            return new (string, bool, Action)[]
             {
-                ("홈", false, Home), ("인물", p.Members.Any(NeedsCare), () => Person(p.Members.First(m => m.Id == (who == "" ? p.Face : who)))),
+                ("홈", false, Home), ("인물", p.Members.Any(NeedsCare), () => Person(p.Members.FirstOrDefault(m => m.Id == (who == "" ? p.Face : who)) ?? p.Members[0])),
                 ("활동", !p.Rested, Activities), ("짝", p.Pair == "" && data.Pairs.Any(p.CanPair), Pairing),
                 ("부엌", false, () => { drawn = mixA = mixB = ""; Kitchen(); }), ("상점", false, () => { drawn = ""; Shop(); }), ("밤", false, () => { stage = stage ?? p.Next; Night(); }),
             };
-            const float W = 1920 / 7f;
-            for (int i = 0; i < acts.Length; i++)
+        }
+        static readonly Dictionary<string, string> Icons = new Dictionary<string, string> { { "홈", "m_home" }, { "인물", "m_people" }, { "활동", "m_day" }, { "짝", "m_pair" }, { "부엌", "m_cook" }, { "상점", "m_shop" }, { "밤", "m_night" } };
+        void Tabs(string here)
+        {
+            var all = Places(); const float W = 116; float x = 1850 - W * all.Length;
+            Ui.Ribbon(screen, "메뉴판", x - 60, 988, 1920 - x + 60, 80, 24, new Color(.045f, .055f, .13f, .92f), new Color(.045f, .055f, .13f, .92f));
+            foreach (var a in all)
             {
-                bool on = acts[i].Name == here; var g = Ui.Ribbon(screen, "메뉴", i * W, 984, W, 96, 0, on ? On0 : new Color32(9, 11, 26, 250), on ? On1 : new Color32(9, 11, 26, 250)); var t = g.transform;
-                Ui.Box(t, "선", 0, 0, W, on ? 3 : 1, on ? Ui.Gold : new Color(.6f, .68f, .9f, .3f), false);
-                Ui.Serif(t, acts[i].Name, 0, 0, W, 94, 30, on ? Ui.Gold : Ui.White, TextAnchor.MiddleCenter);
-                if (acts[i].Todo) Ui.Picture(t, "bond", W / 2 + 38, 18, 26, 26).color = Ui.Gold;
-                Ui.Click(g, "메뉴 " + acts[i].Name, acts[i].Go);
+                bool on = a.Name == here; var g = Ui.Box(screen, "메뉴", x, 992, W, 72, on ? new Color(.2f, .26f, .52f, .9f) : Clear0); var t = g.transform; x += W;
+                Ui.Picture(t, Icons[a.Name], W / 2 - 17, 7, 34, 34).color = on ? Ui.Gold : Ui.White; Ui.Label(t, a.Name, 0, 42, W, 28, 19, on ? Ui.Gold : Ui.White, TextAnchor.MiddleCenter);
+                if (a.Todo) Ui.Picture(t, "bond", W / 2 + 20, 4, 20, 20).color = Ui.Gold;
+                Ui.Click(g, "메뉴 " + a.Name, a.Go);
             }
         }
         bool NeedsCare(Member m) { return p.CanRaise(m) || p.CanTrait(m) && m.Trait == "" && !p.Both(m); }
@@ -62,44 +67,51 @@ namespace Astera.UI
         }
 
         // ───────── 홈 ─────────
-        /// 여기서 바로 밤으로 나갈 수 있다. 왼쪽은 대표 인물, 오른쪽은 오늘 밤과 네 사람과 낮의 활동
+        /// 셰어하우스 거실. 방과 대표 인물이 화면을 다 쓰고, 단추는 모서리와 오른쪽 묶음에만 둔다. 밤으로 나가는 단추가 가장 크다.
         void Home()
         {
             Save();
-            Page("낮", "day_home", .5f, p.Day + "일째  <size=26>" + Ui.Hex(Ui.Gold, data.Titles.First(t => t.Id == p.Title).Name) + "</size>", "지킨 밤 " + p.Cleared.Count + " / " + data.Stages.Count + "     모은 별 " + (p.Cleared.Count + p.Stars.Count) + " / " + data.Stages.Count * 3);
-            Ui.TextButton(screen, "처음 화면", 1690, 104, 170, 50, 21, false, Title);
+            bool all = p.Face == "all"; string talker = all ? p.Members[p.Day % p.Members.Count].Id : p.Face;   // 다 함께면 날마다 다른 사람이 말한다
+            Page("낮", all ? "home_all" : "home", 0, "", ""); Color c = Ui.Star(data.Units[talker].Star), night = new Color(.03f, .04f, .1f, .86f), line = new Color(.7f, .77f, .98f, .3f);
+            bool cut = p.Face == "kaien" || p.Face == "iris";   // 원본이 정수리에서 잘린 그림은 화면 위 끝에 붙인다
+            if (!all) Ui.Picture(screen, p.Face + "_day", 300, cut ? -38 : 70, 860, cut ? 1250 : 1170, 0, true).transform.SetSiblingIndex(2);   // 배경 바로 앞, 글자 뒤
+            Ui.Ribbon(screen, "재화판", 1350, 40, 510, 60, 0, Ui.A(night, .7f), Ui.A(night, .7f)).transform.SetSiblingIndex(all ? 2 : 3);
 
-            Ui.Picture(screen, p.Face + "_day", 60, 150, 860, 820, 0, true); Color c = Ui.Star(data.Units[p.Face].Star);
-            var say = Ui.Ribbon(screen, "한마디", 60, 806, 860, 144, 0, new Color(.03f, .04f, .1f, .94f), new Color(.03f, .04f, .1f, .8f)).transform; Ui.Ribbon(say, "선", 0, 0, 860, 3, 0, c, Ui.A(c, 0));
-            Ui.Serif(say, data.Units[p.Face].Name, 28, 16, 400, 46, 32, c);
-            string mood = p.Nights == 0 ? "first" : p.Rested ? "ready" : "rest"; Ui.Label(say, data.Story.First(l => l.Stage == "home" && l.When == mood && l.Speaker == p.Face).Line, 28, 74, 810, 60, 27, Ui.White);
-            Ui.TextButton(say, "프로필", 690, 14, 150, 46, 21, false, Profile);
+            // 왼쪽 위: 나. 누르면 프로필
+            var me = Ui.Ribbon(screen, "나", 96, 40, 400, 104, 26, night, Ui.A(night, .7f)); var t = me.transform; Ui.Picture(screen, "face_" + p.Face, 40, 32, 120, 120);
+            Ui.Serif(t, p.Day + "일째", 80, 8, 150, 50, 32, Ui.White); Ui.Label(t, data.Titles.First(x => x.Id == p.Title).Name, 196, 20, 186, 34, 21, Ui.Gold, TextAnchor.UpperRight);
+            Ui.Box(t, "막대", 80, 64, 200, 8, new Color(1, 1, 1, .16f), false); Ui.Box(t, "막대", 80, 64, 200f * p.Cleared.Count / data.Stages.Count, 8, Ui.Gold, false); Ui.Label(t, "지킨 밤 " + p.Cleared.Count + " / " + data.Stages.Count, 80, 74, 220, 28, 18, Ui.White);
+            Ui.Click(me, "프로필", Profile);
 
-            const float X = 960, W = 890; var s = stage ?? p.Next; bool again = p.Cleared.Contains(s.Id);
-            var r = Ui.Node(screen, "오늘 밤", X, 170, W, 404); Ui.Picture(r, "seoul" + s.Chapter, 0, 0, W, 404, .4f).color = new Color(.5f, .52f, .66f); Ui.Ribbon(r, "그늘", 0, 0, W, 404, 0, new Color(.03f, .04f, .1f, .9f), new Color(.03f, .04f, .1f, .3f)); Ui.Frame(r, W, 404, new Color(.6f, .68f, .9f, .3f));
-            Ui.Serif(r, "오늘 밤", 28, 18, 300, 36, 24, Ui.Gold); Ui.Serif(r, s.Id + "  " + s.Name, 28, 52, 700, 60, 42, Ui.White);
-            Ui.Label(r, (again ? Ui.Hex(Ui.Gold, new string('★', p.StarCount(s)) + new string('☆', 3 - p.StarCount(s))) + "   " : "") + (s.Twist != null ? s.Twist.Name + "  " + s.Twist.Desc : data.Chapters.First(x => x.Id == s.Chapter).Name), 30, 116, 820, 34, 22, Ui.Dim);
-            var foes = s.Waves.SelectMany(v => v).ToList(); float step = Mathf.Min(130, 430f / foes.Count);
-            for (int i = 0; i < foes.Count; i++) { float h = foes[i] == "shard" ? 100 : foes[i] == "boss" ? 160 : 140; Ui.Picture(r, foes[i], W - 24 - (foes.Count - i) * step, 288 - h, step, h, 0, true); }
-            Ui.Bold(r, Powers(s), 28, 238, 420, 40, 25, Ui.White);
-            var pair = data.Pairs.FirstOrDefault(y => y.Id == p.Pair);
-            Ui.Label(r, "간식  " + (p.Food == "" ? "먹지 않음" : data.Items[p.Food].Name) + "\n짝  " + (pair == null ? "없음" : pair.Name), 28, 296, 360, 80, 23, Ui.White);
-            Ui.TextButton(r, "밤 고르기", 396, 306, 170, 72, 23, false, () => { stage = s; Night(); });
-            Ui.TextButton(r, "출발", 586, 300, 280, 84, 38, true, () => { stage = s; StartCoroutine(Begin()); });
-
-            int k = 0;
-            foreach (var m in p.Members)
+            // 왼쪽: 가끔 들르는 곳
+            var go = Places().ToDictionary(x => x.Name); int k = 0;
+            Action<string, string, string, bool, Action> round = (name, key, icon, todo, act) =>
             {
-                var u = data.Units[m.Id]; Color star = Ui.Star(u.Star); var x = m;
-                var g = Ui.Ribbon(screen, "칸", X + k++ * 226, 594, 212, 232, 0, Ui.A(Color.Lerp(star, Color.black, .72f), .95f), Card1); var t = g.transform;
-                Ui.Picture(t, m.Id + "_day", 0, 0, 212, 128, .12f); Ui.Ribbon(t, "선", 0, 128, 212, 3, 0, star, Ui.A(star, 0)); Ui.Picture(t, "star_" + m.Id, 164, 84, 42, 42);
-                Ui.Serif(t, u.Name, 12, 134, 120, 36, 25, Ui.White); Ui.Bold(t, "레벨 " + m.Level, 100, 138, 100, 30, 20, Ui.White, TextAnchor.UpperRight); Ui.Label(t, "전투력 " + p.Power(m), 12, 168, 188, 28, 19, Ui.Dim);
-                if (NeedsCare(m)) Ui.Serif(t, p.CanRaise(m) ? "성장할 수 있음" : "특기를 고를 수 있음", 12, 194, 192, 30, 19, Ui.Gold);
-                Ui.Click(g, "인물 " + m.Id, () => Person(x));
-            }
-            var day = Ui.Ribbon(screen, "칸", X, 846, W, 104, 0, p.Rested ? Card0 : On0, p.Rested ? Card1 : On1); Ui.Frame(day.transform, W, 104, p.Rested ? new Color(.6f, .68f, .9f, .16f) : Ui.A(Ui.Gold, .6f));
-            Ui.Serif(day.transform, "오늘의 활동", 28, 12, 400, 44, 28, p.Rested ? Ui.Dim : Ui.Gold); Ui.Label(day.transform, p.Nights == 0 ? "첫 밤을 보낸 다음 날부터 고를 수 있습니다." : p.Rested ? "오늘은 마쳤습니다. 준비가 되면 밤으로 나가세요." : "아직 안 했습니다. 누구와 낮을 보낼지 고르세요.", 28, 58, 830, 36, 22, Ui.White);
-            Ui.Click(day, "오늘의 활동", Activities);
+                float y = 186 + k++ * 128; var g = Ui.Picture(screen, "m_disc", 56, y, 84, 84); g.color = Ui.A(night, .9f); Ui.Picture(g.transform, "m_ring", 0, 0, 84, 84).color = Ui.A(Ui.Gold, .75f); Ui.Picture(g.transform, icon, 20, 20, 44, 44);
+                if (todo) Ui.Picture(g.transform, "bond", 62, -4, 26, 26).color = Ui.Gold; Ui.Serif(screen, name, 28, y + 82, 140, 32, 21, Ui.White, TextAnchor.UpperCenter); Ui.Click(g, key, act);
+            };
+            foreach (var n in new[] { "상점", "부엌", "짝" }) round(n, "메뉴 " + n, Icons[n], go[n].Todo, go[n].Go);
+            round("처음 화면", "처음 화면", "m_exit", false, Title);
+
+            // 아래: 대표 인물의 한마디
+            string mood = p.Nights == 0 ? "first" : p.Rested ? "ready" : "rest"; var say = Ui.Ribbon(screen, "한마디", 230, 900, 940, 116, 0, night, Ui.A(night, .1f)).transform; Ui.Box(say, "선", 0, 0, 4, 116, c, false);
+            Ui.Serif(say, data.Units[talker].Name, 30, 12, 400, 40, 27, c); Ui.Label(say, data.Story.First(l => l.Stage == "home" && l.When == mood && l.Speaker == talker).Line, 30, 58, 880, 44, 28, Ui.White);
+
+            // 오른쪽: 매일 하는 일. 자주 누를수록 크다
+            const float X = 1270, W = 590; var s = stage ?? p.Next;
+            Func<string, float, float, float, float, string, RectTransform> tile = (key, x, y, w, h, art) =>
+            {
+                var g = Ui.Ribbon(screen, "단추", x, y, w, h, 0, night, night); if (art != "") Ui.Picture(g.transform, art, 0, 0, w, h, .35f).color = new Color(.78f, .8f, .92f);
+                Ui.Ribbon(g.transform, "그늘", 0, 0, w, h, 0, night, Ui.A(night, .1f)); Ui.Frame(g.transform, w, h, key == "출발" ? Ui.Gold : line);
+                string n = key.Replace("메뉴 ", ""); if (go.ContainsKey(n) && go[n].Todo) Ui.Picture(g.transform, "bond", w - 40, 12, 28, 28).color = Ui.Gold;
+                Ui.Click(g, key, key == "출발" ? () => { stage = s; StartCoroutine(Begin()); } : go[n].Go); return g.rectTransform;
+            };
+            var r = tile("출발", X, 392, W, 250, "seoul" + s.Chapter);
+            Ui.Serif(r, "오늘 밤   " + s.Id, 30, 24, 400, 36, 24, Ui.Gold); Ui.Serif(r, s.Name, 30, 60, 530, 56, 40, Ui.White); Ui.Bold(r, Powers(s), 30, 126, 530, 36, 22, Ui.White);
+            Ui.Serif(r, "출발", 30, 166, W - 94, 70, 52, Ui.Gold, TextAnchor.MiddleRight); Ui.Picture(r, "bond", W - 56, 188, 30, 30).color = Ui.Gold;
+            r = tile("메뉴 인물", X, 656, 346, 170, ""); Ui.Serif(r, "인물", 26, 18, 200, 48, 34, Ui.White); k = 0; foreach (var m in p.Members) Ui.Picture(r, "face_" + m.Id, 22 + k++ * 77, 84, 68, 68);
+            r = tile("메뉴 활동", X + 360, 656, 230, 170, "day_cafe"); Ui.Serif(r, "활동", 24, 18, 160, 48, 34, Ui.White); Ui.Label(r, p.Nights == 0 ? "내일부터" : p.Rested ? "오늘은 마침" : "하루에 한 번", 26, 124, 190, 32, 20, p.Rested ? Ui.Dim : Ui.Gold);
+            r = tile("메뉴 밤", X, 840, W, 92, ""); Ui.Picture(r, "m_night", 26, 24, 44, 44); Ui.Serif(r, "밤 고르기", 88, 20, 240, 50, 30, Ui.White); Ui.Label(r, "모은 별 " + (p.Cleared.Count + p.Stars.Count) + " / " + data.Stages.Count * 3, W - 270, 30, 240, 36, 22, Ui.Gold, TextAnchor.UpperRight);
             Guide();
         }
         /// 권장보다 10% 안쪽으로 모자라면 금색, 더 모자라면 빨강
@@ -249,12 +261,14 @@ namespace Astera.UI
         void Profile()
         {
             Save();
-            Page("프로필", "day_home", .78f, "계약자 프로필", "대표 인물과 칭호를 고릅니다. 전투력에는 영향을 주지 않습니다."); int k = 0;
-            Ui.Picture(screen, p.Face + "_day", 40, 160, 560, 780, 0, true);
+            Page("프로필", "day_home", .78f, "계약자 프로필", "홈에 있을 사람과 칭호를 고릅니다. 전투력에는 영향을 주지 않습니다."); int k = 0;
+            if (p.Face == "all") { var g = Ui.Picture(screen, "home_all", 50, 290, 550, 407); g.uvRect = new Rect(0, 0, .76f, 1); Ui.Frame(g.transform, 550, 407, Ui.A(Ui.Gold, .6f)); }   // 사람이 있는 왼쪽만
+            else Ui.Picture(screen, p.Face + "_day", 40, 160, 560, 780, 0, true);
             const float X = 640; Ui.Serif(screen, data.Titles.First(t => t.Id == p.Title).Name, X, 176, 1200, 60, 44, Ui.Gold);
             Ui.Label(screen, p.Day + "일째    나간 밤 " + p.Nights + "번    지킨 밤 " + p.Cleared.Count + " / " + data.Stages.Count + "    지킨 약속 " + p.Kept + "번    돌아선 밤 " + p.Lost + "번", X, 246, 1200, 40, 25, Ui.White);
             Ui.Serif(screen, "대표 인물", X, 312, 400, 50, 30, Ui.Gold);
-            foreach (var m in p.Members) { var x = m; var t = Card("대표 " + m.Id, X + k++ * 306, 362, 294, 90, p.Face == m.Id, data.Units[m.Id].Name, "", "함께 보낸 낮 " + m.Bond + "번", "", () => { p.Face = x.Id; Profile(); }); Ui.Picture(t, "face_" + m.Id, 214, 12, 66, 66); }
+            foreach (var m in p.Members) { var x = m; var t = Card("대표 " + m.Id, X + k++ * 243, 362, 235, 90, p.Face == m.Id, data.Units[m.Id].Name, "", "함께한 낮 " + m.Bond + "번", "", () => { p.Face = x.Id; Profile(); }); Ui.Picture(t, "face_" + m.Id, 160, 12, 66, 66); }
+            Ui.Picture(Card("대표 all", X + k * 243, 362, 235, 90, p.Face == "all", "다 함께", "", "네 사람 모두", "", () => { p.Face = "all"; Profile(); }), "face_all", 160, 12, 66, 66);
             Ui.Serif(screen, "칭호", X, 480, 400, 50, 30, Ui.Gold); k = 0;
             foreach (var t in data.Titles) { var x = t; bool got = p.Earned(t); Card("칭호 " + t.Id, X + k % 3 * 408, 530 + k++ / 3 * 108, 396, 100, p.Title == t.Id, t.Name, got ? "" : "잠김", "", t.Desc, got ? () => { p.Title = x.Id; Profile(); } : (Action)null); }
         }

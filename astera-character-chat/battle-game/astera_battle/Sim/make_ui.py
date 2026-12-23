@@ -40,7 +40,7 @@ def cutout(name):
 
 def ready(name):   # 배경을 이미 뺀 그림. 크기를 맞추고 아래와 잘린 옆만 부드럽게 푼다
     im = Image.open(R / 'astera_battle/Sim/art_src' / (name + '.webp')).convert('RGBA').resize((720, 1052), Image.LANCZOS); a = np.array(im, float)
-    a[..., 3] *= np.clip((1 - np.arange(1052) / 1052) / .12, 0, 1)[:, None] * np.clip((.5 - np.abs(np.arange(720) / 719 - .5)) / .05, 0, 1); Image.fromarray(a.astype('uint8'), 'RGBA').save(OUT / (name + '.png'))
+    a[..., 3] *= np.clip((1 - np.arange(1052) / 1052) / .12, 0, 1)[:, None] * np.clip((.5 - np.abs(np.arange(720) / 719 - .5)) / .05, 0, 1); a[:, :, 3] *= np.clip(np.arange(1052) / 32, 0, 1)[:, None]; Image.fromarray(a.astype('uint8'), 'RGBA').save(OUT / (name + '.png'))
 
 S = 4   # 선을 매끈하게 그리려고 네 배로 그린다
 def layer(n, draw):
@@ -79,6 +79,22 @@ def g_none(d, n): pass
 def lock(n=64):   # 잠긴 곳 표시. 고리와 몸통에 열쇠 구멍
     return layer(n, lambda d, N: (d.arc((.30 * N, .08 * N, .70 * N, .58 * N), 180, 360, fill=255, width=int(.09 * N)), d.rectangle((.30 * N, .32 * N, .39 * N, .46 * N), fill=255), d.rectangle((.61 * N, .32 * N, .70 * N, .46 * N), fill=255),
         d.rounded_rectangle((.18 * N, .44 * N, .82 * N, .92 * N), .08 * N, fill=255), d.ellipse((.43 * N, .56 * N, .57 * N, .70 * N), fill=0), d.rectangle((.47 * N, .64 * N, .53 * N, .80 * N), fill=0)))
+
+def menu():   # 홈과 아래 메뉴의 아이콘
+    def P(d, n, pts, f=255): d.polygon([(x * n, y * n) for x, y in pts], fill=f)
+    def E(d, n, cx, cy, r, f=255): d.ellipse(((cx - r) * n, (cy - r) * n, (cx + r) * n, (cy + r) * n), fill=f)
+    def R(d, n, x0, y0, x1, y1, r=.04, f=255): d.rounded_rectangle((x0 * n, y0 * n, x1 * n, y1 * n), r * n, fill=f)
+    def home(d, n): P(d, n, [(.5, .10), (.95, .50), (.05, .50)]); R(d, n, .18, .46, .82, .90); R(d, n, .42, .60, .58, .92, .02, 0)
+    def people(d, n): E(d, n, .5, .29, .20); d.pieslice((.12 * n, .55 * n, .88 * n, 1.31 * n), 180, 360, fill=255); d.rectangle((0, .92 * n, n, n), fill=0)
+    def day(d, n): E(d, n, .5, .5, .22); rays(d, n, .32, .45, 8, .075)
+    def pair(d, n): E(d, n, .35, .55, .29); E(d, n, .35, .55, .20, 0); d.ellipse((.36 * n, .26 * n, .94 * n, .84 * n), outline=255, width=int(.09 * n))
+    def cook(d, n): R(d, n, .14, .42, .86, .86, .12); R(d, n, .08, .30, .92, .38, .03); R(d, n, .42, .16, .58, .28, .04); R(d, n, .0, .50, .12, .60, .03); R(d, n, .88, .50, 1, .60, .03)
+    def shop(d, n): d.arc((.30 * n, .08 * n, .70 * n, .56 * n), 180, 360, fill=255, width=int(.075 * n)); P(d, n, [(.14, .32), (.86, .32), (.92, .92), (.08, .92)]); star(d, n, .5, .62, .19, 4, .3, 0)
+    def night(d, n): E(d, n, .46, .52, .40); E(d, n, .64, .40, .34, 0); star(d, n, .76, .30, .17, 4, .28)
+    def exit(d, n): R(d, n, .12, .10, .60, .90, .05); R(d, n, .21, .19, .60, .81, .02, 0); R(d, n, .36, .44, .74, .56, .02); P(d, n, [(.68, .26), (.95, .50), (.68, .74)])
+    def ring(d, n): d.ellipse((.01 * n, .01 * n, .99 * n, .99 * n), outline=255, width=int(.035 * n))
+    for name, draw in dict(exit=exit, ring=ring, disc=lambda d, n: E(d, n, .5, .5, .49), home=home, people=people, day=day, pair=pair, cook=cook, shop=shop, night=night).items():
+        m = layer(96, draw); Image.merge('RGBA', [Image.new('L', m.size, 255)] * 3 + [m]).save(OUT / ('m_' + name + '.png'))
 
 def crop(src, cx, cy, r, n):
     if isinstance(src, list):   # 합동기: 두 사람의 얼굴을 비스듬히 나눠 붙인다
@@ -140,7 +156,7 @@ if __name__ == '__main__':
     def flat(name, m): Image.merge('RGBA', [Image.new('L', m.size, 255)] * 3 + [m]).save(OUT / (name + '.png'))
     flat('gem', layer(64, lambda d, n: d.polygon([(.5 * n, .04 * n), (.86 * n, .5 * n), (.5 * n, .96 * n), (.14 * n, .5 * n)], fill=255)))
     flat('bond', layer(64, lambda d, n: star(d, n, .5, .5, .48, 4, .36)))
-    flat('lock', lock())
+    flat('lock', lock()); menu()
     flat('glow', disc(128, .30).filter(ImageFilter.GaussianBlur(16)))
     n = 320; im = Image.fromarray((np.array((44, 62, 150))[None, None] * np.linspace(1.35, .35, n)[:, None, None] * np.ones((1, n, 1))).clip(0, 255).astype('uint8'))
     im.paste((120, 150, 240), (0, 0, n, n), layer(n, lambda d, N: star(d, N, .5, .5, .40, 8, .55, 70))); ring(im, n, .492, .035); ring(im, n, .43, .008)

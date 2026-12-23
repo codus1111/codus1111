@@ -3,7 +3,7 @@
 <br>
 
 <p align="center">
-<a href="#오늘의-노포-팀-프로젝트"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-nopo.svg?v=2" width="32%" alt="오늘의 노포 설명으로 이동" /></a>
+<a href="#오늘의-노포-팀-프로젝트"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-nopo-v2.svg" width="32%" alt="오늘의 노포 설명으로 이동" /></a>
 <a href="#햄부기-러시"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-hamburgi.svg" width="32%" alt="햄부기 러시 설명으로 이동" /></a>
 <a href="#회사-연봉-ai"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-salary.svg" width="32%" alt="회사 연봉 AI 설명으로 이동" /></a>
 <br>
@@ -33,7 +33,7 @@
 
 <a href="https://nopo.onrender.com/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-nopo.jpg" width="654" alt="오늘의 노포 화면 세 장: 날씨에 맞는 음식을 권하는 달수, 챗봇이 추천한 노포 카드, 노포 431곳 지도" /></a>
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-nopo.svg?v=7" width="654" height="172" alt="정제한 공공데이터 198,611행 · 찾아낸 30년 이상 노포 431곳 · 챗봇을 점검한 가상 손님 대화 68명 · 직접 검색보다 3곳 추천을 선호한 설문 응답 50명 중 32명" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-nopo-v2.svg" width="654" height="172" alt="정제한 공공데이터 198,611행 · 찾아낸 30년 이상 노포 431곳 · 챗봇을 점검한 가상 손님 대화 68명 · 직접 검색보다 3곳 추천을 선호한 설문 응답 50명 중 32명" />
 
 <a href="https://nopo.onrender.com/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-team-play.svg" width="164" height="38" alt="오늘의 노포 서비스 써 보기" /></a>
 &nbsp;
@@ -70,7 +70,7 @@
 
 <a href="https://yeon-salary-agent.streamlit.app"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-salary-app.png?v=3" width="654" alt="회사 연봉 AI 서비스 첫 화면: 회사 이름으로 평균 연봉을 묻는 검색창과 업종·지역·규모 조건 검색" /></a>
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-salary.svg?v=7" width="654" height="172" alt="검증 기업 2,392곳 · 평균 절대 오차율 14.6%에서 11.4%로 개선 · 순위 상관 0.88 · AI 평가 28문항 중 27문항 통과" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-salary-v2.svg" width="654" height="172" alt="검증 기업 2,392곳 · 평균 절대 오차율 14.6%에서 11.4%로 개선 · 순위 상관 0.88 · AI 평가 28문항 중 27문항 통과" />
 
 <a href="https://yeon-salary-agent.streamlit.app"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-service-v2.svg?v=3" width="164" height="38" alt="회사 연봉 AI 서비스 사용하기" /></a>
 &nbsp;
@@ -89,7 +89,7 @@
 
 <a href="https://codus1111.github.io/codus1111/tashu-rebalancing/reports/dashboard.html"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-tashu.png?v=6" width="654" alt="타슈 분석 대시보드 첫 화면: 분석 대여 기록 765만 건, 대여소 1,406곳, 실험 20개" /></a>
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-tashu.svg?v=7" width="654" height="172" alt="분석한 대여 기록 801만 건 · 대여소 1,406곳 · 비 1mm 이상일 때 수요 0.36배 · 에이전트 평가 3차 반복 총 36문항" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-tashu-v2.svg" width="654" height="172" alt="분석한 대여 기록 801만 건 · 대여소 1,406곳 · 비 1mm 이상일 때 수요 0.36배 · 에이전트 평가 3차 반복 총 36문항" />
 
 <a href="https://github.com/codus1111/codus1111/tree/main/tashu-rebalancing#readme"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-tashu-report.svg?v=3" width="164" height="38" alt="타슈 분석 과정 보기" /></a>
 &nbsp;
@@ -108,7 +108,7 @@
 
 <a href="https://github.com/codus1111/ax-poc-portfolio#readme"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-ax-helpdesk.jpg" width="654" alt="사내 헬프데스크 화면: 왼쪽에 내 요청 목록과 상태, 오른쪽에 결재 알림 카드가 온 대화" /></a>
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-ax.svg?v=7" width="654" height="172" alt="요청 메일 분류·추출 정확도 98.6%에서 100% · 처음 보는 질문 20개 중 19개 통과 · 예상 절감 시간 월 약 28시간 · 메일 처리 AI 비용 월 400건 약 2.18달러" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-ax-v2.svg" width="654" height="172" alt="요청 메일 분류·추출 정확도 98.6%에서 100% · 처음 보는 질문 20개 중 19개 통과 · 예상 절감 시간 월 약 28시간 · 메일 처리 AI 비용 월 400건 약 2.18달러" />
 
 <a href="https://github.com/codus1111/ax-poc-portfolio/blob/main/docs/poc-report.pdf"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-ax-report.svg" width="164" height="38" alt="AX PoC 보고서 보기" /></a>
 &nbsp;

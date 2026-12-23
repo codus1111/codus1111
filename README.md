@@ -18,6 +18,12 @@
 <a href="#아스테라-llm-캐릭터-채팅"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/go-about.svg" width="16%" alt="아스테라 설명" /></a><a href="https://codus1111.github.io/codus1111/astera/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/go-astera.svg" width="16%" alt="아스테라 채팅 해 보기" /></a>
 <a href="#경계의-밤-아스테라-전투-게임"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/go-about.svg" width="16%" alt="경계의 밤 설명" /></a><a href="https://github.com/codus1111/codus1111/releases/tag/astera-battle-v1"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/go-battle.svg" width="16%" alt="경계의 밤 게임 내려받기" /></a>
 <a href="#사내-요청-자동화--헬프데스크-에이전트"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/go-about.svg" width="16%" alt="헬프데스크 에이전트 설명" /></a><a href="https://github.com/codus1111/ax-poc-portfolio/blob/main/docs/poc-report.pdf"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/go-ax.svg" width="16%" alt="헬프데스크 에이전트 보고서 보기" /></a>
+<br>
+<a href="#오늘의-노포-팀-프로젝트"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-nopo.svg" width="48.5%" alt="오늘의 노포 설명으로 이동" /></a>
+<a href="#한끗-팀-프로젝트"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/card-hankkeut.svg" width="48.5%" alt="한끗 설명으로 이동" /></a>
+<br>
+<a href="#오늘의-노포-팀-프로젝트"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/go-about-wide.svg" width="24.25%" alt="오늘의 노포 설명" /></a><a href="https://nopo.onrender.com/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/go-try-wide.svg" width="24.25%" alt="오늘의 노포 서비스 써 보기" /></a>
+<a href="#한끗-팀-프로젝트"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/go-about-wide.svg" width="24.25%" alt="한끗 설명" /></a><a href="https://hankkeut-app.vercel.app"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/go-try-wide.svg" width="24.25%" alt="한끗 서비스 써 보기" /></a>
 </p>
 
 <img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-game-01.svg?v=3" width="360" height="28" alt="01 · GAME / AI COLLABORATION" />
@@ -129,7 +135,38 @@
 
 ---
 
-<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-skills-06.svg?v=3" width="360" height="28" alt="06 · CLAUDE CODE SKILLS" />
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-team-06.svg" width="360" height="28" alt="06 · TEAM PROJECT / AI SERVICE" />
+
+### 오늘의 노포 (팀 프로젝트)
+성심당만 들르고 떠나는 대전 여행객에게, 30년 넘은 노포 중 상황에 맞는 곳을 최대 3곳 골라 도보 코스까지 이어 주는 **AI 추천 챗봇 서비스**. LLM 아카데미 × CJ올리브네트웍스 과정에서 5명이 함께 만들었습니다(2026.12.07 ~ 12.18). 가게 후보와 순위는 AI가 아니라 규칙이 정하고, AI는 말을 알아듣고 추천 이유를 씁니다.<br>**맡은 일:** 서비스와 노포 도감 아이디어를 내고 첫 시제품을 만들었습니다. 데이터 분석 담당으로 공공데이터 수집·정제·태깅과 DB 적재를 맡았고, Claude Code로 챗봇·노포지도·코스·마이페이지 개발에도 참여했습니다. [팀 저장소](https://github.com/LLM-Academy/LLM-01-p2-Team01#readme) · [데이터 정제 과정](https://github.com/LLM-Academy/LLM-01-p2-Team01/tree/main/pipeline#readme)
+
+<a href="https://nopo.onrender.com/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-nopo.jpg" width="654" alt="오늘의 노포 화면 세 장: 날씨에 맞는 음식을 권하는 달수, 챗봇이 추천한 노포 카드, 노포 431곳 지도" /></a>
+
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-nopo.svg" width="654" height="172" alt="정제한 공공데이터 198,611행 · 찾아낸 30년 이상 노포 431곳 · 챗봇을 점검한 가상 손님 대화 68명 · 직접 검색보다 3곳 추천을 선호한 설문 응답 50명 중 32명" />
+
+<a href="https://nopo.onrender.com/"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-team-play.svg" width="164" height="38" alt="오늘의 노포 서비스 써 보기" /></a>
+&nbsp;
+<a href="https://github.com/LLM-Academy/LLM-01-p2-Team01#readme"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-team-docs.svg" width="164" height="38" alt="오늘의 노포 팀 저장소 보기" /></a>
+
+<img src="https://img.shields.io/badge/Python-4B5563?style=flat-square&labelColor=1E2230&logo=python&logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/pandas-4B5563?style=flat-square&labelColor=1E2230&logo=pandas&logoColor=white" alt="pandas" /> <img src="https://img.shields.io/badge/PostgreSQL-4B5563?style=flat-square&labelColor=1E2230&logo=postgresql&logoColor=white" alt="PostgreSQL" /> <img src="https://img.shields.io/badge/FastAPI-4B5563?style=flat-square&labelColor=1E2230&logo=fastapi&logoColor=white" alt="FastAPI" /> <img src="https://img.shields.io/badge/React-4B5563?style=flat-square&labelColor=1E2230&logo=react&logoColor=white" alt="React" /> <img src="https://img.shields.io/badge/Claude%20API-4B5563?style=flat-square&labelColor=1E2230&logo=anthropic&logoColor=white" alt="Claude API" /> <img src="https://img.shields.io/badge/Claude%20Code-4B5563?style=flat-square&labelColor=1E2230&logo=anthropic&logoColor=white" alt="Claude Code" />
+<br><sub>한동안 접속이 없으면 처음 열 때 1분쯤 걸릴 수 있습니다.</sub>
+
+### 한끗 (팀 프로젝트)
+정부 지원을 받으며 알바를 시작하려는 청년이 공고를 올리면, 보험료와 줄어드는 지원까지 빼고 **실제로 남는 돈**을 계산해 주는 웹 서비스. 2026 대한민국 청년 CAREER FAIR AI 해커톤에서 4명이 함께 만들었습니다(2026.11.19 ~ 11.23). AI는 공고에서 시급과 근무 시간 같은 조건만 읽고, 금액과 자격 판정은 코드가 법령 기준표로 계산합니다.<br>**맡은 일:** 서비스 아이디어와 이름 '한끗'을 내고, Claude Code로 화면 디자인 시안 7종을 만들어 비교했습니다. 그중 두 시안의 카드와 영수증 구성이 최종 화면에 쓰였고, 제출 전 테스트에서 찾은 오류를 팀에 전달했습니다. [팀 저장소](https://github.com/JIHOSW/Hackathon#readme)
+
+<a href="https://hankkeut-app.vercel.app"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/shot-hankkeut.jpg" width="654" alt="한끗 첫 화면: 주말 카페 알바로 131만 원을 벌면 실제로 남는 돈은 81만 원이라는 영수증 모양 예시" /></a>
+
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/metric-grid-hankkeut.svg" width="654" height="172" alt="직접 만든 화면 디자인 시안 7종 · 원문을 확인한 계산 규칙 4개 · 팀 계산 시험 172건 통과 · 팀 AI 공고 읽기 시험 35개 항목 모두 일치" />
+
+<a href="https://hankkeut-app.vercel.app"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-team-play.svg" width="164" height="38" alt="한끗 서비스 써 보기" /></a>
+&nbsp;
+<a href="https://github.com/JIHOSW/Hackathon#readme"><img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/link-team-docs.svg" width="164" height="38" alt="한끗 팀 저장소 보기" /></a>
+
+<img src="https://img.shields.io/badge/HTML%20%C2%B7%20CSS-4B5563?style=flat-square&labelColor=1E2230&logo=html5&logoColor=white" alt="HTML · CSS" /> <img src="https://img.shields.io/badge/JavaScript-4B5563?style=flat-square&labelColor=1E2230&logo=javascript&logoColor=white" alt="JavaScript" /> <img src="https://img.shields.io/badge/Vercel-4B5563?style=flat-square&labelColor=1E2230&logo=vercel&logoColor=white" alt="Vercel" /> <img src="https://img.shields.io/badge/Claude%20API-4B5563?style=flat-square&labelColor=1E2230&logo=anthropic&logoColor=white" alt="Claude API" /> <img src="https://img.shields.io/badge/Claude%20Code-4B5563?style=flat-square&labelColor=1E2230&logo=anthropic&logoColor=white" alt="Claude Code" />
+
+---
+
+<img src="https://raw.githubusercontent.com/codus1111/codus1111/main/assets/section-skills-07.svg" width="360" height="28" alt="07 · CLAUDE CODE SKILLS" />
 
 ### 클로드 코드 스킬
 직접 만든 스킬을 종류별로 모았습니다. 종류를 눌러 펼쳐 보세요. 전체 안내는 [스킬 폴더](https://github.com/codus1111/codus1111/tree/main/claude-skills)에 있습니다.
@@ -166,7 +203,7 @@
 
 ---
 
-<sub>¹ 서비스에 쓰는 혼합 보정 모델의 5겹 교차검증 평균 절대 오차율입니다. ² 28문항을 한 번씩 실행한 결과입니다. ³ 질문 9·15·12개로 세 번 평가하며 2차에서 찾은 문제를 고쳤습니다. 각 1회 실행이고 3차는 고친 문제를 겨냥한 질문이라 일반화는 어렵습니다. ⁴ 메일 정확도는 같은 가상 메일 70건으로 프롬프트를 고치기 전과 후의 값입니다. 질문 20개는 작성과 1차 채점을 모두 Claude가 했고 1회 실행했습니다. 절감 시간은 건당 5분을 가정한 추정치입니다.<br>
+<sub>¹ 서비스에 쓰는 혼합 보정 모델의 5겹 교차검증 평균 절대 오차율입니다. ² 28문항을 한 번씩 실행한 결과입니다. ³ 질문 9·15·12개로 세 번 평가하며 2차에서 찾은 문제를 고쳤습니다. 각 1회 실행이고 3차는 고친 문제를 겨냥한 질문이라 일반화는 어렵습니다. ⁴ 메일 정확도는 같은 가상 메일 70건으로 프롬프트를 고치기 전과 후의 값입니다. 질문 20개는 작성과 1차 채점을 모두 Claude가 했고 1회 실행했습니다. 절감 시간은 건당 5분을 가정한 추정치입니다. ⁵ 노포는 인허가일자 기준이라 실제 개업일과 다를 수 있습니다(2026.12.17 서비스 기준). 68명은 실제 이용자가 아니라 오류를 찾으려고 만든 가상 손님입니다. 설문은 50명 중 20대가 88%라 경향으로만 봅니다. ⁶ 팀이 함께 한 시험 결과입니다(2026.11.23). AI 읽기는 지어낸 공고 8건으로 시험했습니다. 한끗의 금액은 참고용 추정입니다.<br>
 연봉 AI의 AI 기능은 비밀번호가 필요할 수 있습니다.<br>햄부기 러시는 개인 학습 프로젝트로 특정 패스트푸드 브랜드와 무관하며, 메뉴 가격은 대략적인 참고값입니다.<br>아스테라는 개인 학습 프로젝트로 특정 게임사와 무관하며, 캐릭터·배경 이미지는 생성형 AI로 제작했습니다. 프로토타입은 저장 대사(체험 모드)로 동작합니다.<br>타슈 분석은 개인 학습 프로젝트이며 대전교통공사·대전광역시와 무관합니다. 출처: 대전교통공사 타슈 대여이력(공공데이터포털), Weather data by Open-Meteo.com (CC BY 4.0). 대여소 재고는 알 수 없어 순유출 압력으로 추정했습니다.</sub>
 
 ---

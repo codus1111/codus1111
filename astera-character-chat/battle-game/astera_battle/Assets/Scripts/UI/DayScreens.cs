@@ -252,7 +252,7 @@ namespace Astera.UI
             Ui.Bold(r, "간식", 32, 562, 90, 40, 25, Ui.Gold); Ui.Label(r, food == null ? "먹지 않음" : food.Name + "   " + Effect(food).Replace("\n", ", "), 130, 563, 660, 40, 24, Ui.White); Ui.TextButton(r, "간식 고르기", 800, 552, 258, 60, 24, false, Snacks);
             Ui.Bold(r, "짝", 32, 622, 90, 40, 25, Ui.Gold); Ui.Label(r, x2 == null ? "없음" : x2.Name + "   " + x2.Desc, 130, 623, 660, 40, 24, Ui.White);
             int mine = p.Power(), need = p.Advised(stage);
-            Ui.Bold(r, "우리 전투력  " + Ui.Hex(mine >= need ? Ui.Green : Ui.Red, mine.ToString()) + "      권장  " + need, 32, 676, 700, 44, 28, Ui.White); n = 0;
+            Ui.Bold(r, "우리 전투력  " + Ui.Hex(mine >= need ? Ui.Green : mine >= need * .9f ? Ui.Gold : Ui.Red, mine.ToString()) + "      권장  " + need, 32, 676, 700, 44, 28, Ui.White); n = 0;
             foreach (var o in data.Chapters.Where(c => c != ch)) { var go = data.Stages.Where(s => s.Chapter == o.Id && p.Open(s)).ToList(); var cb = Ui.TextButton(screen, o.Id + "장", 760 + n++ * 220, 950, 200, 84, 30, false, () => { stage = go.FirstOrDefault(s => !p.Cleared.Contains(s.Id)) ?? go[0]; Night(); }, go.Count > 0); cb.name = o.Id + "장"; if (go.Count == 0) Lock(cb.transform, 166, 29, 26); }
             Ui.TextButton(screen, "낮으로", 70, 950, 240, 84, 30, false, Home);
             Ui.TextButton(screen, "출발", 1470, 950, 380, 84, 38, true, () => StartCoroutine(Begin()));

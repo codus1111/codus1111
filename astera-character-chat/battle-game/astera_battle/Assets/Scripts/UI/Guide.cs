@@ -67,19 +67,29 @@ namespace Astera.UI
             at = Rect.MinMaxRect(Mathf.Max(0, pts.Min(v => v.x) + 950), Mathf.Max(0, 530 - pts.Max(v => v.y)), Mathf.Min(1920, pts.Max(v => v.x) + 970), Mathf.Min(1080, 550 - pts.Min(v => v.y))); return true;   // 사방 10씩 넉넉하게
         }
 
-        /// 길잡이에서 배운 것을 한 장에 모아 다시 본다. 제목 화면과 전투의 멈춤 창에서 연다.
-        void Help()
+        /// 게임 방법. 실제 화면 그림에 번호를 붙이고 옆에 설명한다. 문구는 help.csv, 그림은 Sim/make_help.py 가 만든다.
+        void Help() { Help(0); }
+        void Help(int at)
         {
-            var veil = Ui.Box(screen, "도움말", 0, 0, 1920, 1080, new Color(.02f, .025f, .08f, 1), false); veil.raycastTarget = true; var t = veil.transform; int k = 0;
-            Ui.Serif(t, "게임 방법", 70, 40, 800, 70, 52, Ui.White);
-            foreach (var g in data.Guides.Where(g => g.Title != ""))
+            var old = screen.Find("도움말"); if (old != null) Drop((RectTransform)old);
+            var veil = Ui.Box(screen, "도움말", 0, 0, 1920, 1080, new Color(.03f, .04f, .1f, 1), false); veil.raycastTarget = true; var t = veil.transform; var h = data.Helps[at];
+            Ui.Serif(t, "게임 방법", 70, 36, 600, 70, 50, Ui.White);
+            for (int i = 0; i < data.Helps.Count; i++)
             {
-                var c = Ui.Node(t, "방법", 70 + k % 2 * 900, 136 + k++ / 2 * 134, 880, 124); Ui.Ribbon(c, "바탕", 0, 0, 880, 124, 0, Card0, Card1);
-                Ui.Serif(c, g.Title, 24, 6, 800, 40, 26, Ui.Gold); Ui.Label(c, g.Text, 24, 48, 832, 70, 21, Ui.White);
+                int to = i; bool on = i == at; var tab = Ui.Ribbon(t, "칸", 70, 136 + i * 92, 300, 80, 0, on ? On0 : Card0, on ? On1 : Card1); Ui.Frame(tab.transform, 300, 80, on ? Ui.Gold : new Color(.6f, .68f, .9f, .38f), on ? 3 : 2);
+                Ui.Label(tab.transform, (i + 1) + "   " + data.Helps[i].Title, 22, 0, 270, 78, 25, on ? Ui.Gold : Ui.White, TextAnchor.MiddleLeft, true); Ui.Click(tab, "방법 " + data.Helps[i].Id, () => Help(to));
             }
-            Ui.TextButton(t, "닫기", 1470, 950, 380, 84, 34, true, () => Drop(veil.rectTransform));
-            Ui.TextButton(t, "길잡이 다시 켜기", 70, 950, 320, 84, 26, false, () => { PlayerPrefs.SetString(GuideKey, ""); PlayerPrefs.Save(); Drop(veil.rectTransform); });
-            Ui.Label(t, "다음 화면부터 길잡이가 다시 나옵니다.", 410, 976, 600, 36, 21, Ui.Dim);
+            Ui.Picture(t, "help_" + h.Id, 410, 136, 1000, 562); Ui.Frame(Ui.Node(t, "액자", 410, 136, 1000, 562), 1000, 562, new Color(.6f, .68f, .9f, .6f));
+            Ui.Label(t, h.Text, 410, 722, 1440, 60, 28, Ui.Gold, TextAnchor.UpperLeft, true);
+            float y = 136;
+            for (int i = 0; i < h.Points.Length; i++)
+            {   // 그림의 번호와 같은 번호
+                var dot = Ui.Picture(t, "m_disc", 1440, y, 44, 44); dot.color = Ui.Gold; Ui.Label(dot.transform, (i + 1).ToString(), 0, 0, 44, 42, 26, new Color(.08f, .08f, .16f), TextAnchor.MiddleCenter, true);
+                var line = Ui.Label(t, h.Points[i], 1498, y + 2, 372, 60, 25, Ui.White); line.lineSpacing = 1.05f; y += Mathf.Max(60, line.preferredHeight + 30);
+            }
+            Ui.TextButton(t, "길잡이 다시 켜기", 410, 960, 300, 76, 25, false, () => { PlayerPrefs.SetString(GuideKey, ""); PlayerPrefs.Save(); Drop(veil.rectTransform); }); Ui.Label(t, "처음 켰을 때 나오던 안내를 다시 봅니다.", 730, 982, 480, 36, 22, Ui.Dim);
+            if (at + 1 < data.Helps.Count) Ui.TextButton(t, "다음 설명", 1270, 960, 280, 76, 28, true, () => Help(at + 1));
+            Ui.TextButton(t, "닫기", 1570, 960, 280, 76, 28, at + 1 == data.Helps.Count, () => Drop(veil.rectTransform));
         }
     }
 }

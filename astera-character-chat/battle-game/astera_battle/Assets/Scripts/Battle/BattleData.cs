@@ -23,14 +23,16 @@ namespace Astera.Battle
     public class TraitDef { public string Id, Owner, Name, Skill, Field, Desc; public float Value; }
     /// 낮 활동. Step 이 0이면 몇 번이든 할 수 있다. Cg 면 그림에 인물이 이미 있다.
     public class DayDef { public string Id, Owner, Name, Art, Gear, Food, Desc; public int Step, Money, Count; public bool Cg; }
-    public class PromiseDef { public string Id, Speaker, Name, Line; public int Mana, Value; }
+    public class PromiseDef { public string Id, Speaker, Name, How, Line; public int Mana, Value; }   // How: 무엇을 하면 지킨 것인지
 
     /// 오늘 밤의 짝. 두 사람 모두와 낮을 보내면 열린다.
     public class PairDef { public string Id, A, B, Name, Effect, Desc; public float Value; }
     public class RecipeDef { public string Result, A, B; }
     public class TitleDef { public string Id, Name, Kind, Desc; public int Value; }
-    /// 처음 켠 기기에서 나오는 길잡이 한 단계. Act 면 밝은 곳을 직접 눌러야 넘어간다. Title 이 있는 줄은 게임 방법 화면에도 나온다.
+    /// 처음 켠 기기에서 나오는 길잡이 한 단계. Act 면 밝은 곳을 직접 눌러야 넘어간다.
     public class GuideStep { public string Id, When, Target, Title, Text; public bool Act; }
+    /// 게임 방법 한 쪽. Points 는 그림(art/help_id)에 붙인 번호 순서의 설명이다.
+    public class HelpPage { public string Id, Title, Text; public string[] Points; }
     public class StoryLine { public string Stage, When, Speaker, Line; }
     /// gear 는 주인만 하나, food 는 파티가 하나. 간식은 모두에게 듣고 owner 에게 fav 효과가 더해진다. hate 는 먹지 않는다.
     public class ItemDef { public string Id, Kind, Name, Owner, Effect, FavEffect, Hate, GrowEffect, Desc; public float Value, FavValue, GrowValue; public int Price; }
@@ -52,6 +54,7 @@ namespace Astera.Battle
         public List<PromiseDef> Promises = new List<PromiseDef>();
         public Dictionary<string, ItemDef> Items = new Dictionary<string, ItemDef>();
         public List<StoryLine> Story = new List<StoryLine>();
+        public List<HelpPage> Helps = new List<HelpPage>();
         public List<GuideStep> Guides = new List<GuideStep>();
         public Dictionary<string, float> Rules = new Dictionary<string, float>();
 
@@ -73,7 +76,7 @@ namespace Astera.Battle
             foreach (var r in Rows(readTable("days")))
                 d.Days.Add(new DayDef { Id = r["id"], Owner = r["owner"], Step = Int(r["step"]), Name = r["name"], Art = r["art"], Cg = r["cg"] == "1", Money = Int(r["money"]), Gear = r["gear"], Food = r["food"], Count = Int(r["count"]), Desc = r["desc"] });
             foreach (var r in Rows(readTable("promises")))
-                d.Promises.Add(new PromiseDef { Id = r["id"], Speaker = r["speaker"], Name = r["name"], Mana = Int(r["mana"]), Value = Int(r["value"]), Line = r["line"] });
+                d.Promises.Add(new PromiseDef { Id = r["id"], Speaker = r["speaker"], Name = r["name"], How = r["how"], Mana = Int(r["mana"]), Value = Int(r["value"]), Line = r["line"] });
             foreach (var r in Rows(readTable("items")))
                 d.Items.Add(r["id"], new ItemDef { Id = r["id"], Kind = r["kind"], Name = r["name"], Owner = r["owner"], Effect = r["effect"], Value = Num(r["value"]), FavEffect = r["favEffect"], FavValue = Num(r["favValue"]), Hate = r["hate"], GrowEffect = r["growEffect"], GrowValue = Num(r["growValue"]), Price = Int(r["price"]), Desc = r["desc"] });
             foreach (var r in Rows(readTable("pairs"))) { Need(d.Units.ContainsKey(r["a"]) && d.Units.ContainsKey(r["b"]), "pairs.csv", r["id"], r["a"] + r["b"]); d.Pairs.Add(new PairDef { Id = r["id"], A = r["a"], B = r["b"], Name = r["name"], Effect = r["effect"], Value = Num(r["value"]), Desc = r["desc"] }); }
@@ -89,6 +92,7 @@ namespace Astera.Battle
             foreach (var r in Rows(readTable("story")))
                 d.Story.Add(new StoryLine { Stage = r["stage"], When = r["when"], Speaker = r["speaker"], Line = r["line"] });
             foreach (var r in Rows(readTable("guide"))) d.Guides.Add(new GuideStep { Id = r["id"], When = r["when"], Target = r["target"], Act = r["act"] == "1", Title = r["title"], Text = r["text"] });
+            foreach (var r in Rows(readTable("help"))) d.Helps.Add(new HelpPage { Id = r["id"], Title = r["title"], Text = r["text"], Points = List(r["points"]) });
             foreach (var l in d.Story) Need((l.Stage == "home" || d.Stages.Exists(x => x.Id == l.Stage) || d.Days.Exists(x => x.Id == l.Stage)) && (l.Speaker == "narr" || d.Units.ContainsKey(l.Speaker)), "story.csv", l.Line, l.Speaker);
             foreach (var i in d.Items.Values) Need(d.Units.ContainsKey(i.Owner), "items.csv", i.Id, i.Owner);
             foreach (var t in d.Traits.Values) Need(d.Skills.ContainsKey(t.Skill) && d.Skills[t.Skill].Owner == t.Owner, "traits.csv", t.Id, t.Skill);

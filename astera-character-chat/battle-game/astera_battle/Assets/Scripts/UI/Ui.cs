@@ -128,20 +128,18 @@ namespace Astera.UI
             return b;
         }
 
-        /// 글자 단추. 밤하늘 바탕이 양 끝으로 스러지고 가는 선이 위아래를 두른다. main 은 화면에서 가장 먼저 누를 것 하나에만 쓴다.
+        /// 글자 단추. 채운 바탕에 네 변을 모두 둘러 어디까지가 단추인지 보이게 한다. main 은 화면에서 가장 먼저 누를 것 하나에만 쓴다.
         public static Button TextButton(Transform parent, string text, float x, float y, float w, float h, int size, bool main, Action act, bool enabled = true)
         {
-            var hit = Box(parent, text, x, y, w, h, Color.clear, false); var t = hit.transform; Color line = main ? Gold : new Color(.72f, .78f, .94f, .55f), sky = main ? new Color(.13f, .17f, .36f, .96f) : new Color(.05f, .07f, .16f, .85f);
+            var hit = Box(parent, text, x, y, w, h, main ? new Color(.20f, .27f, .58f, 1) : enabled ? new Color(.12f, .16f, .33f, 1) : new Color(.08f, .09f, .16f, .95f), false); var t = hit.transform;
             var halo = Picture(t, "glow", -w * .1f, -h * .35f, w * 1.2f, h * 1.7f); halo.uvRect = new Rect(0, 0, 1, 1); halo.color = A(main ? Gold : Blue, .55f);
-            Fade(t, 0, w, h, sky); Fade(t, 0, w, main ? 2 : 1.5f, line); Fade(t, h - 2, w, main ? 2 : 1.5f, line);
-            if (main) { Picture(t, "bond", w / 2 - 15, -14, 30, 30).color = Gold; Picture(t, "bond", w / 2 - 15, h - 16, 30, 30).color = Gold; }
-            Serif(t, text.Length == 2 ? text[0] + "  " + text[1] : text, 0, -2, w, h, size, main ? new Color32(255, 232, 184, 255) : enabled ? White : new Color32(120, 128, 156, 255), TextAnchor.MiddleCenter);
+            Frame(t, w, h, main ? Gold : new Color(.74f, .8f, .96f, enabled ? .9f : .3f), main ? 3 : 2);
+            if (main) { Picture(t, "bond", -15, h / 2 - 15, 30, 30).color = Gold; Picture(t, "bond", w - 15, h / 2 - 15, 30, 30).color = Gold; }
+            Serif(t, text, 0, -2, w, h, size, main ? new Color32(255, 236, 196, 255) : enabled ? White : new Color32(120, 128, 156, 255), TextAnchor.MiddleCenter);
             var b = Click(hit, text, act, enabled); b.GetComponent<Feel>().Light(halo); return b;
         }
-        /// 가운데가 진하고 양 끝으로 사라지는 띠
-        static void Fade(Transform parent, float y, float w, float h, Color c) { Ribbon(parent, "띠", 0, y, w / 2, h, 0, A(c, 0), c); Ribbon(parent, "띠", w / 2, y, w / 2, h, 0, c, A(c, 0)); }
-        /// 가는 테두리
-        public static void Frame(Transform parent, float w, float h, Color c) { Box(parent, "선", 0, 0, w, 2, c, false); Box(parent, "선", 0, h - 2, w, 2, c, false); Box(parent, "선", 0, 2, 2, h - 4, c, false); Box(parent, "선", w - 2, 2, 2, h - 4, c, false); }
+        /// 테두리
+        public static void Frame(Transform parent, float w, float h, Color c, float s = 2) { Box(parent, "선", 0, 0, w, s, c, false); Box(parent, "선", 0, h - s, w, s, c, false); Box(parent, "선", 0, s, s, h - s * 2, c, false); Box(parent, "선", w - s, s, s, h - s * 2, c, false); }
 
         /// 마우스를 올리거나 뗄 때
         public static void Hover(Component g, Action enter, Action exit)

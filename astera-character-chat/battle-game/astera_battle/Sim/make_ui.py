@@ -1,7 +1,7 @@
 # 인물의 배경을 지우고, 원화 조각으로 기술 아이콘과 문양을 만든다. 실행: python make_ui.py
 import math, pathlib
 import numpy as np
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont
 from scipy import ndimage as nd
 
 R = pathlib.Path(__file__).resolve().parents[2]
@@ -92,8 +92,10 @@ def menu():   # 홈과 아래 메뉴의 아이콘
     def shop(d, n): d.arc((.30 * n, .08 * n, .70 * n, .56 * n), 180, 360, fill=255, width=int(.075 * n)); P(d, n, [(.14, .32), (.86, .32), (.92, .92), (.08, .92)]); star(d, n, .5, .62, .19, 4, .3, 0)
     def night(d, n): E(d, n, .46, .52, .40); E(d, n, .64, .40, .34, 0); star(d, n, .76, .30, .17, 4, .28)
     def exit(d, n): R(d, n, .12, .10, .60, .90, .05); R(d, n, .21, .19, .60, .81, .02, 0); R(d, n, .36, .44, .74, .56, .02); P(d, n, [(.68, .26), (.95, .50), (.68, .74)])
+    def ask(d, n): d.text((.5 * n, .5 * n), '?', fill=255, font=ImageFont.truetype(str(OUT.parent / 'fonts/NotoSansKR-Bold.ttf'), int(1.05 * n)), anchor='mm')
+    def check(d, n): E(d, n, .5, .5, .49); d.line([(.26 * n, .52 * n), (.44 * n, .70 * n), (.75 * n, .33 * n)], fill=0, width=int(.12 * n), joint='curve')
     def ring(d, n): d.ellipse((.01 * n, .01 * n, .99 * n, .99 * n), outline=255, width=int(.035 * n))
-    for name, draw in dict(exit=exit, ring=ring, disc=lambda d, n: E(d, n, .5, .5, .49), home=home, people=people, day=day, pair=pair, cook=cook, shop=shop, night=night).items():
+    for name, draw in dict(help=ask, check=check, exit=exit, ring=ring, disc=lambda d, n: E(d, n, .5, .5, .49), home=home, people=people, day=day, pair=pair, cook=cook, shop=shop, night=night).items():
         m = layer(96, draw); Image.merge('RGBA', [Image.new('L', m.size, 255)] * 3 + [m]).save(OUT / ('m_' + name + '.png'))
 
 def crop(src, cx, cy, r, n):

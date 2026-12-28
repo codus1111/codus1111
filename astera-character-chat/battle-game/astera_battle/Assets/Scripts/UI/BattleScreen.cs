@@ -33,7 +33,7 @@ namespace Astera.UI
 
         void Draw()
         {
-            Clear("전투");
+            Clear("전투"); Sound.Music(b.Foes.Any(f => f.Def.Id == "boss") ? "boss" : "battle");
             zoom = 1; zoomId++; quiet.Clear();
             var after = Preview();
             field = Ui.Node(screen, "장면", 0, 0, 1920, 1080);
@@ -90,7 +90,7 @@ namespace Astera.UI
             Ui.TextButton(t, "계속하기", 760, 450, 400, 96, 36, true, () => Destroy(veil.gameObject));
             Ui.TextButton(t, "다시 하기", 760, 576, 400, 84, 30, false, () => { WriteLog("중단"); GiveBack(); StartCoroutine(Begin()); });
             Ui.TextButton(t, "홈으로 나가기", 760, 686, 400, 84, 30, false, () => { WriteLog("중단"); GiveBack(); stage = null; Home(); });
-            Ui.TextButton(t, "게임 방법", 760, 796, 400, 84, 30, false, Help);
+            Ui.TextButton(t, "게임 방법", 760, 796, 400, 84, 30, false, Help); Sound.Buttons(t, 760, 906, 192, 72, 208, 0);
         }
         void GiveBack() { if (ate != "") { p.Refund(ate); ate = ""; Save(); } }
 
@@ -115,7 +115,7 @@ namespace Astera.UI
             if (b.Promise == null) { Ui.Bold(screen, "이번 라운드는 약속 없음", 1380, 26, 500, 40, 26, Ui.Dim, TextAnchor.UpperRight); return; }
             bool kept = after.Events.Any(x => x.Type == "kept");
             Ui.Ribbon(screen, "약속 띠", 1340, 14, 580, 108, 40, Clear0, kept ? new Color32(122, 90, 30, 235) : new Color32(110, 28, 44, 235));
-            Ui.Picture(screen, "face_" + b.Promise.Speaker, 1822, 26, 82, 82);
+            Ui.Face(screen, b.Promise.Speaker, 1826, 30, 74);
             Ui.Bold(screen, "약속  " + b.PromiseName(b.Promise), 1330, 16, 476, 40, 27, Ui.White, TextAnchor.UpperRight);
             Ui.Shade(Ui.Label(screen, b.Promise.How, 1300, 53, 506, 32, 20, Ui.White, TextAnchor.UpperRight));
             Ui.Shade(Ui.Label(screen, kept ? "지금 끝내면 성공" : "지금 끝내면 실패", 1330, 83, 476, 32, 21, kept ? Ui.Gold : Ui.Red, TextAnchor.UpperRight, true));
@@ -126,14 +126,14 @@ namespace Astera.UI
             Ui.Ribbon(r, "체력 바탕", x - 3, y - 3, w + 6, h + 6, 4, new Color(0, 0, 0, .85f), new Color(0, 0, 0, .85f));
             if (lossTo < u.Hp) Ui.Ribbon(r, "잃을 체력", x, y, w * u.Hp / u.Def.Hp, h, 4, Ui.Red, Ui.Red);
             v.Bar = Ui.Ribbon(r, "체력", x, y, w * Mathf.Min(u.Hp, lossTo) / u.Def.Hp, h, 4, Color.Lerp(c, Color.black, .15f), Color.Lerp(c, Color.black, .4f)); v.Width = w;
-            v.Hp = Ui.Bold(r, HpText(u, u.Hp), x, y, w, h, 18, Ui.White, TextAnchor.MiddleCenter); v.Hp.horizontalOverflow = HorizontalWrapMode.Overflow;
+            v.Hp = Ui.Bold(r, HpText(u.Hp), x, y, w, h, 20, Ui.White, TextAnchor.MiddleCenter); v.Hp.horizontalOverflow = HorizontalWrapMode.Overflow;
         }
-        static string HpText(Unit u, int hp) { return "체력 " + hp + " / " + u.Def.Hp; }
+        static string HpText(int hp) { return hp.ToString(); }
 
         void SetHp(Unit u, int hp)
         {
             var v = views[u];
-            v.Bar.rectTransform.sizeDelta = new Vector2(v.Width * hp / u.Def.Hp, v.Bar.rectTransform.sizeDelta.y); v.Hp.text = HpText(u, hp);
+            v.Bar.rectTransform.sizeDelta = new Vector2(v.Width * hp / u.Def.Hp, v.Bar.rectTransform.sizeDelta.y); v.Hp.text = HpText(hp);
         }
 
         const float Slot = 238;
@@ -167,7 +167,7 @@ namespace Astera.UI
             var r = Ui.Node(screen, "명패", x, 948, Slot, 130);
             Ui.Ribbon(r, "명패 바탕", 8, 18, Slot - 4, 104, 26, Ui.A(Color.Lerp(c, Color.black, .72f), .95f), new Color(.02f, .02f, .07f, .82f));
             Ui.Ribbon(r, "명패 선", 34, 16, Slot - 30, 3, 0, c, Ui.A(c, 0));
-            Ui.Picture(r, "star_" + u.Def.Id, 0, 26, 66, 66);
+            Ui.Picture(r, "mark_" + u.Def.Id, 0, 26, 66, 66);
             Ui.Bold(r, u.Def.Name, 74, 19, 150, 36, 26, Ui.White);
             Health(u, v, r, 72, 58, 156, 25, then.Hp, c);
             int loss = u.Hp - then.Hp;
@@ -176,7 +176,7 @@ namespace Astera.UI
             bool kai = u.Def.Id == "kaien";
             if (kai && u.Alive && (b.Oath > 0 || b.Events.Any(e => e.Text == "guard"))) { int goal = b.OathGoal(u), on = Mathf.Min(5, b.Oath * 5 / goal); Ui.Shade(Ui.Label(r, "맹세 " + new string('■', on) + new string('□', 5 - on), 74, -16, 200, 30, 20, Ui.Gold, TextAnchor.UpperLeft, true)); }
             if (u.Alive && u.Watched) Ui.Shade(Ui.Label(r, "◎ 감시 표식", 74, kai ? -46 : -16, 180, 30, 20, Ui.Red, TextAnchor.UpperLeft, true));
-            if (u.Alive && u.GuardedBy != null) { Ui.Picture(r, "star_kaien", 146, 22, 28, 28); Ui.Shade(Ui.Label(r, "보호", 178, 22, 60, 30, 20, Ui.Blue, TextAnchor.UpperLeft, true)); }
+            if (u.Alive && u.GuardedBy != null) { Ui.Picture(r, "mark_kaien", 146, 22, 28, 28); Ui.Shade(Ui.Label(r, "보호", 178, 22, 60, 30, 20, Ui.Blue, TextAnchor.UpperLeft, true)); }
 
             if (target)
             {
@@ -191,6 +191,7 @@ namespace Astera.UI
                 actor = u; skill = null; Draw();
             };
             bool can = target || (acting && u.Alive && !u.Acted);
+            if (can && !target) Ui.Ribbon(r, "선", 8, 120, Slot - 30, 3, 0, actor == u ? Ui.Gold : c, Ui.A(actor == u ? Ui.Gold : c, .1f));   // 바꿔 고를 수 있는 사람만 아래에도 선이 있다
             foreach (var spot in new[] { Ui.Click(Ui.Box(screen, "누르는 곳", v.Feet.x - 90, v.Feet.y - v.H, 180, v.H, Clear0, false), "아군 " + u.Def.Id, act, can), Ui.Click(Ui.Box(screen, "누르는 곳", x, 950, Slot - 4, 120, Clear0, false), "명패 " + u.Def.Id, act, can) }) Halo(spot, v);
         }
 
@@ -219,19 +220,20 @@ namespace Astera.UI
                 bool all = f.IntentTarget == null; int dmg = hits.Count == 0 ? 0 : hits.Max(e => e.Amount);
                 var who = hits.Count > 0 ? hits[0].Dst.Def : all ? null : f.IntentTarget.Def;   // 카이엔이 막아서면 맞는 사람이 바뀐다
                 bool heavy = f.Intent.Power >= 1.6f; Color c = heavy ? new Color32(190, 30, 50, 255) : new Color32(70, 22, 48, 255);
-                Ui.Ribbon(say, "예고", w / 2 - 105, 12, 210, 58, 22, Ui.A(c, .92f), Ui.A(c, .25f));
-                if (all) Ui.Bold(say, "모두", w / 2 - 98, 24, 80, 40, 27, Ui.White, TextAnchor.UpperCenter); else Ui.Picture(say, "face_" + who.Id, w / 2 - 96, 6, 70, 70);
+                Ui.Ribbon(say, "예고", w / 2 - 85, 12, 190, 58, 22, Ui.A(c, .92f), Ui.A(c, .25f));
+                if (all) Ui.Bold(say, "모두", w / 2 - 98, 24, 80, 40, 27, Ui.White, TextAnchor.UpperCenter); else Ui.Face(say, who.Id, w / 2 - 92, 10, 62);
                 Ui.Number(say, dmg.ToString(), w / 2 + 38, 41, heavy ? 84 : 72, heavy ? "gold" : "white");
                 Ui.Shade(Ui.Label(say, f.Intent.Name, 0, 73, w, 30, 21, heavy ? Ui.Gold : Ui.White, TextAnchor.UpperCenter));
             }
 
             // 발밑: 약점, 이름, 체력, 강인도
-            for (int i = 0; i < f.Def.Weak.Length; i++) Ui.Picture(r, "star_" + StarOwner[f.Def.Weak[i]], w - 22 - (f.Def.Weak.Length - i) * 38, 474, 36, 36);
+            for (int i = 0; i < f.Def.Weak.Length; i++) Ui.Picture(r, "mark_" + StarOwner[f.Def.Weak[i]], w - 22 - (f.Def.Weak.Length - i) * 40, 471, 40, 40);
             Ui.Bold(r, f.Def.Name, 20, 478, w, 32, 23, Ui.White);
             Health(f, v, r, 20, 512, w - 44, 25, f.Hp, new Color32(224, 60, 84, 255));
             float step = (w - 44) / f.MaxTough;
             for (int i = 0; i < f.MaxTough; i++) Ui.Ribbon(r, "강인도", 20 + i * step, 543, step - 3, 11, 4, i < f.Tough ? Ui.White : new Color(0, 0, 0, .6f), i < f.Tough ? Ui.White : new Color(0, 0, 0, .6f));
             string mark = (f.MarkValue > 1 ? "받는 피해 증가  " : "") + (f.Weaken < 1 ? "공격 약해짐" : "");
+            if (f.Def.Armor < 1 && !f.Broken) Ui.Shade(Ui.Label(r, "갑옷 · 받는 피해 절반", 20, 450, w, 28, 19, Ui.Gold, TextAnchor.UpperLeft, true));   // 이름 위. 아래에 두면 약속 창에 가린다
             if (mark != "") Ui.Shade(Ui.Label(r, mark, 20, 556, w, 28, 19, Ui.Green, TextAnchor.UpperLeft, true));
 
             if (hit)
@@ -271,14 +273,14 @@ namespace Astera.UI
             {
                 var p = b.Offers[i]; Color c = Ui.Star(data.Units[p.Speaker].Star);
                 var g = Ui.Ribbon(screen, "약속", X, 840 + i * 64, W, 60, 0, Ui.A(Color.Lerp(c, Color.black, .62f), 1), new Color(.06f, .07f, .18f, 1)); var t = g.transform;
-                Ui.Frame(t, W, 60, Ui.A(c, .7f)); Ui.Picture(t, "face_" + p.Speaker, 8, 3, 54, 54);
-                Ui.Bold(t, b.PromiseName(p), 74, 0, 300, 34, 24, Ui.White); Ui.Label(t, p.How, 75, 30, 600, 28, 20, Ui.A(Ui.White, .92f));
+                Ui.Raise(t, W, 60, false); Ui.Picture(t, "face_" + p.Speaker, 8, 3, 54, 54);
+                Ui.Bold(t, b.PromiseName(p), 74, -4, 300, 34, 24, Ui.White); Ui.Label(t, p.How, 75, 25, 600, 28, 20, Ui.A(Ui.White, .92f));
                 Ui.Picture(t, "gem", 690, 15, 24, 30).color = new Color32(110, 176, 255, 255); Ui.Bold(t, "마력 +" + p.Mana, 718, 14, 90, 30, 22, Ui.White);
                 Ui.Picture(t, "bond", 802, 15, 30, 30).color = Ui.Gold; Ui.Bold(t, "유대 +1", 833, 14, 80, 30, 22, Ui.White);
                 Ui.Click(g, "약속 " + p.Id, () => Choose(p));
             }
-            var n = Ui.Ribbon(screen, "약속 안 함", X, 1034, 600, 40, 0, new Color(.13f, .13f, .2f, 1), new Color(.1f, .1f, .17f, 1)); Ui.Frame(n.transform, 600, 40, new Color(.7f, .74f, .88f, .5f));
-            Ui.Bold(n.transform, "약속하지 않기   <size=18>그림자가 한 칸 다가옵니다</size>", 0, 0, 600, 38, 21, Ui.White, TextAnchor.MiddleCenter);
+            var n = Ui.Ribbon(screen, "약속 안 함", X, 1034, 600, 40, 0, Card0, Card1); Ui.Raise(n.transform, 600, 40, false);
+            Ui.Bold(n.transform, "약속하지 않기   <size=18>그림자가 한 칸 다가옵니다</size>", 0, 0, 600, 35, 21, Ui.White, TextAnchor.MiddleCenter);
             Ui.Click(n, "약속 안 함", () => Choose(null));
             Ui.Bold(screen, "지금  마력 " + b.Mana + "   유대 " + b.Bond, X + 620, 1036, W - 628, 38, 22, Ui.White, TextAnchor.MiddleRight);
         }
@@ -322,9 +324,10 @@ namespace Astera.UI
                 return;
             }
             string need = s.Bond > b.Bond ? "유대가 부족합니다" : s.Cost > b.Mana ? "마력이 부족합니다" : !b.CanUse(actor, s) ? s.Partner == "" ? "쓸 수 있는 대상이 없습니다" : b.Party.First(u => u.Def.Id == s.Partner).Alive ? "함께 쓸 사람이 이미 움직였습니다" : "함께 쓸 사람이 쓰러졌습니다" : s != skill ? "" : s.Target == "foe" ? "공격할 적을 누르세요" : s.Target == "ally" ? "대상이 될 동료를 누르세요" : "한 번 더 누르면 씁니다";
+            string with = s.Partner == "" || !b.CanUse(actor, s) ? "" : s.Partner == "kaien" ? "   카이엔이 이번에는 못 막음" : "   " + data.Units[s.Partner].Name + "의 차례도 함께 씀";   // 합동기는 두 사람의 차례를 쓴다
             string cost = s.Bond > 0 ? "유대 " + s.Bond : s.Cost > 0 ? "마력 " + s.Cost : "마력 없이 사용";
             Ui.Ribbon(tip, "설명 띠", 984, 794, 916, 82, 0, new Color(.02f, .025f, .08f, .96f), new Color(.02f, .025f, .08f, .9f));
-            Ui.Bold(tip, s.Name + "   <size=20>" + Ui.Hex(Ui.Blue, cost) + "</size>", 1004, 797, 500, 38, 26, Ui.Gold);
+            Ui.Bold(tip, s.Name + "   <size=20>" + Ui.Hex(Ui.Blue, cost) + Ui.Hex(Ui.Red, with) + "</size>", 1004, 797, 680, 38, 26, Ui.Gold);
             Ui.Label(tip, s.Desc + (s.Break > 0 ? ". 강인도 -" + s.Break : ""), 1004, 836, 880, 34, 21, Ui.White);
             Ui.Bold(tip, need, 1470, 800, 414, 34, 21, b.CanUse(actor, s) ? Ui.Green : Ui.Red, TextAnchor.UpperRight);
         }
@@ -361,6 +364,7 @@ namespace Astera.UI
             if (b.Phase == Phase.Lost) { yield return Finish(); Busy = false; yield break; }
             Draw();
             if (guarded) yield return Tell("guarded", true);
+            if (b.Foes.Any(f => f.Alive && f.Intent.Id == "e_heavy")) yield return Tell("heavy", true);
             if (b.Edge == -(int)b.Rule("maxEdge")) yield return Tell("edgeAstera", true);
             if (b.Foes.Any(f => f.Summoned)) yield return Tell("summon", true);
             var boss = b.Foes.FirstOrDefault(f => f.Alive && f.Def.Id == "boss");

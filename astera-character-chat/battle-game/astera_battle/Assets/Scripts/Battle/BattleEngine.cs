@@ -43,6 +43,7 @@ namespace Astera.Battle
         public PromiseDef Promise;
         public Unit ProtectTarget;
         public int ManaSpent, DamageDealt, Kills, Breaks;
+        int damageBase;   // 이번 라운드 "피해 합계" 약속의 기준
         public HashSet<Unit> Hurt = new HashSet<Unit>();
         public List<BattleEvent> Events = new List<BattleEvent>();
         uint rng;
@@ -60,7 +61,7 @@ namespace Astera.Battle
         BattleEngine(BattleEngine o)
         {
             Data = o.Data; Stage = o.Stage; Skills = o.Skills; perks = o.perks; Phase = o.Phase; Round = o.Round; Wave = o.Wave; Mana = o.Mana; Bond = o.Bond; Oath = o.Oath; Missed = o.Missed; Edge = o.Edge; Promise = o.Promise;
-            Offers = o.Offers; ManaSpent = o.ManaSpent; DamageDealt = o.DamageDealt; Kills = o.Kills; Breaks = o.Breaks; rng = o.rng;
+            Offers = o.Offers; ManaSpent = o.ManaSpent; DamageDealt = o.DamageDealt; Kills = o.Kills; Breaks = o.Breaks; damageBase = o.damageBase; rng = o.rng;
             var map = new Dictionary<Unit, Unit>();
             foreach (var u in o.Party.Concat(o.Foes))
                 map[u] = new Unit { Def = u.Def, Hp = u.Hp, Tough = u.Tough, MaxTough = u.MaxTough, MarkRounds = u.MarkRounds, MarkValue = u.MarkValue, GearAtk = u.GearAtk, Weaken = u.Weaken, Acted = u.Acted, Broken = u.Broken, Summoned = u.Summoned, Watched = u.Watched, Intent = u.Intent, Steps = u.Steps };
@@ -148,6 +149,7 @@ namespace Astera.Battle
         void MakeOffers()
         {
             var threatened = Foes.Where(f => f.Alive && f.IntentTarget != null).Select(f => f.IntentTarget).Where(u => u.Def.Id != "kaien").Distinct().ToList();
+            damageBase = Whole(Party.Where(u => u.Alive).Sum(u => u.Def.Atk) * Foes.Where(f => f.Alive).Max(f => f.Def.Armor));
             var pool = Data.Promises.Where(p => Party.Any(u => u.Alive && u.Def.Id == p.Speaker)).Where(p =>
                 p.Id == "protect" ? threatened.Count > 0 :
                 p.Id == "kill" ? Foes.Any(f => f.Alive && f.Hp <= 500 * Stage.Power) :
@@ -157,8 +159,8 @@ namespace Astera.Battle
             while (Offers.Count < (int)Rule("offerCount") && pool.Count > 0) { int i = Rand(pool.Count); Offers.Add(pool[i]); pool.RemoveAt(i); }
         }
 
-        /// 피해 합계 약속의 목표는 적이 강해진 만큼 커진다.
-        public int Goal(PromiseDef p) { return p.Id == "damage" ? (int)Math.Round(p.Value * Stage.Power / 10) * 10 : p.Value; }
+        /// 피해 합계 약속의 목표. 살아 있는 우리 공격력 합계의 Value% 이고, 갑옷 입은 적만 있으면 그만큼 낮다. 적의 세기에 맞추면 못 지킬 목표가 나온다.
+        public int Goal(PromiseDef p) { return p.Id == "damage" ? (int)Math.Round(p.Value * damageBase / 1000f) * 10 : p.Value; }
 
         /// 지킬 사람이나 목표 숫자를 채운 이름
         public string PromiseName(PromiseDef p) { return string.Format(p.Name, p.Id == "protect" ? ProtectTarget.Def.Name : Goal(p).ToString()); }
@@ -275,7 +277,7 @@ namespace Astera.Battle
         public int OathGoal(Unit kaien) { return Whole(kaien.Def.Hp * Rule("oathGoal")); }
         void Swear(Unit kaien, int n)
         {
-            int goal = OathGoal(kaien); Oath += n;
+            int goal = OathGoal(kaien); Oath += Whole(n * (1 + Perks("oath")));
             while (Oath >= goal && Bond < (int)Rule("maxBond")) { Oath -= goal; Bond++; }
             Oath = Math.Min(Oath, goal);
         }

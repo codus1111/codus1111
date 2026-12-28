@@ -1,5 +1,5 @@
 // 기획서의 "하나씩 고정해 비교" 실험. 규칙은 게임 코드(Assets/Scripts/Battle)를 그대로 쓴다.
-// 실행: dotnet run -c Release -- pairs|foods 표폴더 판수 [방식 0~3] [권장보다 낮은 레벨]  또는  week 표폴더 판수 [적 배율] [전투 사이 회복] [금기,금기]
+// 실행: dotnet run -c Release -- pairs|foods 표폴더 판수 [방식 0~3] [권장보다 낮은 레벨]  또는  offers 표폴더 판수 [방식]  또는  week 표폴더 판수 [적 배율] [전투 사이 회복] [금기,금기]
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -121,9 +121,54 @@ static class Lab
         }
     }
 
+    /// 나온 약속을 지킬 길이 하나라도 있는가. 네 사람의 순서와 기술을 모두 해 본다. 적은 한 명만 노리고, 막기는 누구에게나.
+    static bool Can(BattleEngine b, PromiseDef p)
+    {
+        if (p.Id == "calm") return true;
+        var s = b.Clone(); s.ChoosePromise(p); bool calm = p.Id == "protect" || p.Id == "safe";
+        Func<BattleEngine, int, bool> go = null;
+        go = (c, f) =>
+        {
+            if (!calm && c.PromiseKept()) return true;
+            if (c.Phase != Phase.Act) return c.Phase == Phase.Won;
+            if (calm) { var e = c.Clone(); e.EnemyPhase(); if (e.Phase == Phase.Won || !e.Events.Skip(c.Events.Count).Any(x => x.Type == "backlash")) return true; }
+            foreach (var u in c.Party.Where(u => u.Alive && !u.Acted).ToList()) foreach (var k in c.Skills.Values.Where(k => k.Owner == u.Def.Id && k.Effect != "heal"))
+            {
+                if (!c.CanUse(u, k)) continue;
+                foreach (var t in k.Target == "foe" ? new List<Unit> { c.Foes[f] } : k.Target == "ally" ? calm ? c.Targets(u, k) : new List<Unit>() : new List<Unit> { null })
+                {
+                    if (t != null && !t.Alive) continue;
+                    var n = c.Clone(); n.Act(n.Party[c.Party.IndexOf(u)], k, t == null ? null : k.Target == "foe" ? n.Foes[f] : n.Party[c.Party.IndexOf(t)]); if (go(n, f)) return true;
+                }
+            }
+            return false;
+        };
+        return Enumerable.Range(0, s.Foes.Count).Any(f => s.Foes[f].Alive && go(s, f));
+    }
+    static void Offers(int games, int style)
+    {
+        var all = new System.Collections.Concurrent.ConcurrentBag<(string Stage, string Id, bool Ok)>(); var none = new System.Collections.Concurrent.ConcurrentBag<(string Stage, bool Bad)>();
+        Parallel.For(0, games, i =>
+        {
+            var d = Load(); var k = Styles[style];
+            foreach (var st in d.Stages)
+            {
+                var b = new BattleEngine(d, st, (uint)(i * 97 + 13), Team(d, st.Level, 0, i).Depart()); var p = Player(k, i * 31 + 7);
+                while (b.Phase == Phase.Promise)
+                {
+                    var ok = b.Offers.Select(o => Can(b, o)).ToList(); for (int x = 0; x < ok.Count; x++) all.Add((st.Id, b.Offers[x].Id, ok[x]));
+                    none.Add((st.Id, !ok.Any(x => x))); p.PlayRound(b);
+                }
+            }
+        });
+        Console.WriteLine($"[{Styles[style].Name}] {games}판, 라운드 {none.Count}. 지킬 수 있는 약속이 하나도 없는 라운드 {100.0 * none.Count(x => x.Bad) / none.Count:F1}%");
+        foreach (var g in all.GroupBy(x => x.Id).OrderBy(g => g.Key)) Console.WriteLine($"{g.Key}\t나온 수 {g.Count()}\t못 지킴 {100.0 * g.Count(x => !x.Ok) / g.Count():F1}%");
+        Console.WriteLine("밤마다 못 지킬 약속의 비율: " + string.Join("  ", all.GroupBy(x => x.Stage).OrderBy(g => g.Key, StringComparer.Ordinal).Select(g => g.Key + " " + (100.0 * g.Count(x => !x.Ok) / g.Count()).ToString("F0"))));
+    }
+
     static void Main(string[] a)
     {
         Console.OutputEncoding = System.Text.Encoding.UTF8; dir = a[1]; int games = int.Parse(a[2]);
-        if (a[0] == "week") Weekly(games, a.Length > 3 ? float.Parse(a[3]) : 2.3f, a.Length > 4 ? float.Parse(a[4]) : .2f, a.Length > 5 ? a[5].Split(',') : Taboos); else Compare(a[0] == "foods", games, a.Length > 3 ? int.Parse(a[3]) : 1, a.Length > 4 ? int.Parse(a[4]) : 2);
+        if (a[0] == "offers") Offers(games, a.Length > 3 ? int.Parse(a[3]) : 1); else if (a[0] == "week") Weekly(games, a.Length > 3 ? float.Parse(a[3]) : 2.3f, a.Length > 4 ? float.Parse(a[4]) : .2f, a.Length > 5 ? a[5].Split(',') : Taboos); else Compare(a[0] == "foods", games, a.Length > 3 ? int.Parse(a[3]) : 1, a.Length > 4 ? int.Parse(a[4]) : 2);
     }
 }

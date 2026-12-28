@@ -127,6 +127,8 @@ def emblem(who, draw):
     n = 128; c = np.array(COL[who]); t = np.linspace(1, .28, n)[:, None, None]
     im = Image.fromarray(np.broadcast_to(c * t * .85, (n, n, 3)).astype('uint8')); im.paste((255, 255, 255), (0, 0, n, n), layer(n, draw))
     ring(im, n, .49, .06); im = im.convert('RGBA'); im.putalpha(disc(n, .49)); im.save(OUT / ('star_' + who + '.png'))
+    m = layer(n, draw).crop((12, 12, 116, 116)).resize((n, n), Image.LANCZOS)   # 테 없는 문양: 약점처럼 눌리지 않는 곳에 쓴다
+    im = Image.new('RGBA', (n, n), (6, 6, 20, 0)); im.putalpha(m.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(2))); im.paste(Image.new('RGBA', (n, n), tuple(COL[who]) + (255,)), (0, 0), m); im.save(OUT / ('mark_' + who + '.png'))
 def e_dawn(d, n): d.polygon([(.5 * n, .14 * n), (.56 * n, .26 * n), (.55 * n, .62 * n), (.45 * n, .62 * n), (.44 * n, .26 * n)], fill=255); d.rectangle((.32 * n, .62 * n, .68 * n, .68 * n), fill=255); d.rectangle((.47 * n, .68 * n, .53 * n, .84 * n), fill=255)
 def e_oath(d, n): shield(d, n, .5, .52, .33); star(d, n, .5, .5, .24, 4, .3, 0)
 def e_lamp(d, n): d.polygon([(.5 * n, .16 * n), (.62 * n, .36 * n), (.68 * n, .54 * n), (.62 * n, .72 * n), (.5 * n, .8 * n), (.38 * n, .72 * n), (.32 * n, .54 * n), (.42 * n, .42 * n)], fill=255); d.ellipse((.43 * n, .54 * n, .57 * n, .74 * n), fill=0)

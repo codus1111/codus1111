@@ -62,7 +62,7 @@ namespace Astera.UI
         // ───────── 제목 ─────────
         void Title(bool sure)
         {
-            Clear("제목"); stage = null; who = "";
+            Clear("제목"); stage = null; who = ""; Sound.Music("home");
             Ui.Picture(screen, "title", 0, 0, 1920, 1080, .15f);
             Veil(.02f, .02f, .08f, .12f); Ui.Shade(screen, 480, 600, new Color(.02f, .02f, .08f, 0), new Color(.02f, .02f, .08f, .95f));
             Ui.Picture(screen, "logo", 54, 640, 900, 360);   // Sim/make_logo.py
@@ -70,7 +70,7 @@ namespace Astera.UI
             if (saved) { p = JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(SaveKey)); p.Data = data; }
             if (saved && p.Nights > 0 && !PlayerPrefs.HasKey(GuideKey)) GuideDone();   // 길잡이가 생기기 전부터 하던 기기
             Ui.TextButton(screen, "게임 방법", 1690, 40, 190, 60, 24, false, Help);
-            Ui.TextButton(screen, "게임 종료", 1690, 112, 190, 60, 24, false, Application.Quit);   // 전체 화면이라 닫기 단추가 없다
+            Ui.TextButton(screen, "게임 종료", 1690, 112, 190, 60, 24, false, Application.Quit); Sound.Buttons(screen, 1690, 184, 190, 60, 0, 72);   // 전체 화면이라 닫기 단추가 없다
             float y = 720;
             if (saved) { Ui.TextButton(screen, "이어하기", 1280, y, 460, 100, 40, true, Home); Ui.Label(screen, p.Day + "일째, 이긴 전투 " + p.Cleared.Count + " / " + data.Stages.Count, 1280, y + 108, 460, 34, 22, Ui.Dim, TextAnchor.UpperCenter); y += 170; }
             Ui.TextButton(screen, saved && !sure ? "처음부터" : sure ? "정말 처음부터" : "시작하기", 1280, y, 460, saved ? 76 : 100, saved ? 28 : 40, !saved, () => { if (saved && !sure) { Title(true); return; } p = Progress.New(data); p.Seed = Random.Range(1, 1000000); Home(); });
@@ -157,7 +157,7 @@ namespace Astera.UI
             int kept = b.Events.Count(e => e.Type == "kept"), gain = p.Return(stage, won, kept, b.Stars()); Save();   // 이야기를 보다 꺼도 이긴 것이 남게 먼저 저장한다
             if (won) { yield return Tell("win", true); yield return Tell("after", false); }
             bool end = won && first && stage == data.Stages[data.Stages.Count - 1];
-            Clear("결과");
+            Clear("결과"); Sound.Music(""); Sound.Play(won ? "win" : "lose", 0);
             Ui.Picture(screen, won ? "seoul" + stage.Chapter : "astera", 0, 0, 1920, 1080, .4f);
             Veil(.02f, .03f, .1f, .62f);
             if (won) { var got = b.Stars(); Ui.Serif(screen, string.Join("  ", got.Select(x => x ? "★" : "☆")), 0, 150, 1920, 80, 60, Ui.Gold, TextAnchor.MiddleCenter); }

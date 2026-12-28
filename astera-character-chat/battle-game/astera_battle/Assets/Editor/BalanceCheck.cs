@@ -67,6 +67,9 @@ public static class BalanceCheck
         foreach (var u in o.Party) u.Hp = 99999; foreach (var f in o.Foes) { f.Intent = d.Skills["e_heavy"]; f.IntentTarget = ally; }
         o.ChoosePromise(null); int bond0 = o.Bond; o.Act(ok, d.Skills["k_guard"], ally); o.EnemyPhase();
         int took = 99999 - ok.Hp; Check(ally.Hp == 99999 && o.Bond == Math.Min(3, bond0 + took / o.OathGoal(ok)) && (o.Bond == 3 || o.Oath == took % o.OathGoal(ok)), "대신 맞은 피해가 맹세로 쌓여 유대가 된다");
+        // 피해 합계 약속은 우리 공격력을 따라가고, 갑옷만 있으면 절반이다
+        var dmg = d.Promises.First(x => x.Id == "damage"); Check(New(d, "1-1").Goal(dmg) == New(d, "3-1").Goal(dmg) && New(d, "2-5").Goal(dmg) == New(d, "1-1").Goal(dmg) / 20 * 10, "피해 합계의 목표는 적의 세기와 상관없다");
+        var pg = Progress.New(d); foreach (var m in pg.Members) m.Bond = 1; pg.Join(d.Pairs.First(x => x.Id == "dawn")); Check(pg.Loadout().Perks["kaien:oath"] == 1, "새벽 세 시는 맹세를 두 배로 채운다");
         // 별 목표: 약속을 하지 않은 라운드가 있으면 둘째 별은 없다. 별은 처음 한 번만 적히고 아스테르는 늘지 않는다
         var sb = New(d, "1-1"); sb.ChoosePromise(null); sb.EndTurn(); Check(sb.Missed == 1 && !sb.Stars()[1], "약속을 안 하면 둘째 별이 없다");
         var sg = Progress.New(d); int light0 = sg.Light; sg.Return(d.Stages[0], true, 0, new[] { true, true, true }); int light1 = sg.Light; sg.Return(d.Stages[0], true, 0, new[] { true, true, true });

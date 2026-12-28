@@ -77,7 +77,7 @@ namespace Astera.UI
                     if (ui.Progress.Money == 0) Debug.LogError("은화를 받지 못했습니다."); Note("패배한 다음 날 확인"); Application.Quit(0); yield break;
                 }
             }
-            Note("끝까지 진행 완료, " + nights + "밤");
+            Note("끝까지 진행 완료, " + nights + "밤, 안 난 소리: " + string.Join(" ", Resources.LoadAll<AudioClip>("sound").Select(c => c.name).Where(c => !Sound.Used.Contains(c))));
             Application.Quit(0);
         }
 
@@ -147,7 +147,7 @@ namespace Astera.UI
             for (int k = 0; k < 9999 && ui.Screen != "전투"; k++) { ui.Keys(false, true, false); yield return null; } check(ui.Screen == "전투", "스페이스로 이야기를 넘긴다");
             var saved = JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(ui.SaveKey)); check(saved.Food == "f_redbean" && saved.Has("f_redbean") != null, "싸우다 게임을 꺼도 간식이 남는다");
             foreach (var x in ui.Battle.Foes.Select((f, i) => "적 " + i)) foreach (var y in new[] { "게임 방법", "중단하기" }) check(!Cross(Find(x).transform.parent.Find("예고칸"), Find(y).transform), y + " 단추가 " + x + "의 예고를 가리지 않는다");
-            ui.Keys(true, false, false); yield return null; check(Find("계속하기") != null, "Esc 로 멈춘다"); yield return Press("게임 방법"); ui.Keys(true, false, false); yield return null; check(Find("닫기") == null && Find("계속하기") != null, "Esc 는 게임 방법만 닫는다"); ui.Keys(true, false, false); yield return null; yield return null; check(Find("계속하기") == null, "Esc 로 계속한다");
+            ui.Keys(true, false, false); yield return null; check(Find("계속하기") != null, "Esc 로 멈춘다"); yield return Once("멈춤"); foreach (var n in new[] { "배경음", "효과음" }) { var got = new List<string>(); for (int k = 0; k < 3; k++) { yield return Press(n); got.Add(label(n)); } check(string.Join(",", got) == n + " 작게," + n + " 꺼짐," + n + " 크게", n + " 단추가 작게, 꺼짐, 크게로 돈다"); } yield return Press("게임 방법"); ui.Keys(true, false, false); yield return null; check(Find("닫기") == null && Find("계속하기") != null, "Esc 는 게임 방법만 닫는다"); ui.Keys(true, false, false); yield return null; yield return null; check(Find("계속하기") == null, "Esc 로 계속한다");
             while (!ui.Battle.Offers.Any(o => o.Name.Contains("{0}"))) { ui.seed++; yield return Press("중단하기"); yield return Press("다시 하기"); while (ui.Screen != "전투") { ui.Keys(false, true, false); yield return null; } }
             var protect = ui.Battle.Offers.FirstOrDefault(o => o.Name.Contains("{0}")); yield return Press("약속 " + (protect ?? ui.Battle.Offers[0]).Id);
             check(protect != null && !ui.Battle.Record.Any(r => r.Contains("{0}")), "플레이 기록에 약속의 대상과 숫자가 적힌다");

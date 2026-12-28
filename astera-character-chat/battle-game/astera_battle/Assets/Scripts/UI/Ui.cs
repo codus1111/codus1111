@@ -115,7 +115,7 @@ namespace Astera.UI
         {
             g.name = name; g.raycastTarget = true;
             var b = g.gameObject.AddComponent<Button>();
-            b.interactable = enabled; b.onClick.AddListener(() => act());
+            b.interactable = enabled; b.onClick.AddListener(() => { Sound.Play(name == "다음" ? "page" : name.StartsWith("약속 ") ? "pick" : "click"); act(); });
             var c = b.colors;
             c.normalColor = c.selectedColor = new Color(.85f, .85f, .85f); c.highlightedColor = Color.white; c.pressedColor = new Color(.7f, .7f, .7f); c.disabledColor = new Color(.6f, .6f, .65f, .75f); c.colorMultiplier = 1.18f;
             b.colors = c; b.navigation = new Navigation { mode = Navigation.Mode.None };
@@ -131,13 +131,28 @@ namespace Astera.UI
         /// 글자 단추. 채운 바탕에 네 변을 모두 둘러 어디까지가 단추인지 보이게 한다. main 은 화면에서 가장 먼저 누를 것 하나에만 쓴다.
         public static Button TextButton(Transform parent, string text, float x, float y, float w, float h, int size, bool main, Action act, bool enabled = true)
         {
-            var hit = Box(parent, text, x, y, w, h, main ? new Color(.20f, .27f, .58f, 1) : enabled ? new Color(.12f, .16f, .33f, 1) : new Color(.08f, .09f, .16f, .95f), false); var t = hit.transform;
+            var hit = Ribbon(parent, text, x, y, w, h, 0, !enabled ? A(Panel, .5f) : main ? new Color(.25f, .31f, .62f, 1) : new Color(.17f, .2f, .36f, .97f), !enabled ? A(Panel, .5f) : main ? new Color(.12f, .15f, .36f, 1) : new Color(.07f, .085f, .18f, .97f)); hit.vertical = true; var t = hit.transform;
             var halo = Picture(t, "glow", -w * .1f, -h * .35f, w * 1.2f, h * 1.7f); halo.uvRect = new Rect(0, 0, 1, 1); halo.color = A(main ? Gold : Blue, .55f);
-            Frame(t, w, h, main ? Gold : new Color(.74f, .8f, .96f, enabled ? .9f : .3f), main ? 3 : 2);
-            if (main) { Picture(t, "bond", -15, h / 2 - 15, 30, 30).color = Gold; Picture(t, "bond", w - 15, h / 2 - 15, 30, 30).color = Gold; }
-            Serif(t, text, 0, -2, w, h, size, main ? new Color32(255, 236, 196, 255) : enabled ? White : new Color32(120, 128, 156, 255), TextAnchor.MiddleCenter);
+            if (enabled) Raise(t, w, h, main);
+            if (main && enabled) { Picture(t, "bond", -15, h / 2 - 15, 30, 30).color = Gold; Picture(t, "bond", w - 15, h / 2 - 15, 30, 30).color = Gold; }
+            Serif(t, text, 0, -2, w, h, size, main && enabled ? new Color32(255, 236, 196, 255) : enabled ? White : new Color32(120, 128, 156, 255), TextAnchor.MiddleCenter);
             var b = Click(hit, text, act, enabled); b.GetComponent<Feel>().Light(halo); return b;
         }
+        /// 눌리는 것의 표시. 얇은 선에 네 모서리만 밝게 꺾는다. 여기서만 그린다. 정보와 잠긴 칸에는 쓰지 않는다.
+        public static void Raise(Transform t, float w, float h, bool gold, float skew = 0)
+        {
+            Color c = gold ? Gold : new Color(.8f, .84f, .95f, 1);
+            if (skew != 0) { Ribbon(t, "선", 0, h - 2, w - skew, 2, 0, A(c, .8f), A(c, .2f)); return; }
+            Frame(t, w, h, A(c, gold ? .7f : .34f));
+            float n = Mathf.Min(16, h * .24f); c.a = .8f;
+            for (int i = 0; i < 4; i++)
+            {
+                bool right = i % 2 == 1, low = i > 1;
+                Box(t, "모서리", right ? w - n : 0, low ? h - 2 : 0, n, 2, c, false); Box(t, "모서리", right ? w - 2 : 0, low ? h - n : 0, 2, n, c, false);
+            }
+        }
+        /// 정보에 쓰는 얼굴. 테 없는 네모로 잘라 동그란 단추와 구별한다.
+        public static RawImage Face(Transform parent, string id, float x, float y, float size) { var i = Picture(parent, "face_" + id, x, y, size, size); i.uvRect = new Rect(.16f, .16f, .68f, .68f); return i; }
         /// 테두리
         public static void Frame(Transform parent, float w, float h, Color c, float s = 2) { Box(parent, "선", 0, 0, w, s, c, false); Box(parent, "선", 0, h - s, w, s, c, false); Box(parent, "선", 0, s, s, h - s * 2, c, false); Box(parent, "선", w - s, s, s, h - s * 2, c, false); }
 

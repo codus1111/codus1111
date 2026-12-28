@@ -81,7 +81,7 @@ namespace Astera.UI
         /// 가는 달빛 한 줄과 붓 자국
         void Slash(Vector2 at, float size, float rot, Color c)
         {
-            var i = Light("nt_slash", at, size, size * .533f, Ui.A(c, 0), rot); float flip = Mathf.Abs(rot) > 60 || Random.value < .5f ? 1 : -1;
+            Sound.Play("slash"); var i = Light("nt_slash", at, size, size * .533f, Ui.A(c, 0), rot); float flip = Mathf.Abs(rot) > 60 || Random.value < .5f ? 1 : -1;
             Stain(at, size * .8f, size * .5f, .5f, .6f, under); Tween(i, .5f, t => { float k = 1 + .08f * Out(t); i.rectTransform.localScale = new Vector3(flip * k, k, 1); i.color = Ui.A(c, t); });
         }
         /// 맞은 자리의 허공에 금이 간다
@@ -91,7 +91,7 @@ namespace Astera.UI
         /// 마법진. flat 이 1보다 작으면 바닥에 눕힌다.
         void Magic(Vector2 at, float size, Color c, float time, float flat = 1)   // 바닥에 눕힌 것은 캐릭터 뒤에
         {
-            var hold = Ui.Node(flat < 1 ? under : fx, "마법진", at.x, at.y, 0, 0); hold.localScale = new Vector3(1, flat, 1);
+            Sound.Play("magic"); var hold = Ui.Node(flat < 1 ? under : fx, "마법진", at.x, at.y, 0, 0); hold.localScale = new Vector3(1, flat, 1);
             var m = Light("fx_circle", Vector2.zero, size, size, c, 0, hold); Tween(m, time, t => { m.rectTransform.localRotation = Quaternion.Euler(0, 0, t * 70); m.rectTransform.localScale = Vector3.one * (.55f + .45f * Out(Mathf.Clamp01(t * 3))); m.color = Ui.A(c, Mathf.Clamp01(t * 5) * Mathf.Clamp01((1 - t) * 2.5f)); });
         }
         /// 구름 사이로 내려오는 빛. 캐릭터 뒤에 내려온다.
@@ -129,7 +129,7 @@ namespace Astera.UI
         void Puff(Vector2 at, int n, float spread, Color c, float size) { for (int k = 0; k < n; k++) { float z = size * Random.Range(1.4f, 2.2f); Fade("fx_smoke", at + Around(spread), z, z * .6f, Ui.A(c, .28f), Random.Range(-15, 15), .6f, .5f, 1); } }
         IEnumerator Shoot(string art, Vector2 from, Vector2 to, float size, Color c, float time)
         {
-            var p = Light(art, from, size, size, c); float rot = Mathf.Atan2(from.y - to.y, to.x - from.x) * Mathf.Rad2Deg; float bend = Random.Range(-130, 130f), next = 0;
+            Sound.Play("shoot"); var p = Light(art, from, size, size, c); float rot = Mathf.Atan2(from.y - to.y, to.x - from.x) * Mathf.Rad2Deg; float bend = Random.Range(-130, 130f), next = 0;
             Tween(p, time, t =>
             {
                 var q = Vector2.Lerp(from, to, t * t) + Vector2.up * Mathf.Sin(t * Mathf.PI) * bend; p.rectTransform.anchoredPosition = new Vector2(q.x, -q.y); p.rectTransform.localRotation = Quaternion.Euler(0, 0, rot + t * 200);
@@ -196,7 +196,7 @@ namespace Astera.UI
         /// 비스듬한 띠를 뚫고 공격 자세의 캐릭터가 튀어나온다. 합동기는 두 사람이 마주 달려든다.
         IEnumerator CutIn(SkillDef s, params UnitDef[] who)
         {
-            bool joint = who.Length > 1; float h = joint ? 400 : 310, time = joint ? 1.35f : .95f; Color c = Ui.Star(who[0].Star), c2 = joint ? Ui.Star(who[1].Star) : c, night = new Color(.025f, .03f, .1f, 1);
+            Sound.Play("cutin", 0); bool joint = who.Length > 1; float h = joint ? 400 : 310, time = joint ? 1.35f : .95f; Color c = Ui.Star(who[0].Star), c2 = joint ? Ui.Star(who[1].Star) : c, night = new Color(.025f, .03f, .1f, 1);
             var dim = Ui.Box(over, "어둡게", 0, 0, 1920, 1080, Clear0, false);
             var root = Ui.Node(over, "컷인", 960, 520, 0, 0); root.localRotation = Quaternion.Euler(0, 0, 3);
             var band = Ui.Node(root, "띠", -1200, -h / 2, 2400, h); band.gameObject.AddComponent<RectMask2D>();
@@ -250,10 +250,10 @@ namespace Astera.UI
                     yield return Cast(s, e.Src, views[e.Src], to, away);
                 }
                 else if (e.Type == "kept") { yield return Home(away); yield return Kept(e.Amount); }
-                else if (e.Type == "backlash") { Banner("약속이 깨졌다", Ui.Red); Whole("fx_vignette", Ui.A(Blood, .5f), 1); shake = 34; foreach (var u in b.Party) if (u.Alive) { Shatter(views[u].Center, 7, Blood); } yield return Wait(.6f); }
+                else if (e.Type == "backlash") { Banner("약속이 깨졌다", Ui.Red); Sound.Play("broken", 0); Whole("fx_vignette", Ui.A(Blood, .5f), 1); shake = 34; foreach (var u in b.Party) if (u.Alive) { Shatter(views[u].Center, 7, Blood); } yield return Wait(.6f); }
                 else if (v == null) continue;
                 else if (e.Type == "hit") yield return Impact(e, v, s, acting);
-                else if (e.Type == "heal") { SetHp(e.Dst, e.HpAfter); if (e.Amount == 0) continue; Motes(v.Center, 16, Leaf, 120, 260); Pop(v, "+" + e.Amount, "green", 130); yield return Wait(.18f); }
+                else if (e.Type == "heal") { SetHp(e.Dst, e.HpAfter); if (e.Amount == 0) continue; Sound.Play("heal"); Motes(v.Center, 16, Leaf, 120, 260); Pop(v, "+" + e.Amount, "green", 130); yield return Wait(.18f); }
                 else if (e.Type == "break") yield return Break(v);
                 else if (e.Type == "down") yield return Down(e.Dst, v);
                 else if (e.Type == "stunned") { Rise(Ui.Word(fx, "stop", v.Center.x, v.Center.y - 60, 60), 0, .9f); yield return Wait(.4f); }
@@ -304,16 +304,16 @@ namespace Astera.UI
                     foreach (var v in to) for (int k = 0; k < 3; k++) { var p = v.Center + new Vector2(Random.Range(-130, 130f), Random.Range(-110, 110f)); Slash(p, Random.Range(320, 440f), Random.Range(50, 80f), c); yield return Wait(.06f); }
                     break;
                 case "k_basic": Slash(mid + Vector2.up * -40, 760, 78, c); yield return Wait(.13f); Ring(mid + Vector2.up * 120, 460, c); break;
-                case "k_bash": for (int k = 0; k < 3; k++) { Ring(mid, 340 + k * 170, c); yield return Wait(.05f); } Burst(mid, 700, c); shake = 30; break;
+                case "k_bash": Sound.Play("guard"); for (int k = 0; k < 3; k++) { Ring(mid, 340 + k * 170, c); yield return Wait(.05f); } Burst(mid, 700, c); shake = 30; break;
                 case "k_guard":
-                    foreach (var v in to) { Ring(v.Center, 430, c, true); Magic(v.Feet, 420, c, 1, .25f); }
+                    Sound.Play("guard"); foreach (var v in to) { Ring(v.Center, 430, c, true); Magic(v.Feet, 420, c, 1, .25f); }
                     yield return Wait(.6f); break;
                 case "n_basic": yield return Shoot("fx_flare", me.Center + new Vector2(70, -10), mid, 210, c, .32f); Burst(mid, 420, c); break;
                 case "n_heal": foreach (var v in to) { Magic(v.Center + Vector2.up * 150, 560, c, 1.1f, .35f); Beam(v.Feet, 150, 430, Leaf, .7f); } yield return Wait(.35f); break;
                 case "n_burst": Magic(mid + Vector2.up * 190, 1150, c, 1.25f, .32f); yield return Wait(.45f); foreach (var v in to) { Beam(v.Feet, 170, 520, c, .6f); Burst(v.Center, 500, c); yield return Wait(.07f); } shake = 26; break;
                 case "i_basic": for (int k = 0; k < 3; k++) { Burst(mid + Around(110), 330, c); yield return Wait(.075f); } break;
-                case "i_mark": Ring(mid, 760, c, true); Magic(mid, 520, c, .9f); yield return Wait(.42f); Flash(mid, 620, c, .4f); break;
-                case "i_halt": for (int k = 0; k < 4; k++) { var ch = Light("fx_cut", mid + Around(20), 760, 60, c, 28 + k * 43); Tween(ch, .9f, t => { ch.rectTransform.localScale = new Vector3(Out(Mathf.Clamp01(t * 4)), 1, 1); ch.color = Ui.A(c, Mathf.Clamp01((1 - t) * 2)); }); yield return Wait(.07f); } Ring(mid, 640, c, true); yield return Wait(.22f); break;
+                case "i_mark": Sound.Play("mark"); Ring(mid, 760, c, true); Magic(mid, 520, c, .9f); yield return Wait(.42f); Flash(mid, 620, c, .4f); break;
+                case "i_halt": Sound.Play("chain"); for (int k = 0; k < 4; k++) { var ch = Light("fx_cut", mid + Around(20), 760, 60, c, 28 + k * 43); Tween(ch, .9f, t => { ch.rectTransform.localScale = new Vector3(Out(Mathf.Clamp01(t * 4)), 1, 1); ch.color = Ui.A(c, Mathf.Clamp01((1 - t) * 2)); }); yield return Wait(.07f); } Ring(mid, 640, c, true); yield return Wait(.22f); break;
                 case "p_ash":
                     for (int k = 0; k < 4; k++) { Slash(mid + Around(40), 640, k % 2 == 0 ? 35 : -145, k % 2 == 0 ? c : Dusk("맹세")); Burst(mid + Around(60), 330, k % 2 == 0 ? c : Dusk("맹세")); shake = 14; yield return Wait(.13f); }
                     yield return Wait(.12f); Slash(mid, 1200, 24, Dusk("맹세")); Burst(mid, 1000, c); shake = 60; break;
@@ -323,9 +323,9 @@ namespace Astera.UI
 
                 case "e_shard": for (int k = 0; k < 4; k++) StartCoroutine(Shoot(Shard, me.Center + Around(70), mid + Around(60), 150, c, .3f + k * .03f)); yield return Wait(.36f); break;
                 case "e_shot": yield return Shoot("fx_flare", me.Center + new Vector2(-110, -130), mid, 210, Dusk("저울"), .34f); Burst(mid, 420, c); break;
-                case "e_wave": Magic(me.Center, 760, c, 1); yield return Wait(.3f); for (int k = 0; k < 3; k++) { Ring(me.Center, 1500 + k * 500, c); yield return Wait(.08f); } break;
-                case "b_call": case "b_step": Smoke(me.Center + Vector2.up * 150, 9, 200); Ring(me.Center + Vector2.up * 200, 1500, c); shake = 34; yield return Wait(.45f); break;
-                case "b_force": Magic(mid, 900, Blood, 1.3f); yield return Wait(.6f); Beam(to[0].Feet, 280, 760, Shadow, .8f); Burst(mid, 900, Blood); shake = 60; break;
+                case "e_wave": Sound.Play("wave"); Magic(me.Center, 760, c, 1); yield return Wait(.3f); for (int k = 0; k < 3; k++) { Ring(me.Center, 1500 + k * 500, c); yield return Wait(.08f); } break;
+                case "b_call": case "b_step": Sound.Play("rumble"); Smoke(me.Center + Vector2.up * 150, 9, 200); Ring(me.Center + Vector2.up * 200, 1500, c); shake = 34; yield return Wait(.45f); break;
+                case "b_force": Sound.Play("force", 0); Magic(mid, 900, Blood, 1.3f); yield return Wait(.6f); Beam(to[0].Feet, 280, 760, Shadow, .8f); Burst(mid, 900, Blood); shake = 60; break;
                 case "e_heavy": yield return Wait(.12f); Slash(mid, 1050, 70, Blood); shake = 40; yield return Wait(.1f); break;
                 case "b_sweep": Slash(mid, 1300, 8, Blood); shake = 30; yield return Wait(.14f); break;
                 default: Slash(mid, 760, Random.Range(20, 60f), Blood); yield return Wait(.12f); break;
@@ -339,6 +339,7 @@ namespace Astera.UI
         {
             SetHp(e.Dst, e.HpAfter);
             bool foe = e.Dst.Def.Side == "foe"; float big = Mathf.Clamp01((float)e.Amount / e.Dst.Def.Hp * 2.5f); Color c = e.Src == null ? Blood : foe ? Dusk(e.Src.Def.Star) : Blood;
+            Sound.Play(e.Text == "guard" ? "guard" : big > .4f || e.Weak ? "heavy" : "hit");
             // 맞은 순간 적은 하얗게, 아군은 얼굴이 보이도록 옅게 붉어진다
             var a = v.Art; var w = Light(a.name, Vector2.zero, 10, 10, Color.white, 0, a.transform); w.uvRect = a.uvRect; w.rectTransform.anchorMin = Vector2.zero; w.rectTransform.anchorMax = Vector2.one; w.rectTransform.sizeDelta = Vector2.zero; w.rectTransform.anchoredPosition = Vector2.zero;
             Tween(w, .26f, t => w.color = Ui.A(foe ? Color.Lerp(Color.white, c, t) : Blood, .7f * (1 - t)));
@@ -352,7 +353,7 @@ namespace Astera.UI
 
         IEnumerator Break(View v)
         {
-            Zoom(v.Center, 1.4f, .12f); Shatter(v.Center, 26, new Color(.75f, .88f, 1)); Burst(v.Center, 820, Pale); shake = 44;
+            Sound.Play("break"); Zoom(v.Center, 1.4f, .12f); Shatter(v.Center, 26, new Color(.75f, .88f, 1)); Burst(v.Center, 820, Pale); shake = 44;
             v.Art.color = new Color(.62f, .62f, .8f, .9f); v.Tilt = -7;
             Rise(Ui.Word(fx, "broken", Inside(v.Center.x, 120), v.Center.y + 62, 92), 0, 1.1f);
             yield return Wait(.85f);
@@ -361,7 +362,7 @@ namespace Astera.UI
         /// 터지지 않고 빛이 되어 올라간다. 죽이는 것이 아니라 약속을 끝내 주는 장면이라서.
         IEnumerator Down(Unit u, View v)
         {
-            bool foe = u.Def.Side == "foe"; v.Alive = false;
+            bool foe = u.Def.Side == "foe"; v.Alive = false; Sound.Play(foe ? "rise" : "fall");
             if (foe) { Motes(v.Center, 46, Pale, 170, 480); Beam(v.Feet, 170, 560, Pale, .9f); }
             for (float t = 0; t < 1; t += Time.deltaTime * speed * 1.5f) { v.Art.color = foe ? Ui.A(v.Art.color, 1 - t) : Color.Lerp(Color.white, new Color(.2f, .2f, .28f, .85f), t); if (!foe) v.Tilt = 80 * t * t; yield return null; }
             if (foe) { v.Art.color = Color.clear; v.Root.gameObject.SetActive(false); }
@@ -371,7 +372,7 @@ namespace Astera.UI
         /// 약속을 지키면 서울 쪽에서 금빛이 번진다.
         IEnumerator Kept(int mana)
         {
-            Zoom(new Vector2(960, 480), 1, .2f); Banner("약속을 지켰다    마력 +" + mana + "   유대 +1", Ui.Gold);
+            Sound.Play("kept", 0); Zoom(new Vector2(960, 480), 1, .2f); Banner("약속을 지켰다    마력 +" + mana + "   유대 +1", Ui.Gold);
 foreach (var u in b.Party) if (u.Alive) Motes(views[u].Center, 7, Ui.Gold, 110, 260);
             yield return Wait(1);
         }

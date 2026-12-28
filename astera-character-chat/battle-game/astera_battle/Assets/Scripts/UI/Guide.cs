@@ -76,10 +76,10 @@ namespace Astera.UI
             Ui.Serif(t, "게임 방법", 70, 36, 600, 70, 50, Ui.White);
             for (int i = 0; i < data.Helps.Count; i++)
             {
-                int to = i; bool on = i == at; var tab = Ui.Ribbon(t, "칸", 70, 136 + i * 92, 300, 80, 0, on ? On0 : Card0, on ? On1 : Card1); Ui.Frame(tab.transform, 300, 80, on ? Ui.Gold : new Color(.6f, .68f, .9f, .38f), on ? 3 : 2);
+                int to = i; bool on = i == at; var tab = Cell(t, 70, 136 + i * 92, 300, 80, on, true);
                 Ui.Label(tab.transform, (i + 1) + "   " + data.Helps[i].Title, 22, 0, 270, 78, 25, on ? Ui.Gold : Ui.White, TextAnchor.MiddleLeft, true); Ui.Click(tab, "방법 " + data.Helps[i].Id, () => Help(to));
             }
-            Ui.Picture(t, "help_" + h.Id, 410, 136, 1000, 562); Ui.Frame(Ui.Node(t, "액자", 410, 136, 1000, 562), 1000, 562, new Color(.6f, .68f, .9f, .6f));
+            Ui.Picture(t, "help_" + h.Id, 410, 136, 1000, 562);
             Ui.Label(t, h.Text, 410, 722, 1440, 60, 28, Ui.Gold, TextAnchor.UpperLeft, true);
             float y = 136;
             for (int i = 0; i < h.Points.Length; i++)
@@ -87,6 +87,7 @@ namespace Astera.UI
                 var dot = Ui.Picture(t, "m_disc", 1440, y, 44, 44); dot.color = Ui.Gold; Ui.Label(dot.transform, (i + 1).ToString(), 0, 0, 44, 42, 26, new Color(.08f, .08f, .16f), TextAnchor.MiddleCenter, true);
                 var line = Ui.Label(t, h.Points[i], 1498, y, 372, 60, 28, Ui.White); line.lineSpacing = 1.05f; y += Mathf.Max(60, line.preferredHeight + 30);
             }
+            Sound.Buttons(t, 740, 960, 220, 76, 240, 0);
             Ui.TextButton(t, "길잡이 다시 켜기", 410, 960, 300, 76, 25, false, () => { PlayerPrefs.SetString(GuideKey, ""); PlayerPrefs.Save(); Drop(veil.rectTransform); if (Screen == "전투") Draw(); else Guide(); });
             if (at + 1 < data.Helps.Count) Ui.TextButton(t, "다음 설명", 1270, 960, 280, 76, 28, true, () => Help(at + 1));
             Ui.TextButton(t, "닫기", 1570, 960, 280, 76, 28, at + 1 == data.Helps.Count, () => Drop(veil.rectTransform));

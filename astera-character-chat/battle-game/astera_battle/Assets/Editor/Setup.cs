@@ -17,6 +17,12 @@ public class Setup : AssetPostprocessor
         t.textureCompression = TextureImporterCompression.CompressedHQ;
     }
 
+    void OnPreprocessAudio()
+    {   // 배경음은 압축한 채로 읽고, 효과음은 누르자마자 나도록 풀어 둔다
+        var a = (AudioImporter)assetImporter; var s = a.defaultSampleSettings; bool song = assetPath.EndsWith("home.ogg") || assetPath.EndsWith("battle.ogg") || assetPath.EndsWith("boss.ogg");
+        s.loadType = song ? AudioClipLoadType.CompressedInMemory : AudioClipLoadType.DecompressOnLoad; s.compressionFormat = AudioCompressionFormat.Vorbis; s.quality = .7f; a.defaultSampleSettings = s;
+    }
+
     static void MakeScene()
     {
         System.IO.Directory.CreateDirectory("Assets/Scenes");

@@ -39,6 +39,7 @@ namespace Astera.UI
 
         static void Point(Feel f)
         {
+            if (f != null && f.grow > 0) Sound.Play("over");
             Hot = f; if (hand == null) hand = Resources.Load<Texture2D>("cursor/hand");
             Cursor.SetCursor(f != null ? hand : null, f != null ? new Vector2(11, 1) : Vector2.zero, CursorMode.Auto);
         }

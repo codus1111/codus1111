@@ -19,7 +19,7 @@ namespace Astera.Battle
         public bool Alive { get { return Hp > 0; } }
     }
 
-    public class BattleEvent { public string Type; public Unit Src, Dst; public int Amount, HpAfter; public bool Weak; public string Text; }
+    public class BattleEvent { public string Type; public Unit Src, Dst; public int Round, Amount, HpAfter; public bool Weak; public string Text; }
 
     /// 화면을 모르는 전투 규칙. 라운드 시작에서만 무작위를 쓰므로 적 행동의 결과를 미리 계산할 수 있다.
     public class BattleEngine
@@ -43,6 +43,8 @@ namespace Astera.Battle
         public PromiseDef Promise;
         public Unit ProtectTarget;
         public int ManaSpent, DamageDealt, Kills, Breaks;
+        /// 바로 앞 판정에서 깨진 약속의 이름과 이유. 지켰거나 약속하지 않았으면 null
+        public string BrokenName, BrokenWhy;
         int damageBase;   // 이번 라운드 "피해 합계" 약속의 기준
         public HashSet<Unit> Hurt = new HashSet<Unit>();
         public List<BattleEvent> Events = new List<BattleEvent>();
@@ -85,7 +87,7 @@ namespace Astera.Battle
         int Rand(int n) { rng = rng * 1664525u + 1013904223u; return (int)((rng >> 8) % (uint)n); }
         void Log(string type, Unit src, Unit dst, int amount, bool weak, string text)
         {
-            Events.Add(new BattleEvent { Type = type, Src = src, Dst = dst, Amount = amount, Weak = weak, Text = text, HpAfter = dst == null ? 0 : dst.Hp });
+            Events.Add(new BattleEvent { Round = Round, Type = type, Src = src, Dst = dst, Amount = amount, Weak = weak, Text = text, HpAfter = dst == null ? 0 : dst.Hp });
         }
 
         public void StartRecord() { Record = new List<string>(); NoteRound(); }
@@ -238,7 +240,8 @@ namespace Astera.Battle
         public void EnemyPhase()
         {
             if (Phase != Phase.Act) throw new InvalidOperationException("행동 차례가 아닙니다.");
-            foreach (var f in Foes.Where(f => f.Alive).ToList())
+            var facing = Foes.Where(f => f.Alive).ToList();   // 적의 차례에 새로 불려 온 적은 약속을 못 지킨 이유가 아니다
+            foreach (var f in facing)
             {
                 if (f.Broken) { Log("stunned", f, f, 0, false, null); continue; }
                 Log("skill", f, f.IntentTarget, 0, false, f.Intent.Name);
@@ -260,7 +263,7 @@ namespace Astera.Battle
                 if (f.Intent.Effect == "unwatch" && f.IntentTarget != null) f.IntentTarget.Watched = false;
                 if (f.Intent.Effect == "stepreset") f.Steps = (int)f.Intent.Value;
             }
-            JudgePromise();
+            JudgePromise(facing);
             foreach (var f in Foes)
             {
                 f.Weaken = 1;
@@ -302,8 +305,37 @@ namespace Astera.Battle
 
         void MoveEdge(int d) { int m = (int)Rule("maxEdge"); Edge = Math.Max(-m, Math.Min(m, Edge + d)); }
 
-        void JudgePromise()
+        /// 받침이 있으면 a, 없으면 b
+        public static string With(string w, string a, string b) { return w + ((w[w.Length - 1] - 0xAC00) % 28 > 0 ? a : b); }
+
+        /// 약속을 못 지킨 이유. PromiseKept 와 같은 값을 읽으므로 판정과 어긋나지 않는다
+        string Why(List<Unit> facing)
         {
+            switch (Promise.Id)
+            {
+                case "protect": return With(ProtectTarget.Def.Name, "이", "가") + " 맞음";
+                case "break": return facing.Count == 0 ? "그로기 전에 쓰러뜨림" : "흰 칸이 " + facing.Min(f => f.Tough) + "칸 남음";
+                case "kill": return "적의 체력이 " + facing.Min(f => f.Hp) + " 남음";
+                case "calm": return "마력을 " + ManaSpent + " 씀";
+                case "safe": return Hurt.Count + "명이 맞음";
+                default: return "피해가 " + (Goal(Promise) - DamageDealt) + " 모자람";
+            }
+        }
+
+        /// 진 이유와 다음에 해 볼 것. 처음 쓰러진 사람을 졌다고 정해진 순간으로 본다
+        public string[] Verdict()
+        {
+            var fall = Events.FirstOrDefault(e => e.Type == "down" && Party.Contains(e.Dst));
+            if (Party.Any(u => u.Alive)) return new[] { (int)Rule("roundLimit") + "라운드 안에 적을 모두 쓰러뜨리지 못했습니다.", "그로기인 적에게 큰 기술을 모으면 더 빨리 끝낼 수 있습니다." };
+            var before = Events.Take(Events.IndexOf(fall)).ToList();
+            string line = fall.Round + "라운드에 " + With(fall.Dst.Def.Name, "이", "가") + " 먼저 쓰러졌습니다. " + fall.Src.Def.Name + "의 「" + before.Last(e => e.Type == "skill").Text + "」 피해 " + before.Last(e => e.Type == "hit").Amount;
+            bool open = fall.Dst.Def.Id != "kaien" && !Events.Any(e => e.Type == "guard" && e.Round == fall.Round);
+            return new[] { line, open ? "이 라운드에는 카이엔의 「" + Skills["k_guard"].Name + "」를 쓰지 않았습니다." : Missed * 2 >= Round ? Round + "라운드 가운데 " + Missed + "번은 지킨 약속이 없어 그림자가 다가왔습니다." : "체력이 낮은 사람을 먼저 회복해 보세요." };
+        }
+
+        void JudgePromise(List<Unit> facing)
+        {
+            BrokenName = BrokenWhy = null;
             Note("판정\t" + (Promise == null ? "없음" : PromiseKept() ? "지킴" : "깸"));
             if (Promise == null) { MoveEdge(-1); Missed++; return; }   // 버티지 않으면 그림자가 밀고 들어온다
             if (PromiseKept())
@@ -315,6 +347,7 @@ namespace Astera.Battle
                 float glow = Perks("kept"); if (glow > 0) foreach (var u in Party.Where(u => u.Alive)) Heal(null, u, glow);
                 return;
             }
+            BrokenName = PromiseName(Promise); BrokenWhy = Why(facing);
             MoveEdge(-1); Missed++;
             Log("backlash", null, null, 0, false, Promise.Name);
             foreach (var u in Party.Where(u => u.Alive))

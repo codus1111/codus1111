@@ -163,6 +163,16 @@ namespace Astera.UI
                 yield return Press("메뉴 밤"); yield return Press("3장"); yield return Press("밤 " + id); yield return Press("출발"); while (ui.Screen != "전투") { ui.Keys(false, true, false); yield return null; }
                 for (int i = 0; i < ui.Battle.Foes.Count; i++) foreach (var y in new[] { "게임 방법", "중단하기" }) check(!Cross(Find("적 " + i).transform.parent.Find("예고칸"), Find(y).transform), id + " " + y + " 단추가 적 " + i + "의 예고를 가리지 않는다");
                 yield return Once("가림" + id); yield return Press("중단하기"); yield return Press("홈으로 나가기"); }
+            // 시작과 끝 장면, 약속을 못 지킨 이유, 진 이유와 키우기 안내
+            yield return Press("출발"); ui.speed = 1; while (Find("장면 넘기기") == null) { if (Find("건너뛰기") != null) yield return Press("건너뛰기"); else yield return null; }
+            check(ui.Busy && Find("길잡이 끄기") == null, "시작 장면이 뜬 동안에는 전투가 눌리지 않는다"); yield return new WaitForSeconds(.8f); yield return Once("시작장면"); ui.Keys(false, true, false); yield return null; yield return null; check(ui.Screen == "전투" && !ui.Busy, "스페이스로 시작 장면을 넘긴다"); ui.speed = 30;
+            ui.Battle.Offers = p.Data.Promises; ui.Battle.ProtectTarget = ui.Battle.Party[0]; ui.Battle.ChoosePromise(p.Data.Promises.First(x => x.Id == "break")); ui.Keys(false, true, false); while (ui.Busy || ui.Screen != "전투") { ui.Keys(false, true, false); yield return null; }
+            check(ui.Battle.BrokenWhy != null && FindObjectsByType<Text>().Any(t => t.text == ui.Battle.BrokenWhy), "약속을 못 지킨 이유가 남는다: " + ui.Battle.BrokenWhy); yield return Once("못지킨이유");
+            yield return Press("약속 " + ui.Battle.Offers[0].Id); ui.Battle.Promise = p.Data.Promises.First(x => x.Id == "damage"); yield return Press("기술 s_basic");
+            var sum = FindObjectsByType<Text>().FirstOrDefault(t => t.text.StartsWith("지금까지 0 / ")); string said = sum == null ? "" : sum.text; yield return Once("피해합계_고름"); yield return Press("적 0"); while (ui.Busy) yield return null;
+            check(ui.Battle.DamageDealt > 0 && said.Contains("이 기술까지 쓰면 " + ui.Battle.DamageDealt + "<"), "미리 말한 피해 합계가 실제와 같다: " + ui.Battle.DamageDealt); yield return Once("피해합계_쓴뒤"); p.Light = 60; foreach (var u in ui.Battle.Party) u.Hp = 1; foreach (var f in ui.Battle.Foes) { f.Intent = p.Data.Skills["b_sweep"]; f.IntentTarget = null; }
+            ui.Keys(false, true, false); while (Find("장면 넘기기") == null) yield return null; ui.speed = 1; yield return new WaitForSeconds(.8f); yield return Once("끝장면"); ui.speed = 30; while (ui.Screen != "결과") yield return null;
+            Note(string.Join(" / ", ui.Battle.Verdict())); yield return Once("진결과"); yield return Press("인물 키우기"); check(ui.Screen == "인물", "결과에서 바로 인물 키우기로 간다"); yield return Press("메뉴 홈");
             yield return Press("출발"); while (ui.Screen != "전투") { ui.Keys(false, true, false); yield return null; }
             yield return Press("약속 안 함"); ui.Battle.Foes[0].Hp = 1; yield return Press("기술 s_basic"); yield return Press("적 0"); while (ui.Screen != "이야기" && ui.Screen != "결과") yield return null;
             check(ui.Screen == "이야기" && JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(ui.SaveKey)).Cleared.Contains("3-8"), "이긴 뒤 이야기를 보다 꺼도 승리가 남는다");

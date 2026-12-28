@@ -161,14 +161,12 @@ namespace Astera.UI
         IEnumerator Spend(DayDef d)
         {
             p.Spend(d); Save();
-            string got = (d.Gear != "" ? With(data.Items[d.Gear].Name, "을", "를") + " 얻었다. " : d.Food != "" ? data.Items[d.Food].Name + " " + d.Count + "개를 얻었다. " : "하루 종일 계산대를 봤다. ") + (d.Step > 0 ? data.Units[d.Owner].Name + "의 체력과 공격력이 " + Percent(data.Rules["bondStat"]) + " 올랐다." : Coin(d.Money) + "을 벌었다.");
+            string got = (d.Gear != "" ? BattleEngine.With(data.Items[d.Gear].Name, "을", "를") + " 얻었다. " : d.Food != "" ? data.Items[d.Food].Name + " " + d.Count + "개를 얻었다. " : "하루 종일 계산대를 봤다. ") + (d.Step > 0 ? data.Units[d.Owner].Name + "의 체력과 공격력이 " + Percent(data.Rules["bondStat"]) + " 올랐다." : Coin(d.Money) + "을 벌었다.");
             var lines = data.Story.Where(l => l.Stage == d.Id).ToList(); lines.Add(new StoryLine { Speaker = "narr", Line = got });
             yield return Talk(lines, d.Art, !d.Cg, true, .2f);
             Home();
         }
 
-        /// 받침이 있으면 a, 없으면 b
-        static string With(string w, string a, string b) { return w + ((w[w.Length - 1] - 0xAC00) % 28 > 0 ? a : b); }
         static string Percent(float v) { return Mathf.RoundToInt(v * 100) + "%"; }
         string Plus(string item) { var o = p.Has(item); return o == null || o.Plus == 0 ? "" : " +" + o.Plus; }
         string Effect(ItemDef i)
@@ -214,7 +212,7 @@ namespace Astera.UI
             foreach (var it in data.Items.Values.Where(t => t.Kind == "gear" && t.Owner == m.Id))
             {
                 var o = p.Has(it.Id); var item = it; bool on = m.Gear == it.Id; float x = X + k++ * 407;
-                string from = it.Price > 0 ? "상점에서 살 수 있음" : data.Days.Any(d => d.Gear == it.Id) ? With(u.Name, "과", "와") + " 활동하면 얻음" : "캡슐 뽑기에서 나옴";
+                string from = it.Price > 0 ? "상점에서 살 수 있음" : data.Days.Any(d => d.Gear == it.Id) ? BattleEngine.With(u.Name, "과", "와") + " 활동하면 얻음" : "캡슐 뽑기에서 나옴";
                 Card("물건 " + it.Id, x, 590, 396, 180, on, it.Name + Plus(it.Id), "", Effect(it), o == null ? from : it.Desc, o == null ? (Action)null : () => { p.Wear(m, item); Person(m); });
                 if (o != null) Ui.TextButton(screen, o.Plus >= data.Rules["maxPlus"] ? "강화 완료" : p.CanPlus(o) ? "강화  " + Coin(p.PlusCost(o)) : "강화하려면 " + (p.PlusCost(o) - p.Money) + "닢 부족", x + 38, 788, 320, 62, 24, false, () => { p.Strengthen(o); Person(m); }, p.CanPlus(o)).name = "강화 " + it.Id;
             }
@@ -265,7 +263,7 @@ namespace Astera.UI
             }
             Func<string, string> name = id => id == "" ? "?" : data.Items[id].Name;
             Ui.Serif(screen, name(mixA) + "   +   " + name(mixB), 0, 452, 1920, 60, 40, Ui.White, TextAnchor.MiddleCenter);
-            Ui.TextButton(screen, "섞기", 780, 530, 360, 84, 34, p.CanCook(mixA, mixB), () => { var made = p.Cook(mixA, mixB); drawn = Ui.Hex(Ui.Gold, With(made.Name, "을", "를")) + " 만들었습니다.  " + made.Desc; mixA = mixB = ""; Kitchen(); }, p.CanCook(mixA, mixB));
+            Ui.TextButton(screen, "섞기", 780, 530, 360, 84, 34, p.CanCook(mixA, mixB), () => { var made = p.Cook(mixA, mixB); drawn = Ui.Hex(Ui.Gold, BattleEngine.With(made.Name, "을", "를")) + " 만들었습니다.  " + made.Desc; mixA = mixB = ""; Kitchen(); }, p.CanCook(mixA, mixB));
             Ui.Label(screen, drawn, 0, 630, 1920, 40, 25, Ui.White, TextAnchor.MiddleCenter);
             Ui.Serif(screen, "찾아낸 조합  " + p.Recipes.Count + " / " + (data.Recipes.Count - 1), 70, 690, 600, 50, 32, Ui.Gold); k = 0;
             foreach (var r in data.Recipes.Where(r => r.A != "")) { bool know = p.Recipes.Contains(r.Result); var it = data.Items[r.Result]; Card("조합 " + r.Result, 70 + k++ * 448, 746, 434, 170, false, know ? it.Name : "???", "", know ? Effect(it) : "", know ? name(r.A) + " + " + name(r.B) : "아직 못 찾은 조합", null); }

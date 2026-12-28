@@ -36,6 +36,16 @@ public static class BalanceCheck
         b = fail(New(d, "1-1"));
         Check(b.Bond == 0 && b.Edge == 0 && b.Party[0].Hp == 1 && b.Party[2].Hp < b.Party[2].Def.Hp, "깨진 약속은 역류하지만 역류로 쓰러지지는 않는다");
 
+        // 못 지킨 이유는 판정과 같은 숫자를 말하고, 진 이유는 처음 쓰러진 순간을 말한다
+        Check(b.BrokenWhy == "흰 칸이 " + b.Foes.Min(f => f.Tough) + "칸 남음", "못 지킨 이유: " + b.BrokenWhy);
+        foreach (var x in d.Promises)
+        {
+            b = New(d, "1-1"); b.Offers = d.Promises; b.ProtectTarget = b.Party[0]; foreach (var f in b.Foes) { f.Intent = d.Skills["b_sweep"]; f.IntentTarget = null; }
+            b.ChoosePromise(x); if (x.Id == "calm") b.Act(b.Party[0], d.Skills["s_cleave"], b.Foes[0]); bool kept = b.PromiseKept(); b.EnemyPhase(); Check(!kept && x.Id != "protect" && x.Id != "safe" ? !string.IsNullOrEmpty(b.BrokenWhy) : b.PromiseKept() == (b.BrokenWhy == null), "못 지킨 이유가 있다: " + x.Id);
+        }
+        b = New(d, "1-1"); foreach (var u in b.Party) u.Hp = 1; foreach (var f in b.Foes) { f.Intent = d.Skills["b_sweep"]; f.IntentTarget = null; } b.ChoosePromise(null); b.EnemyPhase();
+        Check(b.Phase == Phase.Lost && b.Verdict()[0].StartsWith("1라운드에 ") && b.Verdict()[1].Contains(d.Skills["k_guard"].Name), "진 이유: " + string.Join(" ", b.Verdict()));
+
         // 성장
         var g = Progress.New(d); var s = g.Of("serafin"); int before = g.Power();
         Check(!g.CanRaise(s) && g.Open(d.Stages[0]) && !g.Open(d.Stages[1]), "처음에는 첫 밤만 열려 있다");

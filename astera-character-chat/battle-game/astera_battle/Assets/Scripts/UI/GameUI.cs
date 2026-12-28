@@ -129,7 +129,26 @@ namespace Astera.UI
             b = new BattleEngine(data, stage, (uint)(seed != 0 ? seed : Random.Range(1, 1000000)), p.Depart()); b.StartRecord();   // 간식을 먹은 것은 전투가 끝나야 저장한다. 싸우다 꺼도 잃지 않게
             edgeShown = b.Edge;
             yield return Tell("before", false);
-            Draw();
+            opening = Busy = true; Draw();
+            yield return Card(stage.Id + "  " + stage.Name, "전투 시작", (int)b.Rule("roundLimit") + "라운드 안에 적을 모두 쓰러뜨리면 승리합니다", Ui.Gold);
+            opening = Busy = false; hud.alpha = 1; Guide();
+        }
+
+        bool opening, pass;   // opening: 전투 시작 장면이 떠 있다. 길잡이는 그 뒤에 나온다
+        /// 전투의 시작과 끝을 알리는 장면. 저절로 넘어가고, 클릭이나 스페이스로 바로 넘길 수 있다
+        IEnumerator Card(string small, string big, string sub, Color c)
+        {
+            string back = Screen; Screen = "전환"; hud.alpha = 0; pass = false;
+            var veil = Ui.Box(over, "장면 넘기기", 0, 0, 1920, 1080, new Color(.02f, .02f, .07f, .6f), false); var t = veil.transform;
+            var all = Ui.Click(veil, "장면 넘기기", () => pass = true); all.transition = Selectable.Transition.None; all.GetComponent<Feel>().grow = 0;
+            Ui.Ribbon(t, "띠", 0, 390, 960, 270, 0, Clear0, new Color(.02f, .025f, .08f, .9f)); Ui.Ribbon(t, "띠", 960, 390, 960, 270, 0, new Color(.02f, .025f, .08f, .9f), Clear0);
+            foreach (float y in new[] { 390f, 658f }) { Ui.Ribbon(t, "선", 360, y, 600, 2, 0, Ui.A(c, 0), c); Ui.Ribbon(t, "선", 960, y, 600, 2, 0, c, Ui.A(c, 0)); }
+            Ui.Label(t, small, 0, 410, 1920, 44, 28, Ui.White, TextAnchor.MiddleCenter);
+            Ui.Serif(t, big, 0, 456, 1920, 130, 92, c, TextAnchor.MiddleCenter);
+            Ui.Label(t, sub, 0, 596, 1920, 44, 26, Ui.White, TextAnchor.MiddleCenter);
+            var group = veil.gameObject.AddComponent<CanvasGroup>(); const float time = 2.2f;
+            for (float n = 0; n < time && !pass; n += Time.deltaTime * speed) { group.alpha = Mathf.Clamp01(Mathf.Min(n, time - n) * 4); yield return null; }
+            Destroy(veil.gameObject); Screen = back;
         }
 
         static readonly string session = System.DateTime.Now.ToString("yyyyMMdd_HHmmss");
@@ -155,6 +174,7 @@ namespace Astera.UI
             bool won = b.Phase == Phase.Won;
             WriteLog(won ? "승리" : "패배");
             int kept = b.Events.Count(e => e.Type == "kept"), gain = p.Return(stage, won, kept, b.Stars()); Save();   // 이야기를 보다 꺼도 이긴 것이 남게 먼저 저장한다
+            yield return Card(stage.Id + "  " + stage.Name, "전투 종료", won ? "적을 모두 쓰러뜨렸습니다" : b.Party.Any(u => u.Alive) ? "정해진 라운드가 지났습니다" : "네 사람이 모두 쓰러졌습니다", won ? Ui.Gold : Ui.Red);
             if (won) { yield return Tell("win", true); yield return Tell("after", false); }
             bool end = won && first && stage == data.Stages[data.Stages.Count - 1];
             Clear("결과"); Sound.Music(""); Sound.Play(won ? "win" : "lose", 0);
@@ -162,16 +182,21 @@ namespace Astera.UI
             Veil(.02f, .03f, .1f, .62f);
             if (won) { var got = b.Stars(); Ui.Serif(screen, string.Join("  ", got.Select(x => x ? "★" : "☆")), 0, 150, 1920, 80, 60, Ui.Gold, TextAnchor.MiddleCenter); }
             Ui.Serif(screen, end ? "돌아갈 길과 돌아갈 곳" : won ? "승리" : "패배", 0, 230, 1920, 140, end ? 84 : 100, won ? Ui.Gold : Ui.Red, TextAnchor.MiddleCenter);
-            string body = end ? p.Nights + "번 싸워 " + p.Day + "일째 아침을 맞았습니다. 지킨 약속은 " + p.Kept + "번, 진 전투는 " + p.Lost + "번입니다." : won ? b.Round + "라운드     지킨 약속 " + kept + "번     남은 사람 " + b.Party.Count(u => u.Alive) + "명" : "인물을 키우고 다시 도전해 보세요.";
-            Ui.Label(screen, body, 0, 390, 1920, 50, 30, Ui.White, TextAnchor.MiddleCenter);
+            string body = end ? p.Nights + "번 싸워 " + p.Day + "일째 아침을 맞았습니다. 지킨 약속은 " + p.Kept + "번, 진 전투는 " + p.Lost + "번입니다." : won ? b.Round + "라운드     지킨 약속 " + kept + "번     남은 사람 " + b.Party.Count(u => u.Alive) + "명" : b.Verdict()[0];
+            Ui.Label(screen, body, 0, won ? 390 : 372, 1920, 50, 30, Ui.White, TextAnchor.MiddleCenter);
+            if (!won) Ui.Label(screen, b.Verdict()[1], 0, 420, 1920, 40, 25, Ui.Gold, TextAnchor.MiddleCenter);
             Ui.Picture(screen, "aster", 800, 472, 56, 56); Ui.Serif(screen, "아스테르 +" + gain, 876, 474, 400, 56, 38, Ui.Gold);
             Ui.Label(screen, (won ? first ? "첫 승리 보상" : "다시 이긴 보상 (절반)" : "진 전투 보상 (4분의 1)") + (kept > 0 ? ". 지킨 약속마다 +" + data.Rules["keptReward"] : ""), 0, 536, 1920, 36, 22, Ui.Dim, TextAnchor.MiddleCenter);
             var dealt = b.Events.Where(e => e.Type == "hit" && e.Src != null && e.Src.Def.Side == "ally").GroupBy(e => e.Src.Def.Name).Select(x => new { x.Key, Sum = x.Sum(e => e.Amount) }).OrderByDescending(x => x.Sum).FirstOrDefault();
             int blocked = b.Events.Where(e => e.Type == "hit" && e.Text == "guard").Sum(e => e.Amount);
-            if (dealt != null) Ui.Label(screen, "피해를 가장 많이 준 사람  " + dealt.Key + " " + dealt.Sum + (blocked > 0 ? "      카이엔이 대신 맞은 피해  " + blocked : ""), 0, 584, 1920, 34, 22, Ui.Dim, TextAnchor.MiddleCenter);
+            if (won && dealt != null) Ui.Label(screen, "피해를 가장 많이 준 사람  " + dealt.Key + " " + dealt.Sum + (blocked > 0 ? "      카이엔이 대신 맞은 피해  " + blocked : ""), 0, 584, 1920, 34, 22, Ui.Dim, TextAnchor.MiddleCenter);
             bool more = !won || p.Cleared.Count < data.Stages.Count;   // 홈을 거치지 않고 이어서 싸울 수 있다
-            Ui.TextButton(screen, "홈으로", more ? 480 : 730, 650, 460, 96, 36, true, () => { stage = null; Home(); });
-            if (more) Ui.TextButton(screen, won ? "바로 다음 전투" : "바로 다시 도전", 980, 650, 460, 96, 34, false, () => { if (won) stage = p.Next; StartCoroutine(Begin()); });
+            var grow = p.Members.Where(p.CanRaise).OrderBy(m => m.Level).ToList();
+            if (grow.Count > 0) Ui.Label(screen, "레벨을 올릴 수 있는 사람   " + string.Join(", ", grow.Select(m => data.Units[m.Id].Name)) + (won || p.Members.Average(m => m.Level) >= stage.Level ? "" : "      이 전투의 권장 레벨 " + stage.Level), 0, won ? 626 : 590, 1920, 36, 24, Ui.Green, TextAnchor.MiddleCenter);
+            int count = 1 + (grow.Count > 0 ? 1 : 0) + (more ? 1 : 0); float w = count == 3 ? 400 : 460, x = 960 - (count * w + (count - 1) * 40) / 2;
+            if (grow.Count > 0) { Ui.TextButton(screen, "인물 키우기", x, 690, w, 96, 34, !won, () => { stage = null; Sound.Music("home"); Person(grow[0]); }); x += w + 40; }
+            Ui.TextButton(screen, "홈으로", x, 690, w, 96, 36, won || grow.Count == 0, () => { stage = null; Home(); }); x += w + 40;
+            if (more) Ui.TextButton(screen, won ? "바로 다음 전투" : "바로 다시 도전", x, 690, w, 96, 34, false, () => { if (won) stage = p.Next; StartCoroutine(Begin()); });
         }
     }
 }

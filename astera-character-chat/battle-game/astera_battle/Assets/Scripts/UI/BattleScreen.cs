@@ -66,7 +66,7 @@ namespace Astera.UI
             screen = whole;
             Ui.TextButton(screen, FastText, 40, 162, 150, 46, 20, false, Fast).name = "빠르기"; Ui.TextButton(screen, "게임 방법", 200, 162, 150, 46, 20, false, Help); Ui.TextButton(screen, "중단하기", 360, 162, 150, 46, 20, false, Pause);   // 오른쪽에 두면 적이 셋 이상일 때 예고를 가린다
             over = Ui.Node(screen, "알림판", 0, 0, 1920, 1080);
-            Guide();
+            if (Screen == "전투" && !opening) Guide();
         }
 
         /// 단축키: Esc 는 중단 메뉴를 열고 닫고, Space 는 차례를 끝낸다
@@ -75,6 +75,7 @@ namespace Astera.UI
             if (Screen == "이야기" && (space || enter)) { var on = root.Find("이야기/다음"); if (on != null) on.GetComponent<Button>().onClick.Invoke(); return; }
             var help = screen == null ? null : screen.Find("도움말"); if (help != null) { if (esc) Drop((RectTransform)help); return; }
             if (esc && Screen != "이야기" && screen != null && screen.Find("메뉴 홈") != null && screen.Find("길잡이") == null) { Home(); return; }   // 전투 밖에서는 홈으로
+            if (Screen == "전환" && space) { pass = true; return; }
             if (Screen != "전투" || b == null || Busy) return;
             if (esc) Pause();
             else if (space && b.Phase == Phase.Act && screen.Find("중단") == null && screen.Find("길잡이") == null) StartCoroutine(End());
@@ -111,14 +112,29 @@ namespace Astera.UI
             Ui.Bold(screen, "그림자", cx + half + 16, y - 16, 120, 40, 28, new Color32(176, 158, 255, 255));
             if (b.Edge != 0) Ui.Shade(Ui.Label(screen, "우리가 받는 피해 " + (b.Edge > 0 ? "-" : "+") + Mathf.RoundToInt(Mathf.Abs(b.Edge) * b.Rule("edgeDamage") * 100) + "%", cx - 200, y + 24, 400, 30, 21, b.Edge > 0 ? Ui.Green : Ui.Red, TextAnchor.UpperCenter));
 
+            if (b.Phase == Phase.Promise && b.BrokenWhy != null)   // 왜 못 지켰는지 다음 약속을 고를 때까지 남긴다
+            {
+                Ui.Ribbon(screen, "지난 약속 띠", 1340, 14, 580, 84, 40, Clear0, new Color32(110, 28, 44, 235));
+                Ui.Bold(screen, b.BrokenName + "  실패", 1330, 16, 566, 40, 25, Ui.White, TextAnchor.UpperRight);
+                Ui.Shade(Ui.Label(screen, b.BrokenWhy, 1330, 55, 566, 34, 23, Ui.Red, TextAnchor.UpperRight, true));
+            }
             if (b.Phase != Phase.Act) return;
             if (b.Promise == null) { Ui.Bold(screen, "이번 라운드는 약속 없음", 1380, 26, 500, 40, 26, Ui.Dim, TextAnchor.UpperRight); return; }
             bool kept = after.Events.Any(x => x.Type == "kept");
             Ui.Ribbon(screen, "약속 띠", 1340, 14, 580, 108, 40, Clear0, kept ? new Color32(122, 90, 30, 235) : new Color32(110, 28, 44, 235));
             Ui.Face(screen, b.Promise.Speaker, 1826, 30, 74);
-            Ui.Bold(screen, "약속  " + b.PromiseName(b.Promise), 1330, 16, 476, 40, 27, Ui.White, TextAnchor.UpperRight);
-            Ui.Shade(Ui.Label(screen, b.Promise.How, 1300, 53, 506, 32, 20, Ui.White, TextAnchor.UpperRight));
-            Ui.Shade(Ui.Label(screen, kept ? "지금 끝내면 성공" : "지금 끝내면 실패", 1330, 83, 476, 32, 21, kept ? Ui.Gold : Ui.Red, TextAnchor.UpperRight, true));
+            Ui.Bold(screen, b.PromiseName(b.Promise), 1330, 16, 476, 40, 27, Ui.White, TextAnchor.UpperRight);
+            Ui.Shade(Ui.Label(screen, b.Promise.Id == "damage" ? Sum() : b.Promise.How, 1300, 53, 506, 32, 20, Ui.White, TextAnchor.UpperRight));
+            Ui.Shade(Ui.Label(screen, kept ? "지금 끝내면 성공" : "지금 끝내면 실패" + (after.BrokenWhy == null ? "" : ": " + after.BrokenWhy), 1330, 83, 476, 32, 21, kept ? Ui.Gold : Ui.Red, TextAnchor.UpperRight, true));
+        }
+
+        /// 피해 합계 약속은 게임이 더해 준다. 기술을 고르면 그 기술까지 쓴 합계도 보여 준다
+        string Sum()
+        {
+            string now = "지금까지 " + b.DamageDealt + " / " + b.Goal(b.Promise);
+            if (skill == null || !skill.Target.StartsWith("foe") || !b.CanUse(actor, skill)) return now;
+            var each = b.Targets(actor, skill).Select(t => { var c = b.Clone(); c.Act(c.Party[b.Party.IndexOf(actor)], skill, t == null ? null : c.Foes[b.Foes.IndexOf(t)]); return c.DamageDealt; }).ToList();
+            int best = each.Max(); return now + "     " + Ui.Hex(best >= b.Goal(b.Promise) ? Ui.Gold : Ui.Blue, "이 기술까지 쓰면 " + (each.Min() < best ? "최대 " : "") + best);
         }
 
         void Health(Unit u, View v, RectTransform r, float x, float y, float w, float h, int lossTo, Color c)

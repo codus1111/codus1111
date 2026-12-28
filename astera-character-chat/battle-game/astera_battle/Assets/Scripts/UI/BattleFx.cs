@@ -250,7 +250,7 @@ namespace Astera.UI
                     yield return Cast(s, e.Src, views[e.Src], to, away);
                 }
                 else if (e.Type == "kept") { yield return Home(away); yield return Kept(e.Amount); }
-                else if (e.Type == "backlash") { Banner("약속이 깨졌다", Ui.Red); Sound.Play("broken", 0); Whole("fx_vignette", Ui.A(Blood, .5f), 1); shake = 34; foreach (var u in b.Party) if (u.Alive) { Shatter(views[u].Center, 7, Blood); } yield return Wait(.6f); }
+                else if (e.Type == "backlash") { Banner("약속이 깨졌다    " + b.BrokenWhy, Ui.Red); Sound.Play("broken", 0); Whole("fx_vignette", Ui.A(Blood, .5f), 1); shake = 34; foreach (var u in b.Party) if (u.Alive) { Shatter(views[u].Center, 7, Blood); } yield return Wait(.6f); }
                 else if (v == null) continue;
                 else if (e.Type == "hit") yield return Impact(e, v, s, acting);
                 else if (e.Type == "heal") { SetHp(e.Dst, e.HpAfter); if (e.Amount == 0) continue; Sound.Play("heal"); Motes(v.Center, 16, Leaf, 120, 260); Pop(v, "+" + e.Amount, "green", 130); yield return Wait(.18f); }

@@ -271,7 +271,7 @@
 <script src="context.js?v=10"></script>
 <script src="characters.js?v=21"></script>
 <script src="portraits.js?v=5"></script>
-<script src="story.js?v=21"></script>
+<script src="story.js?v=22"></script>
 <script src="dialogue.js?v=12"></script>
 <script src="config.js"></script>
 <script>
@@ -1036,6 +1036,10 @@ function epNext() {
   if (who === 'img') { const f = document.createElement('figure'); f.className = 'flashback'; f.innerHTML = `<img src="img/cg/${text}.jpg?v=3" alt="${emo || ''}" onerror="this.parentNode.remove()">${emo ? `<figcaption>${emo}</figcaption>` : ''}`; msgs.appendChild(f); }
   else if (who === 'narr') addBubble('narr', text, true);
   else if (who === 'sys') addBubble('sys', text, true);
+  else if (!CHARACTERS[who]) { // 손님 같은 단역: 이름만 보이고 프로필 그림은 없음
+    const r = document.createElement('div'); r.className = 'crow'; r.innerHTML = `<div class="av blank"></div><div class="col"><div class="nm">${esc(who)}</div></div>`;
+    r.lastChild.appendChild(addBubble('them', text)); msgs.appendChild(r);
+  }
   else { const prev = msgs.lastElementChild; const first = !(prev && prev.classList.contains('crow') && prev.dataset.id === who); addBubble('them', text, true, emo || 'normal', who, first ? CHARACTERS[who].name : null, first); }
   const done = EP.i >= EP.lines.length;
   ftr.innerHTML = done

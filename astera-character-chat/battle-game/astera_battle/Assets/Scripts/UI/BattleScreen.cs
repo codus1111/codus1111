@@ -64,20 +64,20 @@ namespace Astera.UI
             tip = Ui.Node(screen, "설명", 0, 0, 1920, 1080);
             if (b.Phase == Phase.Promise) DrawPromises(); else if (b.Phase == Phase.Act) DrawSkills();
             screen = whole;
-            Ui.TextButton(screen, fast ? "빠르기 2배" : "빠르기 1배", 40, 162, 150, 46, 20, false, Fast).name = "빠르기"; Ui.TextButton(screen, "중단하기", 1730, 134, 160, 50, 21, false, Pause); Ui.TextButton(screen, "게임 방법", 1556, 134, 160, 50, 21, false, Help);
+            Ui.TextButton(screen, FastText, 40, 162, 150, 46, 20, false, Fast).name = "빠르기"; Ui.TextButton(screen, "게임 방법", 200, 162, 150, 46, 20, false, Help); Ui.TextButton(screen, "중단하기", 360, 162, 150, 46, 20, false, Pause);   // 오른쪽에 두면 적이 셋 이상일 때 예고를 가린다
             over = Ui.Node(screen, "알림판", 0, 0, 1920, 1080);
             Guide();
         }
 
         /// 단축키: Esc 는 중단 메뉴를 열고 닫고, Space 는 차례를 끝낸다
-        void Keys()
+        public void Keys(bool esc, bool space, bool enter)
         {
-            if (Screen == "이야기" && (Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return))) { var on = root.Find("이야기/다음"); if (on != null) on.GetComponent<Button>().onClick.Invoke(); return; }
-            var help = screen == null ? null : screen.Find("도움말"); if (help != null) { if (Input.GetKeyDown(KeyCode.Escape)) Drop((RectTransform)help); return; }
-            if (Input.GetKeyDown(KeyCode.Escape) && Screen != "이야기" && screen != null && screen.Find("메뉴 홈") != null && screen.Find("길잡이") == null) { Home(); return; }   // 전투 밖에서는 홈으로
+            if (Screen == "이야기" && (space || enter)) { var on = root.Find("이야기/다음"); if (on != null) on.GetComponent<Button>().onClick.Invoke(); return; }
+            var help = screen == null ? null : screen.Find("도움말"); if (help != null) { if (esc) Drop((RectTransform)help); return; }
+            if (esc && Screen != "이야기" && screen != null && screen.Find("메뉴 홈") != null && screen.Find("길잡이") == null) { Home(); return; }   // 전투 밖에서는 홈으로
             if (Screen != "전투" || b == null || Busy) return;
-            if (Input.GetKeyDown(KeyCode.Escape)) Pause();
-            else if (Input.GetKeyDown(KeyCode.Space) && b.Phase == Phase.Act && screen.Find("중단") == null && screen.Find("길잡이") == null) StartCoroutine(End());
+            if (esc) Pause();
+            else if (space && b.Phase == Phase.Act && screen.Find("중단") == null && screen.Find("길잡이") == null) StartCoroutine(End());
         }
 
         void Pause()
@@ -86,7 +86,7 @@ namespace Astera.UI
             var open = screen.Find("중단"); if (open != null) { Destroy(open.gameObject); return; }   // Esc 를 다시 누르면 닫힌다
             var veil = Ui.Box(screen, "중단", 0, 0, 1920, 1080, new Color(.02f, .02f, .07f, .82f), false); veil.raycastTarget = true; var t = veil.transform;
             Ui.Serif(t, "잠시 멈춤", 0, 250, 1920, 90, 64, Ui.White, TextAnchor.MiddleCenter);
-            Ui.Label(t, "다시 하거나 나가면 이번 전투는 기록되지 않습니다. 먹은 간식은 돌려받습니다.", 0, 350, 1920, 44, 25, Ui.Dim, TextAnchor.MiddleCenter);
+            Ui.Label(t, "나가면 이번 전투는 사라지고 간식은 돌려받습니다.", 0, 350, 1920, 44, 25, Ui.Dim, TextAnchor.MiddleCenter);
             Ui.TextButton(t, "계속하기", 760, 450, 400, 96, 36, true, () => Destroy(veil.gameObject));
             Ui.TextButton(t, "다시 하기", 760, 576, 400, 84, 30, false, () => { WriteLog("중단"); GiveBack(); StartCoroutine(Begin()); });
             Ui.TextButton(t, "홈으로 나가기", 760, 686, 400, 84, 30, false, () => { WriteLog("중단"); GiveBack(); stage = null; Home(); });
@@ -116,12 +116,10 @@ namespace Astera.UI
             bool kept = after.Events.Any(x => x.Type == "kept");
             Ui.Ribbon(screen, "약속 띠", 1340, 14, 580, 108, 40, Clear0, kept ? new Color32(122, 90, 30, 235) : new Color32(110, 28, 44, 235));
             Ui.Picture(screen, "face_" + b.Promise.Speaker, 1822, 26, 82, 82);
-            Ui.Bold(screen, "약속  " + PromiseName(b.Promise), 1330, 16, 476, 40, 27, Ui.White, TextAnchor.UpperRight);
+            Ui.Bold(screen, "약속  " + b.PromiseName(b.Promise), 1330, 16, 476, 40, 27, Ui.White, TextAnchor.UpperRight);
             Ui.Shade(Ui.Label(screen, b.Promise.How, 1300, 53, 506, 32, 20, Ui.White, TextAnchor.UpperRight));
-            Ui.Shade(Ui.Label(screen, kept ? "지금 차례를 끝내면 성공" : "지금 차례를 끝내면 실패", 1330, 83, 476, 32, 21, kept ? Ui.Gold : Ui.Red, TextAnchor.UpperRight, true));
+            Ui.Shade(Ui.Label(screen, kept ? "지금 끝내면 성공" : "지금 끝내면 실패", 1330, 83, 476, 32, 21, kept ? Ui.Gold : Ui.Red, TextAnchor.UpperRight, true));
         }
-
-        string PromiseName(PromiseDef p) { return string.Format(p.Name, p.Id == "protect" ? b.ProtectTarget.Def.Name : b.Goal(p).ToString()); }
 
         void Health(Unit u, View v, RectTransform r, float x, float y, float w, float h, int lossTo, Color c)
         {
@@ -257,9 +255,9 @@ namespace Astera.UI
         {
             int mana = (int)b.Rule("maxMana"), bond = (int)b.Rule("maxBond");
             Ui.Node(screen, "마력칸", 1524, 884, 376, 74);   // 길잡이가 비출 자리
-            Ui.Bold(screen, "마력 " + b.Mana + " / " + mana, 1536, 886, 200, 34, 24, Ui.White); Ui.Label(screen, "기술을 쓸 때 듭니다", 1672, 890, 240, 30, 19, Ui.Dim);
+            Ui.Bold(screen, "마력 " + b.Mana + " / " + mana, 1536, 886, 200, 34, 24, Ui.White); Ui.Label(screen, "기술에 사용", 1672, 890, 240, 30, 19, Ui.Dim);
             for (int i = 0; i < mana; i++) Ui.Picture(screen, "gem", 1532 + i * 32, 920, 34, 42).color = i < b.Mana ? new Color32(110, 176, 255, 255) : new Color(.14f, .16f, .3f, 1);
-            Ui.Bold(screen, "유대 " + b.Bond + " / " + bond, 1536, 968, 200, 34, 24, Ui.White); Ui.Label(screen, "합동기를 쓸 때 듭니다", 1672, 972, 240, 30, 19, Ui.Dim);
+            Ui.Bold(screen, "유대 " + b.Bond + " / " + bond, 1536, 968, 200, 34, 24, Ui.White); Ui.Label(screen, "합동기에 사용", 1672, 972, 240, 30, 19, Ui.Dim);
             for (int i = 0; i < bond; i++) Ui.Picture(screen, "bond", 1530 + i * 42, 1006, 46, 46).color = i < b.Bond ? Ui.Gold : new Color(.14f, .16f, .3f, 1);
         }
 
@@ -267,21 +265,20 @@ namespace Astera.UI
         {
             const float X = 990, W = 914;
             Ui.Ribbon(screen, "약속 바탕", X - 10, 796, 940, 284, 0, new Color(.02f, .025f, .08f, .94f), new Color(.02f, .025f, .08f, .94f));
-            Ui.Bold(screen, "이번 라운드에 지킬 약속을 고르세요", X + 4, 800, 500, 38, 25, Ui.Gold);
-            Ui.Shade(Ui.Label(screen, "실패하면 네 사람 모두 체력 -" + Mathf.RoundToInt(b.Rule("backlash") * 100) + "%", X + W - 420, 805, 412, 32, 20, Ui.Red, TextAnchor.UpperRight, true));
+            Ui.Bold(screen, "지킬 약속을 고르세요", X + 4, 800, 500, 38, 25, Ui.Gold);
+            Ui.Shade(Ui.Label(screen, "실패하면 모두 체력 -" + Mathf.RoundToInt(b.Rule("backlash") * 100) + "%", X + W - 420, 805, 412, 32, 20, Ui.Red, TextAnchor.UpperRight, true));
             for (int i = 0; i < b.Offers.Count; i++)
             {
                 var p = b.Offers[i]; Color c = Ui.Star(data.Units[p.Speaker].Star);
                 var g = Ui.Ribbon(screen, "약속", X, 840 + i * 64, W, 60, 0, Ui.A(Color.Lerp(c, Color.black, .62f), 1), new Color(.06f, .07f, .18f, 1)); var t = g.transform;
                 Ui.Frame(t, W, 60, Ui.A(c, .7f)); Ui.Picture(t, "face_" + p.Speaker, 8, 3, 54, 54);
-                Ui.Bold(t, PromiseName(p), 74, 0, 300, 34, 24, Ui.White); Ui.Label(t, p.How, 75, 31, 600, 28, 19, Ui.A(Ui.White, .92f));
-                Ui.Label(t, "“" + p.Line + "”", 320, 4, 360, 28, 17, Ui.A(Ui.White, .75f), TextAnchor.UpperRight);
-                Ui.Label(t, "성공하면", 700, 0, 200, 26, 17, Ui.Dim); Ui.Picture(t, "gem", 698, 25, 24, 30).color = new Color32(110, 176, 255, 255); Ui.Bold(t, "마력 +" + p.Mana, 724, 25, 90, 30, 21, Ui.White);
-                Ui.Picture(t, "bond", 806, 25, 30, 30).color = Ui.Gold; Ui.Bold(t, "유대 +1", 836, 25, 80, 30, 21, Ui.White);
+                Ui.Bold(t, b.PromiseName(p), 74, 0, 300, 34, 24, Ui.White); Ui.Label(t, p.How, 75, 30, 600, 28, 20, Ui.A(Ui.White, .92f));
+                Ui.Picture(t, "gem", 690, 15, 24, 30).color = new Color32(110, 176, 255, 255); Ui.Bold(t, "마력 +" + p.Mana, 718, 14, 90, 30, 22, Ui.White);
+                Ui.Picture(t, "bond", 802, 15, 30, 30).color = Ui.Gold; Ui.Bold(t, "유대 +1", 833, 14, 80, 30, 22, Ui.White);
                 Ui.Click(g, "약속 " + p.Id, () => Choose(p));
             }
             var n = Ui.Ribbon(screen, "약속 안 함", X, 1034, 600, 40, 0, new Color(.13f, .13f, .2f, 1), new Color(.1f, .1f, .17f, 1)); Ui.Frame(n.transform, 600, 40, new Color(.7f, .74f, .88f, .5f));
-            Ui.Bold(n.transform, "약속하지 않기   <size=18>얻는 것이 없고 그림자가 한 칸 다가옵니다</size>", 0, 0, 600, 38, 21, Ui.White, TextAnchor.MiddleCenter);
+            Ui.Bold(n.transform, "약속하지 않기   <size=18>그림자가 한 칸 다가옵니다</size>", 0, 0, 600, 38, 21, Ui.White, TextAnchor.MiddleCenter);
             Ui.Click(n, "약속 안 함", () => Choose(null));
             Ui.Bold(screen, "지금  마력 " + b.Mana + "   유대 " + b.Bond, X + 620, 1036, W - 628, 38, 22, Ui.White, TextAnchor.MiddleRight);
         }
@@ -321,10 +318,10 @@ namespace Astera.UI
             foreach (Transform t in tip) Destroy(t.gameObject);
             if (s == null)
             {
-                Ui.Bold(tip, actor == null ? "모두 움직였습니다" : actor.Def.Name + "의 차례입니다. 기술을 고르세요", 1010, 838, 640, 40, 24, actor == null ? Ui.White : Ui.Star(actor.Def.Star));
+                Ui.Bold(tip, actor == null ? "모두 움직였습니다" : actor.Def.Name + "의 차례. 기술을 고르세요", 1010, 838, 640, 40, 24, actor == null ? Ui.White : Ui.Star(actor.Def.Star));
                 return;
             }
-            string need = s.Bond > b.Bond ? "유대가 부족합니다" : s.Cost > b.Mana ? "마력이 부족합니다" : !b.CanUse(actor, s) ? "함께 쓸 사람이 이미 움직였습니다" : s != skill ? "" : s.Target == "foe" ? "공격할 적을 누르세요" : s.Target == "ally" ? "대상이 될 동료를 누르세요" : "한 번 더 누르면 씁니다";
+            string need = s.Bond > b.Bond ? "유대가 부족합니다" : s.Cost > b.Mana ? "마력이 부족합니다" : !b.CanUse(actor, s) ? s.Partner == "" ? "쓸 수 있는 대상이 없습니다" : b.Party.First(u => u.Def.Id == s.Partner).Alive ? "함께 쓸 사람이 이미 움직였습니다" : "함께 쓸 사람이 쓰러졌습니다" : s != skill ? "" : s.Target == "foe" ? "공격할 적을 누르세요" : s.Target == "ally" ? "대상이 될 동료를 누르세요" : "한 번 더 누르면 씁니다";
             string cost = s.Bond > 0 ? "유대 " + s.Bond : s.Cost > 0 ? "마력 " + s.Cost : "마력 없이 사용";
             Ui.Ribbon(tip, "설명 띠", 984, 794, 916, 82, 0, new Color(.02f, .025f, .08f, .96f), new Color(.02f, .025f, .08f, .9f));
             Ui.Bold(tip, s.Name + "   <size=20>" + Ui.Hex(Ui.Blue, cost) + "</size>", 1004, 797, 500, 38, 26, Ui.Gold);

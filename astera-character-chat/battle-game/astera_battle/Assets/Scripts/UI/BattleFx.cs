@@ -27,7 +27,7 @@ namespace Astera.UI
         // ───────── 늘 움직이는 것: 숨쉬기, 떠다니는 재와 빛, 화면 흔들림 ─────────
         void Update()
         {
-            Keys();
+            Keys(Input.GetKeyDown(KeyCode.Escape), Input.GetKeyDown(KeyCode.Space), Input.GetKeyDown(KeyCode.Return));
             if (Screen == null || field == null) return;
             float t = Time.time * speed;
             foreach (var v in views.Values)

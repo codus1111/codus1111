@@ -23,7 +23,7 @@ namespace Astera.Battle
     public class TraitDef { public string Id, Owner, Name, Skill, Field, Desc; public float Value; }
     /// 낮 활동. Step 이 0이면 몇 번이든 할 수 있다. Cg 면 그림에 인물이 이미 있다.
     public class DayDef { public string Id, Owner, Name, Art, Gear, Food, Desc; public int Step, Money, Count; public bool Cg; }
-    public class PromiseDef { public string Id, Speaker, Name, How, Line; public int Mana, Value; }   // How: 무엇을 하면 지킨 것인지
+    public class PromiseDef { public string Id, Speaker, Name, How; public int Mana, Value; }   // How: 무엇을 하면 지킨 것인지
 
     /// 오늘 밤의 짝. 두 사람 모두와 낮을 보내면 열린다.
     public class PairDef { public string Id, A, B, Name, Effect, Desc; public float Value; }
@@ -76,7 +76,7 @@ namespace Astera.Battle
             foreach (var r in Rows(readTable("days")))
                 d.Days.Add(new DayDef { Id = r["id"], Owner = r["owner"], Step = Int(r["step"]), Name = r["name"], Art = r["art"], Cg = r["cg"] == "1", Money = Int(r["money"]), Gear = r["gear"], Food = r["food"], Count = Int(r["count"]), Desc = r["desc"] });
             foreach (var r in Rows(readTable("promises")))
-                d.Promises.Add(new PromiseDef { Id = r["id"], Speaker = r["speaker"], Name = r["name"], How = r["how"], Mana = Int(r["mana"]), Value = Int(r["value"]), Line = r["line"] });
+                d.Promises.Add(new PromiseDef { Id = r["id"], Speaker = r["speaker"], Name = r["name"], How = r["how"], Mana = Int(r["mana"]), Value = Int(r["value"]) });
             foreach (var r in Rows(readTable("items")))
                 d.Items.Add(r["id"], new ItemDef { Id = r["id"], Kind = r["kind"], Name = r["name"], Owner = r["owner"], Effect = r["effect"], Value = Num(r["value"]), FavEffect = r["favEffect"], FavValue = Num(r["favValue"]), Hate = r["hate"], GrowEffect = r["growEffect"], GrowValue = Num(r["growValue"]), Price = Int(r["price"]), Desc = r["desc"] });
             foreach (var r in Rows(readTable("pairs"))) { Need(d.Units.ContainsKey(r["a"]) && d.Units.ContainsKey(r["b"]), "pairs.csv", r["id"], r["a"] + r["b"]); d.Pairs.Add(new PairDef { Id = r["id"], A = r["a"], B = r["b"], Name = r["name"], Effect = r["effect"], Value = Num(r["value"]), Desc = r["desc"] }); }

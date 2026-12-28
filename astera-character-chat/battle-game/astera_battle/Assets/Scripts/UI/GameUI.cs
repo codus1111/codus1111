@@ -18,7 +18,8 @@ namespace Astera.UI
 
 
         bool fast;   // 전투를 두 배 빠르게. 기기에 남는다
-        void Fast() { fast = !fast; speed *= fast ? 2 : .5f; if (!Application.isBatchMode) { PlayerPrefs.SetInt("fast", fast ? 1 : 0); PlayerPrefs.Save(); } if (!Busy) Draw(); }
+        string FastText { get { return fast ? "빠르기 2배" : "빠르기 1배"; } }
+        void Fast() { fast = !fast; speed *= fast ? 2 : .5f; if (!Application.isBatchMode) { PlayerPrefs.SetInt("fast", fast ? 1 : 0); PlayerPrefs.Save(); } screen.Find("빠르기").GetComponentInChildren<Text>().text = FastText; }
 
         BattleData data;
         BattleEngine b;
@@ -109,7 +110,7 @@ namespace Astera.UI
                     Ui.Ribbon(page, "선", 270, 838, 1380, 2, 0, c, Ui.A(c, 0));
                 }
                 var text = Ui.Label(page, "", 270, narr ? 846 : 860, 1380, 150, 36, narr ? new Color32(206, 212, 232, 255) : Ui.White);
-                Ui.Picture(page, "gem", 1640, 980, 24, 32).color = Ui.Gold; Ui.Label(page, "화면이나 스페이스 키를 누르면 다음", 1130, 982, 500, 32, 21, Ui.Dim, TextAnchor.UpperRight);
+                Ui.Picture(page, "gem", 1640, 980, 24, 32).color = Ui.Gold; Ui.Label(page, "클릭 또는 스페이스", 1130, 982, 500, 32, 21, Ui.Dim, TextAnchor.UpperRight);
                 Ui.TextButton(page, "건너뛰기", 1690, 110, 180, 60, 24, false, () => skip = next = true);
                 next = false;
                 for (float n = 0; n < l.Line.Length && !next; n += Time.deltaTime * 45 * speed) { text.text = l.Line.Substring(0, (int)n); yield return null; }
@@ -125,7 +126,7 @@ namespace Astera.UI
         IEnumerator Begin()
         {
             told.Clear(); actor = null; skill = null; first = !p.Cleared.Contains(stage.Id); Clear("전환"); ate = p.Food;
-            b = new BattleEngine(data, stage, (uint)(seed != 0 ? seed : Random.Range(1, 1000000)), p.Depart()); b.StartRecord(); Save();
+            b = new BattleEngine(data, stage, (uint)(seed != 0 ? seed : Random.Range(1, 1000000)), p.Depart()); b.StartRecord();   // 간식을 먹은 것은 전투가 끝나야 저장한다. 싸우다 꺼도 잃지 않게
             edgeShown = b.Edge;
             yield return Tell("before", false);
             Draw();
@@ -152,16 +153,16 @@ namespace Astera.UI
         IEnumerator Finish()
         {
             bool won = b.Phase == Phase.Won;
-            if (won) { yield return Tell("win", true); yield return Tell("after", false); }
             WriteLog(won ? "승리" : "패배");
-            int kept = b.Events.Count(e => e.Type == "kept"), gain = p.Return(stage, won, kept, b.Stars()); Save();
+            int kept = b.Events.Count(e => e.Type == "kept"), gain = p.Return(stage, won, kept, b.Stars()); Save();   // 이야기를 보다 꺼도 이긴 것이 남게 먼저 저장한다
+            if (won) { yield return Tell("win", true); yield return Tell("after", false); }
             bool end = won && first && stage == data.Stages[data.Stages.Count - 1];
             Clear("결과");
             Ui.Picture(screen, won ? "seoul" + stage.Chapter : "astera", 0, 0, 1920, 1080, .4f);
             Veil(.02f, .03f, .1f, .62f);
             if (won) { var got = b.Stars(); Ui.Serif(screen, string.Join("  ", got.Select(x => x ? "★" : "☆")), 0, 150, 1920, 80, 60, Ui.Gold, TextAnchor.MiddleCenter); }
             Ui.Serif(screen, end ? "돌아갈 길과 돌아갈 곳" : won ? "승리" : "패배", 0, 230, 1920, 140, end ? 84 : 100, won ? Ui.Gold : Ui.Red, TextAnchor.MiddleCenter);
-            string body = end ? p.Nights + "번 싸워 " + p.Day + "일째 아침을 맞았습니다. 지킨 약속은 " + p.Kept + "번, 진 전투는 " + p.Lost + "번입니다." : won ? b.Round + "라운드 만에 이겼습니다. 약속을 " + kept + "번 지켰고, " + b.Party.Count(u => u.Alive) + "명이 끝까지 서 있었습니다." : "얻은 아스테르로 레벨을 올리거나 간식을 먹고 다시 도전해 보세요.";
+            string body = end ? p.Nights + "번 싸워 " + p.Day + "일째 아침을 맞았습니다. 지킨 약속은 " + p.Kept + "번, 진 전투는 " + p.Lost + "번입니다." : won ? b.Round + "라운드     지킨 약속 " + kept + "번     남은 사람 " + b.Party.Count(u => u.Alive) + "명" : "인물을 키우고 다시 도전해 보세요.";
             Ui.Label(screen, body, 0, 390, 1920, 50, 30, Ui.White, TextAnchor.MiddleCenter);
             Ui.Picture(screen, "aster", 800, 472, 56, 56); Ui.Serif(screen, "아스테르 +" + gain, 876, 474, 400, 56, 38, Ui.Gold);
             Ui.Label(screen, (won ? first ? "첫 승리 보상" : "다시 이긴 보상 (절반)" : "진 전투 보상 (4분의 1)") + (kept > 0 ? ". 지킨 약속마다 +" + data.Rules["keptReward"] : ""), 0, 536, 1920, 36, 22, Ui.Dim, TextAnchor.MiddleCenter);

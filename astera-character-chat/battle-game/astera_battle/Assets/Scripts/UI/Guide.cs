@@ -68,7 +68,7 @@ namespace Astera.UI
         }
 
         /// 게임 방법. 실제 화면 그림에 번호를 붙이고 옆에 설명한다. 문구는 help.csv, 그림은 Sim/make_help.py 가 만든다.
-        void Help() { Help(0); }
+        void Help() { if (!Busy) Help(0); }   // 연출이 끝나면 화면을 새로 그려서 저절로 닫혀 버린다
         void Help(int at)
         {
             var old = screen.Find("도움말"); if (old != null) Drop((RectTransform)old);
@@ -85,9 +85,9 @@ namespace Astera.UI
             for (int i = 0; i < h.Points.Length; i++)
             {   // 그림의 번호와 같은 번호
                 var dot = Ui.Picture(t, "m_disc", 1440, y, 44, 44); dot.color = Ui.Gold; Ui.Label(dot.transform, (i + 1).ToString(), 0, 0, 44, 42, 26, new Color(.08f, .08f, .16f), TextAnchor.MiddleCenter, true);
-                var line = Ui.Label(t, h.Points[i], 1498, y + 2, 372, 60, 25, Ui.White); line.lineSpacing = 1.05f; y += Mathf.Max(60, line.preferredHeight + 30);
+                var line = Ui.Label(t, h.Points[i], 1498, y, 372, 60, 28, Ui.White); line.lineSpacing = 1.05f; y += Mathf.Max(60, line.preferredHeight + 30);
             }
-            Ui.TextButton(t, "길잡이 다시 켜기", 410, 960, 300, 76, 25, false, () => { PlayerPrefs.SetString(GuideKey, ""); PlayerPrefs.Save(); Drop(veil.rectTransform); }); Ui.Label(t, "처음 켰을 때 나오던 안내를 다시 봅니다.", 730, 982, 480, 36, 22, Ui.Dim);
+            Ui.TextButton(t, "길잡이 다시 켜기", 410, 960, 300, 76, 25, false, () => { PlayerPrefs.SetString(GuideKey, ""); PlayerPrefs.Save(); Drop(veil.rectTransform); if (Screen == "전투") Draw(); else Guide(); });
             if (at + 1 < data.Helps.Count) Ui.TextButton(t, "다음 설명", 1270, 960, 280, 76, 28, true, () => Help(at + 1));
             Ui.TextButton(t, "닫기", 1570, 960, 280, 76, 28, at + 1 == data.Helps.Count, () => Drop(veil.rectTransform));
         }

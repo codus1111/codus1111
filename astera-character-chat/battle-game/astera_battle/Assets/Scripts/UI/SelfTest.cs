@@ -41,6 +41,7 @@ namespace Astera.UI
             yield return null; yield return null;
             if (seed == 300) { yield return Touch(); yield break; }
             if (seed == 2008) { yield return Lesson(); yield break; }
+            if (seed == 2009) { yield return Corners(); yield break; }
             if (seed == 2000 || seed == 2007) { yield return Look(); yield break; }
             if (seed == 1000) { chain = true; for (seed = 1001; seed <= 1005; seed++) yield return Clicks(); Application.Quit(0); yield break; }   // 창 하나로 다섯 곳을 이어서 약 10분
             if (seed > 1000) { yield return Clicks(); yield break; }
@@ -131,6 +132,46 @@ namespace Astera.UI
             ui.Title(); yield return Press("게임 방법"); foreach (var h in ui.Progress.Data.Helps) { yield return Press("방법 " + h.Id); yield return Once("방법_" + h.Id); } yield return Press("길잡이 다시 켜기"); yield return Press("시작하기"); if (Find("길잡이 끄기") == null) Debug.LogError("다시 켰는데 길잡이가 안 나옵니다.");
             yield return Press("길잡이 끄기"); yield return Press("게임 방법"); yield return Press("닫기"); yield return Press("메뉴 상점"); if (Find("길잡이 끄기") != null) Debug.LogError("껐는데 길잡이가 또 나옵니다.");
             PlayerPrefs.DeleteKey(ui.GuideKey); PlayerPrefs.Save(); Note("길잡이 확인 완료"); Application.Quit(0);
+        }
+
+        /// 씨앗 2009: 예전 저장 이어하기, 싸우다 끄기, 연출 중에 누르기, 키보드처럼 한 번씩은 겪지만 다른 점검이 지나치는 곳
+        IEnumerator Corners()
+        {
+            int bad = 0; System.Action<bool, string> check = (ok, what) => { Note((ok ? "맞음  " : "문제  ") + what); if (!ok) bad++; };
+            System.Func<string, string> label = n => Find(n) == null ? "" : Find(n).GetComponentInChildren<Text>().text;
+            ui.SaveKey = "test2009"; ui.Keep = true;   // 별 목표가 생기기 전 판의 저장
+            PlayerPrefs.SetString(ui.SaveKey, "{\"Day\":7,\"Light\":8,\"Money\":8,\"Nights\":6,\"Lost\":0,\"Kept\":9,\"Seed\":5,\"Dry\":0,\"Rested\":false,\"Food\":\"\",\"Pair\":\"\",\"Title\":\"new\",\"Face\":\"serafin\",\"Cleared\":[\"1-1\",\"1-2\",\"1-3\",\"1-4\",\"1-5\",\"2-1\"],\"Done\":[\"serafin1\"],\"Recipes\":[],\"Members\":[{\"Id\":\"serafin\",\"Trait\":\"t_wide\",\"Gear\":\"g_pin\",\"Level\":6,\"Bond\":1},{\"Id\":\"kaien\",\"Trait\":\"\",\"Gear\":\"\",\"Level\":4,\"Bond\":0},{\"Id\":\"noel\",\"Trait\":\"\",\"Gear\":\"\",\"Level\":3,\"Bond\":0},{\"Id\":\"iris\",\"Trait\":\"\",\"Gear\":\"\",\"Level\":3,\"Bond\":0}],\"Bag\":[{\"Id\":\"g_pin\",\"Count\":1,\"Plus\":1},{\"Id\":\"f_redbean\",\"Count\":1,\"Plus\":0}]}");
+            ui.Title(); yield return Press("이어하기"); var p = ui.Progress; check(p.Day == 7 && p.Cleared.Count == 6 && p.Stars.Count == 0 && p.Next.Id == "2-2", "예전 저장을 이어한다");
+            foreach (var n in new[] { "메뉴 인물", "메뉴 활동", "메뉴 짝", "메뉴 부엌", "메뉴 상점", "메뉴 밤" }) { yield return Press(n); ui.Keys(true, false, false); yield return null; check(ui.Screen == "낮", n + "에서 Esc 로 홈"); }
+            yield return Press("간식 고르기"); yield return Press("간식 f_redbean"); yield return Press("출발");
+            for (int k = 0; k < 9999 && ui.Screen != "전투"; k++) { ui.Keys(false, true, false); yield return null; } check(ui.Screen == "전투", "스페이스로 이야기를 넘긴다");
+            var saved = JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(ui.SaveKey)); check(saved.Food == "f_redbean" && saved.Has("f_redbean") != null, "싸우다 게임을 꺼도 간식이 남는다");
+            foreach (var x in ui.Battle.Foes.Select((f, i) => "적 " + i)) foreach (var y in new[] { "게임 방법", "중단하기" }) check(!Cross(Find(x).transform.parent.Find("예고칸"), Find(y).transform), y + " 단추가 " + x + "의 예고를 가리지 않는다");
+            ui.Keys(true, false, false); yield return null; check(Find("계속하기") != null, "Esc 로 멈춘다"); yield return Press("게임 방법"); ui.Keys(true, false, false); yield return null; check(Find("닫기") == null && Find("계속하기") != null, "Esc 는 게임 방법만 닫는다"); ui.Keys(true, false, false); yield return null; yield return null; check(Find("계속하기") == null, "Esc 로 계속한다");
+            while (!ui.Battle.Offers.Any(o => o.Name.Contains("{0}"))) { ui.seed++; yield return Press("중단하기"); yield return Press("다시 하기"); while (ui.Screen != "전투") { ui.Keys(false, true, false); yield return null; } }
+            var protect = ui.Battle.Offers.FirstOrDefault(o => o.Name.Contains("{0}")); yield return Press("약속 " + (protect ?? ui.Battle.Offers[0]).Id);
+            check(protect != null && !ui.Battle.Record.Any(r => r.Contains("{0}")), "플레이 기록에 약속의 대상과 숫자가 적힌다");
+            foreach (var u in ui.Battle.Party.Where(u => u.Def.Id == "kaien")) u.Hp = 0; ui.Battle.Bond = 3; ui.speed = 3; yield return Press("빠르기"); check(label("빠르기").Contains("2배"), "빠르기 글자가 바뀐다"); yield return Press("빠르기");
+            var joint = ui.Battle.Skills.Values.First(s => s.Owner == "serafin" && s.Partner == "kaien"); ExecuteEvents.Execute(Find("기술 " + joint.Id).gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler); yield return null;
+            check(FindObjectsByType<Text>().Any(t => t.text == "함께 쓸 사람이 쓰러졌습니다"), "쓰러진 사람과의 합동기는 쓰러졌다고 알린다");
+            ui.Keys(false, true, false); yield return null; check(ui.Busy, "스페이스로 차례를 끝낸다"); yield return Press("빠르기"); check(label("빠르기").Contains("2배"), "연출 중에 눌러도 빠르기 글자가 바뀐다");
+            if (Find("게임 방법") != null) yield return Press("게임 방법"); check(Find("닫기") == null, "연출 중에는 게임 방법이 열렸다가 저절로 닫히지 않는다");
+            ui.speed = 30; while (ui.Busy || ui.Screen == "이야기") { ui.Keys(false, true, false); yield return null; }
+            yield return Press("중단하기"); yield return Press("홈으로 나가기"); check(p.Food == "f_redbean", "나가면 간식을 돌려받는다");
+            ui.Guided = true; PlayerPrefs.SetString(ui.GuideKey, string.Join(" ", p.Data.Guides.Select(g => g.Id))); yield return Press("게임 방법"); yield return Press("길잡이 다시 켜기"); check(Find("길잡이 끄기") != null, "길잡이를 다시 켜면 바로 나온다"); if (Find("길잡이 끄기") != null) yield return Press("길잡이 끄기"); ui.Guided = false;
+            foreach (var s in p.Data.Stages.Take(19)) if (!p.Cleared.Contains(s.Id)) p.Cleared.Add(s.Id); foreach (var id in new[] { "3-1", "3-5" }) {
+                yield return Press("메뉴 밤"); yield return Press("3장"); yield return Press("밤 " + id); yield return Press("출발"); while (ui.Screen != "전투") { ui.Keys(false, true, false); yield return null; }
+                for (int i = 0; i < ui.Battle.Foes.Count; i++) foreach (var y in new[] { "게임 방법", "중단하기" }) check(!Cross(Find("적 " + i).transform.parent.Find("예고칸"), Find(y).transform), id + " " + y + " 단추가 적 " + i + "의 예고를 가리지 않는다");
+                yield return Once("가림" + id); yield return Press("중단하기"); yield return Press("홈으로 나가기"); }
+            yield return Press("출발"); while (ui.Screen != "전투") { ui.Keys(false, true, false); yield return null; }
+            yield return Press("약속 안 함"); ui.Battle.Foes[0].Hp = 1; yield return Press("기술 s_basic"); yield return Press("적 0"); while (ui.Screen != "이야기" && ui.Screen != "결과") yield return null;
+            check(ui.Screen == "이야기" && JsonUtility.FromJson<Progress>(PlayerPrefs.GetString(ui.SaveKey)).Cleared.Contains("3-8"), "이긴 뒤 이야기를 보다 꺼도 승리가 남는다");
+            PlayerPrefs.DeleteKey(ui.SaveKey); PlayerPrefs.DeleteKey(ui.GuideKey); PlayerPrefs.Save(); if (bad > 0) Debug.LogError(bad + "곳이 잘못됐습니다."); else { Note("구석 확인 완료"); Application.Quit(0); }
+        }
+        static bool Cross(Transform a, Transform b)
+        {
+            var p = new Vector3[4]; var q = new Vector3[4]; ((RectTransform)a).GetWorldCorners(p); ((RectTransform)b).GetWorldCorners(q);
+            return p[0].x < q[2].x && q[0].x < p[2].x && p[0].y < q[2].y && q[0].y < p[2].y;
         }
 
         /// 게임 창을 띄우지 않고 주요 화면만 찍는다: Astera.exe -batchmode -selftest 폴더 2000

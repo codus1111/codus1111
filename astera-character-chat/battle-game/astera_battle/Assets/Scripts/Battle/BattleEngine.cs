@@ -160,11 +160,14 @@ namespace Astera.Battle
         /// 피해 합계 약속의 목표는 적이 강해진 만큼 커진다.
         public int Goal(PromiseDef p) { return p.Id == "damage" ? (int)Math.Round(p.Value * Stage.Power / 10) * 10 : p.Value; }
 
+        /// 지킬 사람이나 목표 숫자를 채운 이름
+        public string PromiseName(PromiseDef p) { return string.Format(p.Name, p.Id == "protect" ? ProtectTarget.Def.Name : Goal(p).ToString()); }
+
         /// null 이면 이번 라운드는 약속하지 않는다.
         public void ChoosePromise(PromiseDef p)
         {
             if (Phase != Phase.Promise || (p != null && !Offers.Contains(p))) throw new InvalidOperationException("지금 고를 수 없는 약속입니다.");
-            Promise = p; Phase = Phase.Act; Note("약속\t" + (p == null ? "없음" : p.Name));
+            Promise = p; Phase = Phase.Act; Note("약속\t" + (p == null ? "없음" : PromiseName(p)));
         }
 
         public bool CanUse(Unit u, SkillDef s)
